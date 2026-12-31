@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Ảnh Danh Sách → Excel (.xlsx)</title>
 
+  <meta name="theme-color" content="#168043" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DS → Excel" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
   <!-- Chống cache cho GitHub Pages -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -69,7 +76,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base font-bold text-slate-900 leading-tight truncate">Ảnh Danh Sách → Excel</h1>
+          <div class="flex items-center gap-1.5 min-w-0"><h1 class="text-base font-bold text-slate-900 leading-tight truncate">Ảnh Danh Sách → Excel</h1><span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-agri-100 text-agri-800 border border-agri-200">v2.2</span></div>
           <p class="text-[11px] text-slate-500 truncate">Quét &amp; tự động tải thẳng file .xlsx</p>
         </div>
       </div>
@@ -272,9 +279,9 @@
             id="modelSelect"
             class="w-full min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-agri-600"
           >
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Mặc định)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Khuyên dùng)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-2.5-pro">gemini-2.5-pro (Chữ rất mờ)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhanh)</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash</option>
           </select>
         </div>
@@ -296,7 +303,7 @@
     </section>
 
     <p class="text-center text-[11px] text-slate-400 pt-1">
-      Tự động đổi đầu số 11 số cũ VN sang 10 số mới &amp; giữ số 0 ở đầu cột SĐT.
+      Phiên bản v2.2 · Tự động đổi đầu số 11 số cũ VN sang 10 số mới &amp; giữ số 0 ở đầu cột SĐT.
     </p>
   </main>
 
@@ -313,7 +320,7 @@
         FILE_PREFIX: 'farmer_ocr_file_prefix',
       };
 
-      const DEFAULT_MODEL = 'gemini-2.5-flash';
+      const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
       const MAX_RAW_FILE_SIZE_MB = 25;
       const MAX_IMAGE_DIMENSION = 2048;
@@ -976,12 +983,24 @@ QUY TẮC BẮT BUỘC:
       if (savedKey) el.apiKeyInput.value = savedKey;
       try {
         const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
-        if (savedModel) el.modelSelect.value = savedModel;
+        if (savedModel && savedModel !== 'gemini-2.5-flash') {
+          el.modelSelect.value = savedModel;
+        } else {
+          el.modelSelect.value = DEFAULT_MODEL;
+          localStorage.setItem(STORAGE_KEYS.MODEL, DEFAULT_MODEL);
+        }
         const savedPrefix = localStorage.getItem(STORAGE_KEYS.FILE_PREFIX);
         if (savedPrefix !== null) el.filePrefixInput.value = savedPrefix;
       } catch {}
       updateSettingsUI();
       updateActionButtons();
+      /* ---------- Đăng ký Service Worker không lưu cache (để Chrome cho phép Cài đặt PWA) ---------- */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+        });
+      }
+
     })();
   </script>
 </body>
