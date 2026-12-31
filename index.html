@@ -20,7 +20,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23168043'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23168043'/%3E%3Cstop offset='100%25' stop-color='%230F766E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 7C33 12 35.5 14.5 40 15.5C35.5 16.5 33 19 32 24C31 19 28.5 16.5 24 15.5C28.5 14.5 31 12 32 7Z' fill='%23fff'/%3E%3Cpath d='M31.5 38.5C31.5 28.5 24 21 12.5 20.5C12.8 31.8 20.5 38.5 31.5 38.5ZM32.5 38.5C32.5 28.5 40 21 51.5 20.5C51.2 31.8 43.5 38.5 32.5 38.5ZM31.5 57.5C31.5 47.5 24 40 12.5 39.5C12.8 50.8 20.5 57.5 31.5 57.5ZM32.5 57.5C32.5 47.5 40 40 51.5 39.5C51.2 50.8 43.5 57.5 32.5 57.5Z' fill='%23fff'/%3E%3C/svg%3E" />
 
   <!-- Thư viện xuất Excel có hỗ trợ tô màu ô, viền, AutoFilter -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -101,22 +101,23 @@
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #168043 0%, #0F766E 100%);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
     }
 
     .brand-text { min-width: 0; }
-    .brand-title-row { display: flex; align-items: center; gap: 6px; }
+    .brand-title-row { display: flex; align-items: center; gap: 5px; }
     .brand-title {
       margin: 0;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
@@ -259,8 +260,6 @@
     }
 
     .btn-sm { min-height: 42px; padding: 8px 12px; font-size: 13px; border-radius: 10px; }
-    .btn-share { background: #0284C7; color: #fff; }
-    .btn-share:hover:not(:disabled) { background: #0369A1; }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border-strong); }
     .btn-outline:hover:not(:disabled) { background: var(--surface-soft); }
 
@@ -772,31 +771,101 @@
       gap: 14px;
     }
 
-    /* Thanh chế độ Gộp nhiều đợt */
-    .append-banner {
+    /* Khung công tắc Chế độ gộp nhiều đợt trên trang chính */
+    .merge-mode-box {
       padding: 10px 12px;
       border-radius: 12px;
-      background: var(--info-bg);
-      border: 1px solid var(--info-border);
-      color: var(--info-text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .append-cancel-btn {
-      border: 1px solid #93C5FD;
-      background: #fff;
-      color: #1D4ED8;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
       cursor: pointer;
-      flex-shrink: 0;
+      user-select: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .merge-mode-box.active {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+    .merge-mode-label { display: block; font-size: 13px; font-weight: 700; color: var(--text); }
+    .merge-mode-box.active .merge-mode-label { color: #1E40AF; }
+    .merge-mode-sub { display: block; font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .merge-mode-box.active .merge-mode-sub { color: #2563EB; }
+
+    /* Khung Hàng chờ gộp nhiều đợt (cộng dồn -> xuất 1 file Excel khi xong) */
+    .merge-queue-box {
+      padding: 13px;
+      border-radius: 13px;
+      background: #F0F7FF;
+      border: 1px solid #BFDBFE;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .merge-queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .merge-queue-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1E3A8A;
+    }
+    .merge-queue-meta {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: #1D4ED8;
+    }
+    .merge-batch-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .merge-batch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid #BFDBFE;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1E3A8A;
+    }
+    .merge-batch-del {
+      border: none;
+      background: #FEE2E2;
+      color: #B91C1C;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .merge-queue-empty {
+      margin: 0;
+      font-size: 12px;
+      color: #1D4ED8;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed #93C5FD;
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .merge-queue-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Chip nhắc Địa bàn mặc định ngay trang chính */
@@ -818,14 +887,6 @@
       text-align: left;
     }
     .defaults-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    /* Nút Gộp trong thẻ kết quả */
-    .btn-append {
-      background: #EFF6FF;
-      color: #1D4ED8;
-      border: 1px solid #BFDBFE;
-    }
-    .btn-append:hover { background: #DBEAFE; }
 
     /* Thẻ cài đặt hiện đại trên Trang 2 */
     .section-card-head {
@@ -905,24 +966,25 @@
 </head>
 <body>
 
-  <!-- Header hiện đại + Thanh 2 trang (Quét ảnh | Cài đặt & AI) -->
+  <!-- Header hiện đại + Logo mầm lá AI mới + Thanh 2 trang (Quét ảnh | Cài đặt & AI) -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="8" y1="13" x2="16" y2="13" />
-            <line x1="8" y1="17" x2="13" y2="17" />
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6C33 11.2 35.5 13.8 40.5 14.8C35.5 15.8 33 18.4 32 23.6C31 18.4 28.5 15.8 23.5 14.8C28.5 13.8 31 11.2 32 6Z" fill="#FFFFFF" />
+            <path d="M31.4 38.5C31.4 28.5 24 21 12.5 20.5C12.8 31.8 20.5 38.5 31.4 38.5Z" fill="#FFFFFF" />
+            <path d="M32.6 38.5C32.6 28.5 40 21 51.5 20.5C51.2 31.8 43.5 38.5 32.6 38.5Z" fill="#FFFFFF" />
+            <path d="M31.4 57.5C31.4 47.5 24 40 12.5 39.5C12.8 50.8 20.5 57.5 31.4 57.5Z" fill="#FFFFFF" />
+            <path d="M32.6 57.5C32.6 47.5 40 40 51.5 39.5C51.2 50.8 43.5 57.5 32.6 57.5Z" fill="#FFFFFF" />
           </svg>
         </div>
         <div class="brand-text">
           <div class="brand-title-row">
-            <h1 class="brand-title">Ảnh Danh Sách → Excel</h1>
-            <span class="version-badge">v3.9</span>
+            <h1 class="brand-title">DS Nông Dân → Excel</h1>
+            <span class="version-badge">v4.0</span>
           </div>
-          <p class="brand-sub">Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích (ha)</p>
+          <p class="brand-sub">Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích</p>
         </div>
       </div>
 
@@ -954,19 +1016,13 @@
   <main class="main-wrap">
 
     <!-- =========================================================
-         TRANG 1 (TRANG CHÍNH): CHỌN ẢNH (≤20) → ĐẦU 0/84 → XUẤT / GỘP EXCEL
+         TRANG 1 (TRANG CHÍNH): CHỌN ẢNH (≤20) → ĐẦU 0/84 → GỘP / XUẤT EXCEL
     ========================================================== -->
     <div id="pageScan" class="page-view" role="tabpanel" aria-labelledby="tabScan">
       <section class="card">
         <div class="card-body">
 
-          <!-- Thanh trạng thái chế độ GỘP nhiều đợt (chỉ hiện khi bấm "+ Gộp đợt ảnh mới") -->
-          <div id="appendModeBanner" class="append-banner hidden">
-            <span id="appendModeText">Đang gộp thêm vào danh sách hiện có</span>
-            <button id="btnCancelAppend" type="button" class="append-cancel-btn">Hủy gộp</button>
-          </div>
-
-          <!-- 1. Chọn ảnh / Chụp ảnh (tối đa 20 ảnh/lần) -->
+          <!-- 1. Chọn ảnh / Chụp ảnh (tối đa 20 ảnh/đợt) -->
           <div id="dropZone" class="drop-zone">
             <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
             <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -1010,13 +1066,25 @@
             </div>
           </div>
 
+          <!-- 3. Ô lựa chọn Chế độ gộp nhiều đợt (quét nhiều tác vụ cộng dồn -> xuất 1 file Excel khi xong) -->
+          <label id="mergeModeBox" class="merge-mode-box">
+            <div style="min-width:0;flex:1;">
+              <span class="merge-mode-label">Gộp nhiều đợt vào 1 file Excel</span>
+              <span class="merge-mode-sub">Quét từng đợt ảnh cộng dồn, xong hết mới xuất 1 lần</span>
+            </div>
+            <span class="switch">
+              <input id="chkMergeMode" type="checkbox" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
           <!-- Chip nhắc Địa bàn mặc định đang bật (chạm để chuyển nhanh sang trang Cài đặt) -->
           <button id="activeDefaultsBar" type="button" class="defaults-chip hidden">
-            <span id="activeDefaultsText">📍 Địa bàn mặc định đang bật</span>
+            <span id="activeDefaultsText">Mặc định đang bật</span>
             <span style="flex-shrink:0;text-decoration:underline;">Sửa</span>
           </button>
 
-          <!-- 3. Nút chính: Trích xuất & Tải thẳng Excel -->
+          <!-- 4. Nút chính: Trích xuất & Tải Excel (hoặc Quét & Thêm vào danh sách gộp) -->
           <div class="action-row">
             <button id="btnExtractAndExport" type="button" disabled class="btn btn-dark">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1048,6 +1116,32 @@
             </p>
           </div>
 
+          <!-- Khung Hàng chờ gộp nhiều đợt (chỉ hiện khi bật Gộp hoặc đang có đợt lưu sẵn) -->
+          <div id="mergeQueueBox" class="merge-queue-box hidden">
+            <div class="merge-queue-head">
+              <div style="min-width:0;">
+                <p class="merge-queue-title">Danh sách đang gộp</p>
+                <p id="mergeQueueMeta" class="merge-queue-meta">0 đợt · 0 dòng</p>
+              </div>
+              <button id="btnClearMergeQueue" type="button" class="link-danger hidden">Xóa danh sách gộp</button>
+            </div>
+
+            <p id="mergeQueueEmpty" class="merge-queue-empty">
+              Chưa có đợt nào — hãy chọn ảnh (≤20 ảnh/đợt) rồi bấm <strong>"Quét &amp; Thêm vào danh sách gộp"</strong>. Khi quét xong hết các đợt thì bấm xuất 1 file Excel tổng bên dưới.
+            </p>
+
+            <div id="mergeBatchList" class="merge-batch-list hidden"></div>
+
+            <div id="mergeQueueActions" class="merge-queue-actions hidden">
+              <button id="btnExportMergedExcel" type="button" class="btn btn-primary btn-sm">
+                Xuất 1 file Excel tổng (0 dòng)
+              </button>
+              <button id="btnCopyMergedTsv" type="button" class="btn btn-outline btn-sm">
+                Sao chép Sheets (tổng hợp)
+              </button>
+            </div>
+          </div>
+
           <!-- Thẻ kết quả sau khi xuất Excel -->
           <div id="resultBanner" class="result-box hidden">
             <div class="result-head">
@@ -1064,8 +1158,6 @@
 
             <div class="result-actions">
               <button id="btnDownloadAgain" type="button" class="btn btn-primary btn-sm">Tải lại .xlsx</button>
-              <button id="btnShareFile" type="button" class="btn btn-share btn-sm hidden">Gửi Zalo / Chia sẻ</button>
-              <button id="btnAppendBatch" type="button" class="btn btn-append btn-sm">+ Gộp đợt ảnh mới</button>
               <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm">Sao chép Sheets</button>
             </div>
           </div>
@@ -1314,7 +1406,7 @@
     </div>
 
     <p class="footer-note">
-      v3.9 · Giao diện 2 trang · Chuẩn hóa cây trồng (VN/EN) · Địa bàn mặc định · Gộp đợt (≤20 ảnh/lần).
+      v4.0 · Giao diện 2 trang · Gộp nhiều đợt → 1 file Excel · Chuẩn hóa cây trồng (VN/EN) · Địa bàn mặc định.
     </p>
   </main>
 
@@ -1350,6 +1442,8 @@
         INCLUDE_NOTE_COL: 'farmer_ocr_include_note_col',
         DEFAULT_LOC_ENABLED: 'farmer_ocr_default_loc_enabled',
         DEFAULT_LOC_DATA: 'farmer_ocr_default_loc_data',
+        MERGE_MODE: 'farmer_ocr_merge_mode_v40',
+        MERGE_QUEUE: 'farmer_ocr_merge_queue_v40',
         LAST_ROWS: 'farmer_ocr_last_rows_v35',
         LAST_FILENAME: 'farmer_ocr_last_filename_v35',
         KEY_STATUS: 'farmer_ocr_key_status_v34',
@@ -1427,15 +1521,14 @@ QUY TẮC BẮT BUỘC:
         lastRows: [],
         lastFileName: '',
         phonePrefixMode: '0',
-        appendMode: false,
+        mergeMode: false,
+        mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
         isExtracting: false,
         isCheckingKeys: false,
         cancelRequested: false,
         abortController: null,
         wakeLock: null,
         pendingAutoDownload: false,
-        cachedShareFile: null,
-        cachedShareSig: '',
         providerStatus: {},
       };
 
@@ -1446,9 +1539,16 @@ QUY TẮC BẮT BUỘC:
         tabSettingsDot: document.getElementById('tabSettingsDot'),
         pageScan: document.getElementById('pageScan'),
         pageSettings: document.getElementById('pageSettings'),
-        appendModeBanner: document.getElementById('appendModeBanner'),
-        appendModeText: document.getElementById('appendModeText'),
-        btnCancelAppend: document.getElementById('btnCancelAppend'),
+        mergeModeBox: document.getElementById('mergeModeBox'),
+        chkMergeMode: document.getElementById('chkMergeMode'),
+        mergeQueueBox: document.getElementById('mergeQueueBox'),
+        mergeQueueMeta: document.getElementById('mergeQueueMeta'),
+        btnClearMergeQueue: document.getElementById('btnClearMergeQueue'),
+        mergeQueueEmpty: document.getElementById('mergeQueueEmpty'),
+        mergeBatchList: document.getElementById('mergeBatchList'),
+        mergeQueueActions: document.getElementById('mergeQueueActions'),
+        btnExportMergedExcel: document.getElementById('btnExportMergedExcel'),
+        btnCopyMergedTsv: document.getElementById('btnCopyMergedTsv'),
         activeDefaultsBar: document.getElementById('activeDefaultsBar'),
         activeDefaultsText: document.getElementById('activeDefaultsText'),
         dropZone: document.getElementById('dropZone'),
@@ -1476,8 +1576,6 @@ QUY TẮC BẮT BUỘC:
         resultTitle: document.getElementById('resultTitle'),
         resultDetail: document.getElementById('resultDetail'),
         btnDownloadAgain: document.getElementById('btnDownloadAgain'),
-        btnShareFile: document.getElementById('btnShareFile'),
-        btnAppendBatch: document.getElementById('btnAppendBatch'),
         btnCopyTsv: document.getElementById('btnCopyTsv'),
         errorBanner: document.getElementById('errorBanner'),
         errorTitle: document.getElementById('errorTitle'),
@@ -2279,6 +2377,32 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
+      function saveMergeQueue() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.MERGE_QUEUE, JSON.stringify(state.mergeQueue));
+        } catch {}
+      }
+
+      function loadMergeQueue() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.MERGE_QUEUE);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter((b) => b && Array.isArray(b.rows) && b.rows.length > 0);
+        } catch {
+          return [];
+        }
+      }
+
+      function getMergedQueueRows() {
+        const out = [];
+        state.mergeQueue.forEach((batch) => {
+          if (batch && Array.isArray(batch.rows)) out.push(...batch.rows);
+        });
+        return out;
+      }
+
       /* =====================================================================
          4. UI HELPERS
       ===================================================================== */
@@ -2301,11 +2425,6 @@ QUY TẮC BẮT BUỘC:
 
       function clearError() {
         el.errorBanner.classList.add('hidden');
-      }
-
-      function invalidateShareCache() {
-        state.cachedShareFile = null;
-        state.cachedShareSig = '';
       }
 
       function setActiveTab(tab) {
@@ -2352,19 +2471,73 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      function setAppendMode(active) {
-        const canAppend = Boolean(active && state.lastRows.length > 0);
-        state.appendMode = canAppend;
-        if (el.appendModeBanner && el.appendModeText) {
-          if (canAppend) {
-            const { rows } = prepareExportRows(state.lastRows);
-            el.appendModeText.textContent = `Đang gộp thêm vào danh sách hiện có (${rows.length} dòng) · Chọn tối đa ${MAX_IMAGES_PER_BATCH} ảnh mới rồi bấm Quét & Gộp.`;
-            el.appendModeBanner.classList.remove('hidden');
-          } else {
-            el.appendModeBanner.classList.add('hidden');
-          }
+      function setMergeMode(enabled, save = true) {
+        state.mergeMode = Boolean(enabled);
+        if (el.chkMergeMode) el.chkMergeMode.checked = state.mergeMode;
+        if (el.mergeModeBox) el.mergeModeBox.classList.toggle('active', state.mergeMode);
+        if (save) {
+          try { localStorage.setItem(STORAGE_KEYS.MERGE_MODE, state.mergeMode ? '1' : '0'); } catch {}
         }
+        updateMergeQueueUI();
         updateActionButtons();
+      }
+
+      function updateMergeQueueUI() {
+        if (!el.mergeQueueBox) return;
+        const batchCount = state.mergeQueue.length;
+        const shouldShow = state.mergeMode || batchCount > 0;
+        el.mergeQueueBox.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+
+        if (batchCount === 0) {
+          if (el.mergeQueueMeta) el.mergeQueueMeta.textContent = '0 đợt · 0 dòng';
+          if (el.btnClearMergeQueue) el.btnClearMergeQueue.classList.add('hidden');
+          if (el.mergeQueueEmpty) el.mergeQueueEmpty.classList.remove('hidden');
+          if (el.mergeBatchList) {
+            el.mergeBatchList.classList.add('hidden');
+            el.mergeBatchList.innerHTML = '';
+          }
+          if (el.mergeQueueActions) el.mergeQueueActions.classList.add('hidden');
+          return;
+        }
+
+        const allMergedRows = getMergedQueueRows();
+        const { rows, skippedNoPhone } = prepareExportRows(allMergedRows);
+        const dupCount = rows.filter((r) => r.trung_voi_dong > 0).length;
+        const totalImages = state.mergeQueue.reduce((sum, b) => sum + (b.imageCount || 0), 0);
+
+        const metaParts = [`${batchCount} đợt (${totalImages} ảnh)`, `${rows.length} dòng`, `đầu số ${state.phonePrefixMode}`];
+        if (skippedNoPhone > 0) metaParts.push(`bỏ ${skippedNoPhone} dòng trống SĐT`);
+        if (dupCount > 0) metaParts.push(`${dupCount} số trùng`);
+        if (el.mergeQueueMeta) el.mergeQueueMeta.textContent = metaParts.join(' · ');
+
+        if (el.btnClearMergeQueue) el.btnClearMergeQueue.classList.remove('hidden');
+        if (el.mergeQueueEmpty) el.mergeQueueEmpty.classList.add('hidden');
+
+        if (el.mergeBatchList) {
+          el.mergeBatchList.classList.remove('hidden');
+          el.mergeBatchList.innerHTML = state.mergeQueue
+            .map((batch, i) => {
+              const bRows = prepareExportRows(batch.rows).rows.length;
+              const label = `Đợt ${batch.batchNum || i + 1} (${batch.imageCount || 0} ảnh · ${bRows} dòng)`;
+              return `
+                <span class="merge-batch-chip">
+                  <span>${label}</span>
+                  <button type="button" class="merge-batch-del" data-del-batch="${batch.id}" aria-label="Xóa ${label}">✕</button>
+                </span>`;
+            })
+            .join('');
+        }
+
+        if (el.mergeQueueActions) el.mergeQueueActions.classList.remove('hidden');
+        if (el.btnExportMergedExcel) {
+          el.btnExportMergedExcel.textContent = `Xuất 1 file Excel tổng (${rows.length} dòng)`;
+          el.btnExportMergedExcel.disabled = rows.length === 0;
+        }
+        if (el.btnCopyMergedTsv) {
+          el.btnCopyMergedTsv.textContent = `Sao chép Sheets (tổng ${rows.length} dòng)`;
+          el.btnCopyMergedTsv.disabled = rows.length === 0;
+        }
       }
 
       function setPhonePrefixMode(mode, save = true) {
@@ -2372,10 +2545,10 @@ QUY TẮC BẮT BUỘC:
         el.btnPrefix0.classList.toggle('active', state.phonePrefixMode === '0');
         el.btnPrefix84.classList.toggle('active', state.phonePrefixMode === '84');
         el.prefixExample.textContent = state.phonePrefixMode === '84' ? 'VD: 84912345678' : 'VD: 0912345678';
-        invalidateShareCache();
         if (save) {
           try { localStorage.setItem(STORAGE_KEYS.PHONE_PREFIX, state.phonePrefixMode); } catch {}
         }
+        updateMergeQueueUI();
         if (state.lastRows.length > 0) updateResultBanner(false);
       }
 
@@ -2521,14 +2694,14 @@ QUY TẮC BẮT BUỘC:
 
         el.btnExtractAndExport.disabled = !hasImages || state.isExtracting;
         if (state.isExtracting) {
-          el.extractBtnLabel.textContent = state.appendMode ? 'Đang quét & gộp...' : 'Đang trích xuất...';
-        } else if (state.appendMode) {
+          el.extractBtnLabel.textContent = state.mergeMode ? 'Đang quét đợt mới...' : 'Đang trích xuất...';
+        } else if (state.mergeMode) {
           if (hasImages && doneCount > 0 && remainingCount > 0) {
-            el.extractBtnLabel.textContent = `Tiếp tục gộp (còn ${remainingCount}/${state.images.length} ảnh)`;
+            el.extractBtnLabel.textContent = `Tiếp tục quét đợt này (còn ${remainingCount}/${state.images.length} ảnh)`;
           } else if (hasImages) {
-            el.extractBtnLabel.textContent = `Quét & Gộp vào Excel (${state.images.length} ảnh)`;
+            el.extractBtnLabel.textContent = `Quét & Thêm vào danh sách gộp (${state.images.length} ảnh)`;
           } else {
-            el.extractBtnLabel.textContent = 'Chọn ảnh để Gộp vào Excel';
+            el.extractBtnLabel.textContent = 'Chọn ảnh cho đợt tiếp theo';
           }
         } else if (hasImages && doneCount > 0 && remainingCount > 0) {
           el.extractBtnLabel.textContent = `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh)`;
@@ -2538,18 +2711,6 @@ QUY TẮC BẮT BUỘC:
           el.extractBtnLabel.textContent = `Trích xuất & Tải Excel (${state.images.length} ảnh)`;
         } else {
           el.extractBtnLabel.textContent = 'Trích xuất & Tải Excel';
-        }
-      }
-
-      function supportsWebShareFiles() {
-        try {
-          if (!navigator.share || !navigator.canShare) return false;
-          const f = new File(['x'], 'test.xlsx', {
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          });
-          return navigator.canShare({ files: [f] });
-        } catch {
-          return false;
         }
       }
 
@@ -2568,7 +2729,6 @@ QUY TẮC BẮT BUỘC:
       function updateResultBanner(downloadedNow, usedProviders = []) {
         if (!state.lastRows.length) {
           el.resultBanner.classList.add('hidden');
-          invalidateShareCache();
           return;
         }
         const { rows, skippedNoPhone } = prepareExportRows(state.lastRows);
@@ -2588,17 +2748,7 @@ QUY TẮC BẮT BUỘC:
         const fileName = state.lastFileName || buildExportFileName(el.filePrefixInput.value);
         el.resultTitle.textContent = downloadedNow ? `Đã tải: ${fileName}` : `Sẵn sàng tải: ${fileName}`;
         el.resultDetail.textContent = `Kết quả: ${parts.join(' · ')}.`;
-
-        const canShare = supportsWebShareFiles();
-        el.btnShareFile.classList.toggle('hidden', !canShare);
-        // 4 nút (khi có nút Chia sẻ) -> lưới 2x2 gọn đẹp; 3 nút -> nút Sao chép dàn ngang hết dòng 2
-        el.btnCopyTsv.classList.toggle('span-2', !canShare);
         el.resultBanner.classList.remove('hidden');
-
-        // Phương án 1B: dựng & cache sẵn File .xlsx để khi bấm Gửi Zalo gọi navigator.share({ files }) ngay trong user gesture
-        if (canShare && rows.length > 0 && typeof XLSX !== 'undefined') {
-          try { prepareCachedShareFile(state.lastRows, fileName); } catch {}
-        }
       }
 
       /* =====================================================================
@@ -2646,7 +2796,7 @@ QUY TẮC BẮT BUỘC:
 
         if (rejected.length) showError('Một số tệp bị bỏ qua', rejected.join('\n'));
         if (limitSkipped > 0) {
-          showToast(`Giới hạn tối đa ${MAX_IMAGES_PER_BATCH} ảnh/đợt (đã bỏ qua ${limitSkipped} ảnh vượt mức). Quét xong bấm "+ Gộp đợt ảnh mới" để quét tiếp!`, 'warn');
+          showToast(`Giới hạn tối đa ${MAX_IMAGES_PER_BATCH} ảnh/đợt (đã bỏ qua ${limitSkipped} ảnh vượt mức). Hãy bật "Gộp nhiều đợt vào 1 file Excel" để quét cộng dồn nhiều đợt rồi xuất 1 lần!`, 'warn');
         } else if (dupSkipped > 0) {
           showToast(`Đã bỏ qua ${dupSkipped} ảnh chọn trùng.`, 'info');
         }
@@ -3284,47 +3434,59 @@ QUY TẮC BẮT BUỘC:
         XLSX.writeFile(wb, fileName);
       }
 
-      function buildShareSignature(allRows, fileName) {
-        const list = Array.isArray(allRows) ? allRows : [];
-        const first = list[0] ? `${list[0].ho_ten || ''}|${list[0].so_dien_thoai || ''}` : '';
-        const last = list.length ? `${list[list.length - 1].ho_ten || ''}|${list[list.length - 1].so_dien_thoai || ''}` : '';
-        return [
-          fileName,
-          list.length,
-          state.phonePrefixMode,
-          el.chkIncludeNoteCol ? (el.chkIncludeNoteCol.checked ? '1' : '0') : '1',
-          el.chkSkipNoPhone ? (el.chkSkipNoPhone.checked ? '1' : '0') : '1',
-          el.chkNormalizeCrops ? (el.chkNormalizeCrops.checked ? '1' : '0') : '1',
-          JSON.stringify(getDefaultLocationConfig()),
-          first,
-          last,
-        ].join('||');
-      }
-
-      /** Phương án 1B: dựng & cache sẵn File .xlsx để bấm Chia sẻ gọi navigator.share({ files }) ngay trong user gesture */
-      function prepareCachedShareFile(allRows, fileName) {
-        const sig = buildShareSignature(allRows, fileName);
-        if (state.cachedShareFile && state.cachedShareSig === sig) {
-          return state.cachedShareFile;
+      async function copyRowsAsTsv(allRows) {
+        if (!Array.isArray(allRows) || !allRows.length) return false;
+        const { rows } = prepareExportRows(allRows);
+        if (!rows.length) {
+          showToast('Không có dòng nào có SĐT để sao chép.', 'warn');
+          return false;
         }
-        const wb = buildStyledWorkbook(allRows);
-        const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const file = new File([wbout], fileName, {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        const includeNoteCol = el.chkIncludeNoteCol.checked;
+        const headers = includeNoteCol
+          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)', 'Kiểm tra / Ghi chú SĐT']
+          : ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)'];
+        const header = headers.join('\t');
+        const body = rows.map((r, i) => {
+          const cols = [
+            i + 1,
+            r.ho_ten || '',
+            formatPhoneForExport(r.so_dien_thoai, state.phonePrefixMode),
+            r.ap || '',
+            r.xa || '',
+            r.huyen || '',
+            r.tinh || '',
+            r.cay_trong || '',
+            normalizeAreaValue(r.dien_tich || ''),
+          ];
+          if (includeNoteCol) cols.push(buildRowWarningNotes(r).join(' · '));
+          return cols.map((v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t');
         });
-        state.cachedShareFile = file;
-        state.cachedShareSig = sig;
-        return file;
-      }
+        const tsv = [header, ...body].join('\n');
 
-      async function shareExcelFile(allRows, fileName) {
-        const file = prepareCachedShareFile(allRows, fileName);
-        // Phương án 1B: chỉ truyền { files: [file] } (không trộn title/text) để tối ưu tương thích iOS Safari & Samsung Internet
-        await navigator.share({ files: [file] });
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(tsv);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = tsv;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(`Đã sao chép ${rows.length} dòng (đầu ${state.phonePrefixMode})!`, 'success');
+          return true;
+        } catch {
+          showToast('Trình duyệt chặn sao chép, hãy mở file .xlsx đã tải.', 'warn');
+          return false;
+        }
       }
 
       /* =====================================================================
-         9. QUY TRÌNH QUÉT SONG SONG -> XUẤT THẲNG EXCEL (HỖ TRỢ GỘP ĐỢT)
+         9. QUY TRÌNH QUÉT SONG SONG -> XUẤT EXCEL HOẶC CỘNG DỒN HÀNG CHỜ GỘP
       ===================================================================== */
       function mergePerImageResults(perImageResults) {
         const rawMerged = [];
@@ -3335,15 +3497,9 @@ QUY TẮC BẮT BUỘC:
         return resolveDittoAcrossRows(rawMerged);
       }
 
-      function combineRowsWithBase(baseRows, perImageResults) {
-        const batchRows = applyDefaultLocation(mergePerImageResults(perImageResults));
-        if (!Array.isArray(baseRows) || baseRows.length === 0) return batchRows;
-        return [...baseRows, ...batchRows];
-      }
-
       async function runExtractAndExport() {
         clearError();
-        el.resultBanner.classList.add('hidden');
+        if (!state.mergeMode) el.resultBanner.classList.add('hidden');
         state.pendingAutoDownload = false;
 
         const keys = getConfiguredKeys();
@@ -3362,8 +3518,7 @@ QUY TẮC BẮT BUỘC:
           return;
         }
 
-        const isAppending = Boolean(state.appendMode && state.lastRows.length > 0);
-        const baseRows = isAppending ? state.lastRows.slice() : [];
+        const isMergeTask = Boolean(state.mergeMode);
         const activePrompt = buildActiveOcrPrompt();
 
         const total = state.images.length;
@@ -3414,7 +3569,7 @@ QUY TẮC BẮT BUỘC:
         el.progressBarFill.style.width = `${initPct}%`;
         el.progressText.textContent = isResuming
           ? `Đang quét tiếp (${completed}/${total} ảnh đã xong)...`
-          : (isAppending ? `Đang quét & gộp ${total} ảnh mới...` : `Đang đọc ${total} ảnh...`);
+          : (isMergeTask ? `Đang quét đợt mới (${total} ảnh)...` : `Đang đọc ${total} ảnh...`);
         el.progressSubtext.textContent = isResuming
           ? `Đã giữ nguyên kết quả ${completed} ảnh trước đó — đang chạy tiếp các ảnh còn lại...`
           : 'Đang khởi chạy chuỗi AI...';
@@ -3463,13 +3618,14 @@ QUY TẮC BẮT BUỘC:
               imgObj.usedProvider = result.providerLabel || '';
               imgObj.status = 'done';
 
-              // Lưu tiến độ ngay sau từng ảnh (giữ nguyên baseRows nếu đang gộp) để lỡ chuyển app / rớt mạng không mất dữ liệu
-              const partialMerged = combineRowsWithBase(baseRows, perImageResults);
-              if (partialMerged.length > 0) {
-                state.lastRows = partialMerged;
-                state.lastFileName = buildExportFileName(el.filePrefixInput.value);
-                invalidateShareCache();
-                saveLastRows();
+              // Khi chạy chế độ thường: lưu tiến độ ngay sau từng ảnh để lỡ chuyển app / rớt mạng không mất dữ liệu
+              if (!isMergeTask) {
+                const partialMerged = applyDefaultLocation(mergePerImageResults(perImageResults));
+                if (partialMerged.length > 0) {
+                  state.lastRows = partialMerged;
+                  state.lastFileName = buildExportFileName(el.filePrefixInput.value);
+                  saveLastRows();
+                }
               }
 
               if (result.truncated) {
@@ -3497,51 +3653,70 @@ QUY TẮC BẮT BUỘC:
           await Promise.all(Array.from({ length: Math.min(CONCURRENCY_LIMIT, total) }, () => worker()));
 
           const batchRows = applyDefaultLocation(mergePerImageResults(perImageResults));
-          const mergedRows = baseRows.length ? [...baseRows, ...batchRows] : batchRows;
           const remainingCount = state.images.filter((im) => im.status !== 'done' || !Array.isArray(im.extractedRows)).length;
           const allDoneNow = !state.cancelRequested && remainingCount === 0;
 
-          if (mergedRows.length > 0) {
-            const { rows: exportableRows, skippedNoPhone } = prepareExportRows(mergedRows);
-            const batchExportableCount = prepareExportRows(batchRows).rows.length;
+          if (isMergeTask) {
+            // CHẾ ĐỘ GỘP NHIỀU ĐỢT: chỉ cộng dồn vào hàng chờ gộp, CHƯA tải Excel cho đến khi người dùng bấm xuất 1 lần
+            if (allDoneNow && batchRows.length > 0) {
+              const nextBatchNum = state.mergeQueue.reduce((maxN, b) => Math.max(maxN, b.batchNum || 0), 0) + 1;
+              const batchExportableCount = prepareExportRows(batchRows).rows.length;
 
-            const fileName = buildExportFileName(el.filePrefixInput.value);
-            state.lastRows = mergedRows;
-            state.lastFileName = fileName;
-            invalidateShareCache();
-            saveLastRows();
+              state.mergeQueue.push({
+                id: generateId(),
+                batchNum: nextBatchNum,
+                imageCount: total,
+                rows: batchRows,
+                createdAt: Date.now(),
+              });
+              saveMergeQueue();
 
-            if (allDoneNow && exportableRows.length > 0) {
-              if (isAppending) setAppendMode(false);
-              if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-                // Trình duyệt đang ở nền -> hẹn tự tải ngay khi người dùng mở lại màn hình
-                state.pendingAutoDownload = true;
-                updateResultBanner(false, usedProviders);
-              } else {
-                exportRowsToStyledExcel(mergedRows, fileName);
-                updateResultBanner(true, usedProviders);
-                const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-                const toastMsg = isAppending
-                  ? `Đã gộp thêm ${batchExportableCount} dòng → Tổng ${exportableRows.length} dòng ra Excel${skipText}!`
-                  : `Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`;
-                showToast(toastMsg, 'success');
-              }
-            } else if (!allDoneNow) {
-              // Đã giữ lại tiến độ các ảnh xong: cho phép tải tạm HOẶC bấm "Tiếp tục quét"
-              updateResultBanner(false, usedProviders);
-              showToast(`Đã lưu ${exportableRows.length} dòng từ ${completed}/${total} ảnh — bấm "Tiếp tục" để chạy nốt!`, 'info');
-            } else {
-              if (isAppending) setAppendMode(false);
-              updateResultBanner(false, usedProviders);
-              showToast(`Cả ${mergedRows.length} dòng đều không có SĐT (đang bật bỏ dòng trống SĐT).`, 'warn');
+              // Dọn ảnh đợt vừa xong để sẵn sàng chọn ảnh đợt tiếp theo ngay
+              state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
+              state.images = [];
+
+              const totalMergedCount = prepareExportRows(getMergedQueueRows()).rows.length;
+              updateMergeQueueUI();
+              showToast(`Đã thêm Đợt #${nextBatchNum} (${batchExportableCount} dòng) vào danh sách gộp · Tổng hiện có ${totalMergedCount} dòng!`, 'success');
+            } else if (!allDoneNow && completed > 0) {
+              showToast(`Đã giữ ${completed}/${total} ảnh xong của đợt này — bấm "Tiếp tục quét đợt này" để hoàn tất rồi tự cộng dồn!`, 'info');
+            } else if (!state.cancelRequested && !errors.length && batchRows.length === 0) {
+              showToast('Không tìm thấy danh sách nào trên ảnh.', 'warn');
             }
-          } else if (!state.cancelRequested && !errors.length) {
-            showToast('Không tìm thấy danh sách nào trên ảnh.', 'warn');
+          } else {
+            // CHẾ ĐỘ QUÉT NHANH 1 LẦN: xuất thẳng file Excel ngay khi xong
+            if (batchRows.length > 0) {
+              const { rows: exportableRows, skippedNoPhone } = prepareExportRows(batchRows);
+              const fileName = buildExportFileName(el.filePrefixInput.value);
+              state.lastRows = batchRows;
+              state.lastFileName = fileName;
+              saveLastRows();
+
+              if (allDoneNow && exportableRows.length > 0) {
+                if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+                  state.pendingAutoDownload = true;
+                  updateResultBanner(false, usedProviders);
+                } else {
+                  exportRowsToStyledExcel(batchRows, fileName);
+                  updateResultBanner(true, usedProviders);
+                  const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
+                  showToast(`Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`, 'success');
+                }
+              } else if (!allDoneNow) {
+                updateResultBanner(false, usedProviders);
+                showToast(`Đã lưu ${exportableRows.length} dòng từ ${completed}/${total} ảnh — bấm "Tiếp tục quét" để chạy nốt!`, 'info');
+              } else {
+                updateResultBanner(false, usedProviders);
+                showToast(`Cả ${batchRows.length} dòng đều không có SĐT (đang bật bỏ dòng trống SĐT).`, 'warn');
+              }
+            } else if (!state.cancelRequested && !errors.length) {
+              showToast('Không tìm thấy danh sách nào trên ảnh.', 'warn');
+            }
           }
 
           if (errors.length || warnings.length) {
             showError(
-              mergedRows.length ? 'Hoàn tất kèm lưu ý (đã giữ ảnh đã xong)' : 'Không thể trích xuất',
+              batchRows.length ? 'Hoàn tất kèm lưu ý (đã giữ ảnh đã xong)' : 'Không thể trích xuất',
               [...errors, ...warnings].join('\n')
             );
           }
@@ -3555,6 +3730,7 @@ QUY TẮC BẮT BUỘC:
           setTimeout(() => { if (!state.isExtracting) el.progressBox.classList.add('hidden'); }, 700);
           renderThumbnails();
           updateActionButtons();
+          updateMergeQueueUI();
         }
       }
 
@@ -3609,6 +3785,64 @@ QUY TẮC BẮT BUỘC:
       el.btnPrefix0.addEventListener('click', () => setPhonePrefixMode('0'));
       el.btnPrefix84.addEventListener('click', () => setPhonePrefixMode('84'));
 
+      if (el.chkMergeMode) {
+        el.chkMergeMode.addEventListener('change', () => {
+          setMergeMode(el.chkMergeMode.checked, true);
+          if (state.mergeMode) {
+            showToast('Đã bật Gộp nhiều đợt — quét cộng dồn xong hết hãy bấm xuất 1 file Excel tổng!', 'info');
+          }
+        });
+      }
+
+      if (el.mergeBatchList) {
+        el.mergeBatchList.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-batch]');
+          if (!delBtn) return;
+          const idx = state.mergeQueue.findIndex((b) => b.id === delBtn.dataset.delBatch);
+          if (idx !== -1) {
+            const removed = state.mergeQueue.splice(idx, 1)[0];
+            saveMergeQueue();
+            updateMergeQueueUI();
+            showToast(`Đã xóa Đợt #${removed.batchNum || idx + 1} khỏi danh sách gộp.`, 'info');
+          }
+        });
+      }
+
+      if (el.btnClearMergeQueue) {
+        el.btnClearMergeQueue.addEventListener('click', () => {
+          state.mergeQueue = [];
+          saveMergeQueue();
+          updateMergeQueueUI();
+          showToast('Đã xóa danh sách gộp — sẵn sàng phiên mới!', 'info');
+        });
+      }
+
+      if (el.btnExportMergedExcel) {
+        el.btnExportMergedExcel.addEventListener('click', () => {
+          const allMergedRows = getMergedQueueRows();
+          if (!allMergedRows.length) return;
+          const { rows, skippedNoPhone } = prepareExportRows(allMergedRows);
+          if (!rows.length) {
+            showToast('Không có dòng nào có SĐT để xuất (hãy tắt bỏ dòng trống SĐT trong Cài đặt nếu muốn xuất hết).', 'warn');
+            return;
+          }
+          const fileName = buildExportFileName(el.filePrefixInput.value);
+          state.lastRows = allMergedRows;
+          state.lastFileName = fileName;
+          saveLastRows();
+          exportRowsToStyledExcel(allMergedRows, fileName);
+          updateResultBanner(true);
+          const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
+          showToast(`Đã xuất 1 file Excel tổng gồm ${state.mergeQueue.length} đợt (${rows.length} dòng, đầu số ${state.phonePrefixMode})${skipText}!`, 'success');
+        });
+      }
+
+      if (el.btnCopyMergedTsv) {
+        el.btnCopyMergedTsv.addEventListener('click', async () => {
+          await copyRowsAsTsv(getMergedQueueRows());
+        });
+      }
+
       el.btnExtractAndExport.addEventListener('click', runExtractAndExport);
       el.btnCancelExtract.addEventListener('click', () => {
         state.cancelRequested = true;
@@ -3625,91 +3859,13 @@ QUY TẮC BẮT BUỘC:
         }
         const fileName = buildExportFileName(el.filePrefixInput.value);
         state.lastFileName = fileName;
-        invalidateShareCache();
         exportRowsToStyledExcel(state.lastRows, fileName);
         updateResultBanner(true);
         showToast(`Đã tải ${rows.length} dòng (đầu số ${state.phonePrefixMode}).`, 'success');
       });
 
-      el.btnShareFile.addEventListener('click', async () => {
-        if (!state.lastRows.length) return;
-        const fileName = state.lastFileName || buildExportFileName(el.filePrefixInput.value);
-        try {
-          await shareExcelFile(state.lastRows, fileName);
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-          showToast('Trình duyệt chặn gửi trực tiếp .xlsx — file đã nằm sẵn trong mục Tải xuống (Downloads) để gửi qua Zalo.', 'warn');
-        }
-      });
-
-      if (el.btnAppendBatch) {
-        el.btnAppendBatch.addEventListener('click', () => {
-          if (!state.lastRows.length) return;
-          state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
-          state.images = [];
-          clearError();
-          setAppendMode(true);
-          renderThumbnails();
-          updateActionButtons();
-          try { el.dropZone.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
-          showToast(`Sẵn sàng gộp! Chọn tối đa ${MAX_IMAGES_PER_BATCH} ảnh mới rồi bấm "Quét & Gộp vào Excel".`, 'info');
-        });
-      }
-
-      if (el.btnCancelAppend) {
-        el.btnCancelAppend.addEventListener('click', () => {
-          setAppendMode(false);
-          showToast('Đã thoát chế độ gộp đợt ảnh.', 'info');
-        });
-      }
-
       el.btnCopyTsv.addEventListener('click', async () => {
-        if (!state.lastRows.length) return;
-        const { rows } = prepareExportRows(state.lastRows);
-        if (!rows.length) {
-          showToast('Không có dòng nào có SĐT để sao chép.', 'warn');
-          return;
-        }
-        const includeNoteCol = el.chkIncludeNoteCol.checked;
-        const headers = includeNoteCol
-          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)', 'Kiểm tra / Ghi chú SĐT']
-          : ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)'];
-        const header = headers.join('\t');
-        const body = rows.map((r, i) => {
-          const cols = [
-            i + 1,
-            r.ho_ten || '',
-            formatPhoneForExport(r.so_dien_thoai, state.phonePrefixMode),
-            r.ap || '',
-            r.xa || '',
-            r.huyen || '',
-            r.tinh || '',
-            r.cay_trong || '',
-            normalizeAreaValue(r.dien_tich || ''),
-          ];
-          if (includeNoteCol) cols.push(buildRowWarningNotes(r).join(' · '));
-          return cols.map((v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t');
-        });
-        const tsv = [header, ...body].join('\n');
-
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(tsv);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = tsv;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
-          showToast(`Đã sao chép ${rows.length} dòng (đầu ${state.phonePrefixMode})!`, 'success');
-        } catch {
-          showToast('Trình duyệt chặn sao chép, hãy mở file .xlsx đã tải.', 'warn');
-        }
+        await copyRowsAsTsv(state.lastRows);
       });
 
       // Chuyển trang 2 tab (Quét ảnh | Cài đặt & AI)
@@ -3737,8 +3893,8 @@ QUY TẮC BẮT BUỘC:
           localStorage.setItem(STORAGE_KEYS.DEFAULT_LOC_ENABLED, el.chkDefaultLocEnabled?.checked ? '1' : '0');
           localStorage.setItem(STORAGE_KEYS.DEFAULT_LOC_DATA, JSON.stringify(loc));
         } catch {}
-        invalidateShareCache();
         updateDefaultLocUI();
+        updateMergeQueueUI();
         if (state.lastRows.length > 0) updateResultBanner(false);
       }
 
@@ -3858,24 +4014,23 @@ QUY TẮC BẮT BUỘC:
       });
       el.filePrefixInput.addEventListener('input', () => {
         try { localStorage.setItem(STORAGE_KEYS.FILE_PREFIX, el.filePrefixInput.value); } catch {}
-        invalidateShareCache();
         updateSettingsUI();
       });
       el.chkSkipNoPhone.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.SKIP_NO_PHONE, el.chkSkipNoPhone.checked ? '1' : '0'); } catch {}
-        invalidateShareCache();
+        updateMergeQueueUI();
         if (state.lastRows.length > 0) updateResultBanner(false);
       });
       if (el.chkNormalizeCrops) {
         el.chkNormalizeCrops.addEventListener('change', () => {
           try { localStorage.setItem(STORAGE_KEYS.NORMALIZE_CROPS, el.chkNormalizeCrops.checked ? '1' : '0'); } catch {}
-          invalidateShareCache();
+          updateMergeQueueUI();
           if (state.lastRows.length > 0) updateResultBanner(false);
         });
       }
       el.chkIncludeNoteCol.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.INCLUDE_NOTE_COL, el.chkIncludeNoteCol.checked ? '1' : '0'); } catch {}
-        invalidateShareCache();
+        updateMergeQueueUI();
         if (state.lastRows.length > 0) updateResultBanner(false);
       });
 
@@ -3963,14 +4118,20 @@ QUY TẮC BẮT BUỘC:
             } catch {}
           }
 
+          state.mergeQueue = loadMergeQueue();
+          const savedMergeMode = localStorage.getItem(STORAGE_KEYS.MERGE_MODE);
+          setMergeMode(savedMergeMode === '1', false);
+
           state.lastRows = loadLastRows();
           state.lastFileName = localStorage.getItem(STORAGE_KEYS.LAST_FILENAME) || '';
         } catch {
           setPhonePrefixMode('0', false);
+          setMergeMode(false, false);
         }
 
         setActiveTab('scan');
         updateSettingsUI();
+        updateMergeQueueUI();
         updateActionButtons();
         if (state.lastRows.length > 0) updateResultBanner(false);
 
@@ -3981,7 +4142,7 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      window.__FarmerOcrV39 = {
+      window.__FarmerOcrV40 = {
         state,
         MAX_IMAGES_PER_BATCH,
         parseKeyList,
@@ -3991,7 +4152,9 @@ QUY TẮC BẮT BUỘC:
         getEffectiveProviderStatus,
         setProviderStatus,
         setActiveTab,
-        setAppendMode,
+        setMergeMode,
+        getMergedQueueRows,
+        updateMergeQueueUI,
         updateDefaultLocUI,
         updateSettingsUI,
         updateActionButtons,
@@ -4019,10 +4182,8 @@ QUY TẮC BẮT BUỘC:
         splitCropAndArea,
         normalizeAndResolveRows,
         resolveDittoAcrossRows,
-        combineRowsWithBase,
         buildStyledWorkbook,
-        prepareCachedShareFile,
-        shareExcelFile,
+        copyRowsAsTsv,
       };
 
       initApp();
