@@ -835,7 +835,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Ảnh Danh Sách → Excel</h1>
-            <span class="version-badge">v3.1</span>
+            <span class="version-badge">v3.2</span>
           </div>
           <p class="brand-sub">Quét chữ viết tay &amp; tự xuất file .xlsx tô vàng</p>
         </div>
@@ -972,7 +972,7 @@
       <button id="accSettingsBtn" type="button" class="acc-btn" aria-expanded="false" aria-controls="accSettingsPanel">
         <div style="min-width:0;">
           <div class="acc-title">Cài đặt (API Key, Model, Tên file)</div>
-          <div id="accSettingsSummary" class="acc-summary">Chưa nhập API Key · gemini-2.5-flash</div>
+          <div id="accSettingsSummary" class="acc-summary">Chưa nhập API Key · gemini-3.5-flash-lite</div>
         </div>
         <span id="accSettingsIcon" class="acc-icon">+</span>
       </button>
@@ -1008,13 +1008,14 @@
         <div>
           <label for="modelSelect" class="field-label">Model Gemini (tự chuyển dự phòng nếu bận)</label>
           <select id="modelSelect" class="select-control">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Mặc định — Chuẩn nhất chữ viết tay)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhanh &amp; tiết kiệm)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Chữ rất mờ / khó đọc)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Nhanh &amp; miễn phí)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Chữ viết tay rất mờ / khó đọc)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định, cân bằng)</option>
+            <option value="gemini-helium">gemini-helium (Thông minh &amp; tốc độ cao)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Dự phòng nhẹ)</option>
             <option value="custom">Tự nhập tên model khác...</option>
           </select>
-          <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-2.5-flash-preview-05-20" class="input-control hidden" style="margin-top:8px;" />
+          <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-3.8-flash" class="input-control hidden" style="margin-top:8px;" />
         </div>
 
         <!-- Tên file -->
@@ -1035,7 +1036,7 @@
     </section>
 
     <p class="footer-note">
-      v3.1 · Tự đổi 21 đầu số 11 số cũ VN, bắt lỗi thiếu/thừa số &amp; định dạng chuẩn Text giữ nguyên đầu số.
+      v3.2 · Tự đổi 21 đầu số 11 số cũ VN, bắt lỗi thiếu/thừa số &amp; định dạng chuẩn Text giữ nguyên đầu số.
     </p>
   </main>
 
@@ -1069,8 +1070,8 @@
         LAST_FILENAME: 'farmer_ocr_last_filename_v31',
       };
 
-      const DEFAULT_MODEL = 'gemini-2.5-flash';
-      const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+      const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-helium', 'gemini-3.1-flash-lite'];
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
       const MAX_RAW_FILE_SIZE_MB = 25;
       const MAX_IMAGE_DIMENSION = 2400;
@@ -1599,6 +1600,7 @@ QUY TẮC BẮT BUỘC:
 
       async function callGeminiOCROnce(apiKey, model, payload, parentSignal) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        // Gemini 3.5/3.6/3.8/Helium đã bỏ tham số temperature/top_p/top_k nên không gửi để tránh lỗi 400
         const body = {
           contents: [{
             role: 'user',
@@ -1608,8 +1610,7 @@ QUY TẮC BẮT BUỘC:
             ],
           }],
           generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 8192,
+            maxOutputTokens: 16384,
             responseMimeType: 'application/json',
             responseSchema: {
               type: 'ARRAY',
@@ -1670,8 +1671,8 @@ QUY TẮC BẮT BUỘC:
           if (res.status === 400 && /API[_ ]?KEY|key/i.test(msg)) throw new Error('API Key không hợp lệ. Vui lòng kiểm tra lại.');
           if (res.status === 403) throw new Error('API Key không có quyền truy cập model này (403).');
           if (res.status === 404) throw Object.assign(new Error(`Không tìm thấy model "${model}" (404).`), { modelNotFound: true });
-          if (res.status === 429) throw Object.assign(new Error('Vượt giới hạn lượt gọi miễn phí (429).'), { transient: true });
-          if (res.status >= 500) throw Object.assign(new Error(`Máy chủ Gemini đang bận (${res.status}).`), { transient: true });
+          if (res.status === 429) throw Object.assign(new Error(`Model "${model}" vượt giới hạn lượt gọi miễn phí (429). Hãy đợi khoảng 1 phút rồi thử lại.`), { transient: true, status: 429 });
+          if (res.status >= 500) throw Object.assign(new Error(`Máy chủ Gemini đang bận (${res.status}).`), { transient: true, status: res.status });
           throw new Error(`Gemini API lỗi (${res.status}): ${msg}`);
         }
 
@@ -1690,12 +1691,31 @@ QUY TẮC BẮT BUỘC:
         };
       }
 
+      /** Tự động hỏi danh sách model thật đang mở trên API Key nếu tất cả model dự phòng đều trả 404 */
+      async function discoverLiveFlashModel(apiKey, triedSet, signal) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const candidates = (data?.models || [])
+            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map((m) => String(m.name || '').replace(/^models\//, ''))
+            .filter((id) => id && !triedSet.has(id) && /gemini/i.test(id) && !/embedding|tts|image|live|omni|robotics|transcribe|decision/i.test(id));
+          return candidates.find((id) => /flash|helium/i.test(id)) || candidates[0] || null;
+        } catch {
+          return null;
+        }
+      }
+
       async function callGeminiWithFallback(apiKey, primaryModel, payload, signal, onStatus) {
         const models = [primaryModel, ...FALLBACK_MODELS.filter((m) => m !== primaryModel)];
+        const triedSet = new Set();
+        let primaryErr = null;
         let lastErr = null;
 
         for (let m = 0; m < models.length; m++) {
           const curModel = models[m];
+          triedSet.add(curModel);
           const maxRetries = m === 0 ? 2 : 1;
           const delays = [1800, 3800];
 
@@ -1705,6 +1725,7 @@ QUY TẮC BẮT BUỘC:
               return await callGeminiOCROnce(apiKey, curModel, payload, signal);
             } catch (err) {
               if (err.name === 'AbortError' || signal?.aborted) throw err;
+              if (m === 0) primaryErr = err;
               lastErr = err;
               if (err.modelNotFound) break;
 
@@ -1720,7 +1741,20 @@ QUY TẮC BẮT BUỘC:
             }
           }
         }
-        throw lastErr || new Error('Không thể gọi Gemini API.');
+
+        // Nếu mọi model cứng đều báo 404 -> tự động dò model khả dụng ngay trên API Key của người dùng
+        if (lastErr?.modelNotFound) {
+          if (onStatus) onStatus('Đang tự dò model khả dụng trên API Key của bạn...');
+          const liveModel = await discoverLiveFlashModel(apiKey, triedSet, signal);
+          if (liveModel) {
+            if (onStatus) onStatus(`Thử gọi model ${liveModel}...`);
+            return await callGeminiOCROnce(apiKey, liveModel, payload, signal);
+          }
+        }
+
+        // Ưu tiên báo lỗi thật của model chính (vd 429/503) thay vì lỗi 404 của model dự phòng
+        const reportErr = (primaryErr && !primaryErr.modelNotFound) ? primaryErr : (lastErr || new Error('Không thể gọi Gemini API.'));
+        throw reportErr;
       }
 
       /* =====================================================================
