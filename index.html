@@ -729,7 +729,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Ảnh Danh Sách → Excel</h1>
-            <span class="version-badge">v3.7</span>
+            <span class="version-badge">v3.8</span>
           </div>
           <p class="brand-sub">Tách cột Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích (ha)</p>
         </div>
@@ -1014,7 +1014,7 @@
     </section>
 
     <p class="footer-note">
-      v3.7 · Tự giữ sáng màn hình &amp; nối tiếp ảnh khi gián đoạn · Bỏ dòng trống SĐT · Diện tích mặc định ha · Tự đoán lại SĐT trùng.
+      v3.8 · Giữ sáng màn hình &amp; nối tiếp ảnh · Bỏ dòng trống SĐT · Diện tích mặc định ha · SĐT trùng tự tô vàng suy đoán (không tốn thêm token).
     </p>
   </main>
 
@@ -1532,13 +1532,8 @@ QUY TẮC BẮT BUỘC:
       function buildRowWarningNotes(row) {
         const notes = [];
         if (row.da_chuyen_dau_so) notes.push(row.so_cu ? `Đổi từ ${row.so_cu}` : 'Đã đổi đầu số cũ');
-        if (row.trung_voi_dong > 0) {
-          notes.push(`SĐT suy đoán (trùng dòng #${row.trung_voi_dong})`);
-        } else if (row.da_doan_lai_do_trung) {
-          notes.push('SĐT suy đoán (đoán lại do trùng)');
-        } else if (row.sdt_can_kiem_tra) {
-          notes.push('SĐT chữ mờ/suy đoán');
-        }
+        if (row.sdt_can_kiem_tra || row.trung_voi_dong > 0) notes.push('SĐT chữ mờ/suy đoán');
+        if (row.trung_voi_dong > 0) notes.push(`Số bị trùng dòng #${row.trung_voi_dong}`);
         if (row.sdt_sai_dinh_dang && row.ly_do_sai_dinh_dang) notes.push(row.ly_do_sai_dinh_dang);
         if (row.do_tin_cay === 'thap') notes.push('Dòng chữ mờ');
         return notes;
@@ -2044,13 +2039,13 @@ QUY TẮC BẮT BUỘC:
         const converted = rows.filter((r) => r.da_chuyen_dau_so).length;
         const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
         const invalidFmt = rows.filter((r) => r.sdt_sai_dinh_dang).length;
-        const reguessed = rows.filter((r) => r.da_doan_lai_do_trung).length;
+        const dupCount = rows.filter((r) => r.trung_voi_dong > 0).length;
 
         const parts = [`${rows.length} dòng`, `đầu số ${state.phonePrefixMode}`];
         if (skippedNoPhone > 0) parts.push(`đã bỏ ${skippedNoPhone} dòng trống SĐT`);
         if (converted) parts.push(`${converted} đổi đầu số`);
         if (guessed) parts.push(`${guessed} chữ mờ/suy đoán`);
-        if (reguessed) parts.push(`${reguessed} đoán lại do trùng`);
+        if (dupCount) parts.push(`${dupCount} số bị trùng`);
         if (invalidFmt) parts.push(`${invalidFmt} thiếu/thừa số`);
         if (usedProviders.length > 0) parts.push(`AI: ${Array.from(new Set(usedProviders)).join(', ')}`);
 
@@ -2334,18 +2329,6 @@ QUY TẮC BẮT BUỘC:
         },
       };
 
-      const DUPLICATE_PHONE_REGUESS_SCHEMA = {
-        type: 'ARRAY',
-        items: {
-          type: 'OBJECT',
-          properties: {
-            row_index: { type: 'INTEGER' },
-            so_dien_thoai: { type: 'STRING' },
-          },
-          required: ['row_index', 'so_dien_thoai'],
-        },
-      };
-
       /** 7A. Gọi Google Gemini API */
       async function callGeminiOnce(apiKey, model, payload, parentSignal, customPrompt = OCR_SYSTEM_PROMPT, customSchema = DEFAULT_GEMINI_OCR_SCHEMA) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -2607,97 +2590,6 @@ QUY TẮC BẮT BUỘC:
           .map(([name, msg]) => `${name}: ${msg}`)
           .join('\n');
         throw new Error(summary || 'Tất cả các nguồn AI đã cài đặt đều đang bận hoặc hết lượt.');
-      }
-
-      /** Khi phát hiện SĐT bị trùng giữa 2 người khác nhau: nhờ AI soi kỹ lại ảnh gốc để tự đoán lại SĐT chính xác hơn và đánh dấu tô vàng */
-      async function recheckDuplicatePhonesWithAI(rows, imagePayloads, chain, signal, skippedSlots, onStatus) {
-        annotateDuplicatePhones(rows);
-        const dupEntries = [];
-        rows.forEach((row, idx) => {
-          if (row.trung_voi_dong > 0 && row._imgIdx >= 0 && imagePayloads[row._imgIdx]) {
-            const firstRow = rows[row.trung_voi_dong - 1];
-            dupEntries.push({
-              rowIndex: idx,
-              imgIdx: row._imgIdx,
-              ho_ten: row.ho_ten || '(Không tên)',
-              dia_ban: [row.ap, row.xa].filter(Boolean).join(', '),
-              currentPhone: row.so_dien_thoai,
-              matchedWithName: firstRow?.ho_ten || `dòng #${row.trung_voi_dong}`,
-            });
-          }
-        });
-
-        if (dupEntries.length === 0) return 0;
-
-        // Gom theo từng ảnh để tối ưu chỉ tốn 1 lần gọi AI cho mỗi ảnh có SĐT trùng
-        const byImg = new Map();
-        dupEntries.forEach((entry) => {
-          if (!byImg.has(entry.imgIdx)) byImg.set(entry.imgIdx, []);
-          byImg.get(entry.imgIdx).push(entry);
-        });
-
-        let updatedCount = 0;
-
-        for (const [imgIdx, list] of byImg.entries()) {
-          if (signal?.aborted) break;
-          const payload = imagePayloads[imgIdx];
-          if (!payload) continue;
-
-          if (onStatus) onStatus(`Phát hiện ${list.length} SĐT trùng ở ảnh #${imgIdx + 1} → AI đang soi kỹ đoán lại số...`);
-
-          const linesDesc = list
-            .map((e) => `- row_index=${e.rowIndex}: "${e.ho_ten}"${e.dia_ban ? ` (${e.dia_ban})` : ''} — đang bị đọc trùng số "${e.currentPhone}" với "${e.matchedWithName}"`)
-            .join('\n');
-
-          const reguessPrompt = `Bạn là chuyên gia đọc chữ số viết tay tiếng Việt.
-Trên ảnh danh sách nông dân này, các dòng sau bị đọc nhầm SĐT trùng với người khác:
-${linesDesc}
-
-NHIỆM VỤ:
-1. Tìm chính xác từng người nêu trên trong ảnh, soi thật kỹ từng chữ số viết tay ở cột SĐT của riêng dòng đó (đặc biệt chú ý các cặp số viết tay dễ nhầm: 0/6/8, 1/7, 3/8, 5/6, 4/9, 2/7).
-2. Tự suy đoán lại dãy chữ số SĐT sát với nét bút trên ảnh nhất cho từng người.
-3. CHỈ trả về mảng JSON hợp lệ gồm các đối tượng {"row_index": số nguyên, "so_dien_thoai": "chỉ giữ chữ số"}.`;
-
-          try {
-            const res = await callMultiAIWithFailover(
-              chain,
-              payload,
-              signal,
-              skippedSlots,
-              null,
-              { prompt: reguessPrompt, geminiSchema: DUPLICATE_PHONE_REGUESS_SCHEMA }
-            );
-
-            if (res && Array.isArray(res.items)) {
-              res.items.forEach((item) => {
-                const targetIdx = Number(item?.row_index);
-                if (!Number.isInteger(targetIdx) || !rows[targetIdx]) return;
-                const row = rows[targetIdx];
-                const rawNew = String(item?.so_dien_thoai ?? '').trim();
-                row.sdt_can_kiem_tra = true;
-                if (!rawNew) return;
-                const norm = normalizeVietnamPhone(rawNew);
-                if (norm.so_dien_thoai && norm.so_dien_thoai.length >= 9) {
-                  if (norm.so_dien_thoai !== row.so_dien_thoai) {
-                    row.so_dien_thoai = norm.so_dien_thoai;
-                    row.da_chuyen_dau_so = norm.da_chuyen_dau_so;
-                    row.so_cu = norm.so_cu;
-                    row.sdt_sai_dinh_dang = norm.sdt_sai_dinh_dang;
-                    row.ly_do_sai_dinh_dang = norm.ly_do_sai_dinh_dang;
-                    row.da_doan_lai_do_trung = true;
-                    updatedCount++;
-                  }
-                }
-              });
-            }
-          } catch (err) {
-            if (err.name === 'AbortError' || signal?.aborted) throw err;
-            // Nếu AI không soi lại được, các dòng trùng vẫn đã được đánh dấu sdt_can_kiem_tra = true (tô vàng)
-          }
-        }
-
-        annotateDuplicatePhones(rows);
-        return updatedCount;
       }
 
       /* =====================================================================
@@ -3024,16 +2916,9 @@ NHIỆM VỤ:
           if (mergedRows.length > 0) {
             const { rows: exportableRows, skippedNoPhone } = getExportRows(mergedRows);
 
-            if (allDoneNow && exportableRows.length > 0) {
-              // Nếu phát hiện SĐT bị trùng -> tự nhờ AI soi lại ảnh gốc để đoán lại SĐT và tô vàng
-              await recheckDuplicatePhonesWithAI(
-                exportableRows,
-                imagePayloads,
-                chain,
-                state.abortController.signal,
-                skippedSlots,
-                (msg) => { el.progressSubtext.textContent = msg; }
-              );
+            if (exportableRows.length > 0) {
+              // Xử lý trực tiếp tại chỗ (0 tốn thêm token): số trùng tự chuyển sang trạng thái suy đoán/tô vàng kèm ghi chú "Số bị trùng dòng #..."
+              annotateDuplicatePhones(exportableRows);
             }
 
             const fileName = buildExportFileName(el.filePrefixInput.value);
@@ -3423,12 +3308,11 @@ NHIỆM VỤ:
         }
       }
 
-      window.__FarmerOcrV37 = {
+      window.__FarmerOcrV38 = {
         state,
         parseKeyList,
         buildExecutionChain,
         callMultiAIWithFailover,
-        recheckDuplicatePhonesWithAI,
         checkAllProviderKeys,
         getEffectiveProviderStatus,
         setProviderStatus,
