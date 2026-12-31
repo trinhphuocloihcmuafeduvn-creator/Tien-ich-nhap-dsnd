@@ -1,12 +1,12 @@
 {
-  "name": "Ảnh Danh Sách → Excel",
-  "short_name": "DS → Excel",
-  "description": "Chuyển đổi ảnh chụp danh sách nông dân sang file Excel (.xlsx), tự động đổi đầu số cũ và tô vàng SĐT cần kiểm tra.",
+  "name": "AgriSheet AI",
+  "short_name": "AgriSheet AI",
+  "description": "Số hóa ảnh chụp danh sách nông dân sang file Excel (.xlsx) thông minh với đa AI dự phòng.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F4F7F5",
+  "background_color": "#F3F7F4",
   "theme_color": "#168043",
   "icons": [
     {
