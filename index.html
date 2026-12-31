@@ -710,11 +710,202 @@
     .toast.success { background: #13512E; }
     .toast.info { background: #1F2937; }
     .toast.warn { background: #B45309; }
+
+    /* ===== v3.9 Giao diện hiện đại 2 trang (Quét ảnh | Cài đặt & AI) ===== */
+    .brand-icon {
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      box-shadow: 0 4px 10px -2px rgba(22, 128, 67, 0.35);
+    }
+    .card {
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(15, 35, 22, 0.04), 0 8px 24px -10px rgba(15, 35, 22, 0.08);
+    }
+    .btn { transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease; }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+
+    .nav-tabs-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 13px;
+      background: #E8EFEA;
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .nav-tab.active {
+      background: #fff;
+      color: var(--primary-hover);
+      box-shadow: 0 1px 4px rgba(15, 35, 22, 0.1);
+    }
+    .tab-dot {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: var(--danger-text);
+      flex-shrink: 0;
+    }
+
+    .page-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Thanh chế độ Gộp nhiều đợt */
+    .append-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .append-cancel-btn {
+      border: 1px solid #93C5FD;
+      background: #fff;
+      color: #1D4ED8;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Chip nhắc Địa bàn mặc định ngay trang chính */
+    .defaults-chip {
+      width: 100%;
+      border: 1px dashed var(--primary-border);
+      background: #F6FBF8;
+      color: var(--primary-hover);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .defaults-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Nút Gộp trong thẻ kết quả */
+    .btn-append {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+    .btn-append:hover { background: #DBEAFE; }
+
+    /* Thẻ cài đặt hiện đại trên Trang 2 */
+    .section-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .section-card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .section-card-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Công tắc gạt hiện đại (Toggle Switch) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid #EDF2EE;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row:first-of-type { border-top: none; padding-top: 2px; }
+    .toggle-text { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
+    .toggle-sub { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); margin-top: 1px; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px; height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .switch-slider {
+      position: absolute; inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: background-color 0.18s;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s;
+    }
+    .switch input:checked + .switch-slider { background: var(--primary); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); }
+
+    /* Lưới 2x2 cho Địa bàn mặc định */
+    .loc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      transition: opacity 0.15s;
+    }
+    .loc-grid.dimmed { opacity: 0.52; }
+    .loc-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Header tối giản -->
+  <!-- Header hiện đại + Thanh 2 trang (Quét ảnh | Cài đặt & AI) -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -729,292 +920,401 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Ảnh Danh Sách → Excel</h1>
-            <span class="version-badge">v3.8</span>
+            <span class="version-badge">v3.9</span>
           </div>
-          <p class="brand-sub">Tách cột Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích (ha)</p>
+          <p class="brand-sub">Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích (ha)</p>
         </div>
       </div>
 
       <button id="btnHeaderKey" type="button" class="key-pill missing">Chưa có Key</button>
+    </div>
+
+    <div class="nav-tabs-wrap">
+      <nav class="nav-tabs" role="tablist" aria-label="Chuyển trang">
+        <button id="tabScan" type="button" class="nav-tab active" role="tab" aria-selected="true" aria-controls="pageScan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+          </svg>
+          <span>Quét ảnh</span>
+        </button>
+        <button id="tabSettings" type="button" class="nav-tab" role="tab" aria-selected="false" aria-controls="pageSettings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Cài đặt &amp; AI</span>
+          <span id="tabSettingsDot" class="tab-dot hidden" aria-hidden="true"></span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main class="main-wrap">
 
     <!-- =========================================================
-         THẺ CHÍNH DUY NHẤT: CHỌN ẢNH → ĐẦU 0/84 → TẢI THẲNG EXCEL
+         TRANG 1 (TRANG CHÍNH): CHỌN ẢNH (≤20) → ĐẦU 0/84 → XUẤT / GỘP EXCEL
     ========================================================== -->
-    <section class="card">
-      <div class="card-body">
+    <div id="pageScan" class="page-view" role="tabpanel" aria-labelledby="tabScan">
+      <section class="card">
+        <div class="card-body">
 
-        <!-- 1. Chọn ảnh / Chụp ảnh -->
-        <div id="dropZone" class="drop-zone">
-          <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
-          <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
-
-          <button id="btnPickImages" type="button" class="btn btn-primary">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-            <span>Chọn ảnh danh sách</span>
-          </button>
-
-          <button id="btnQuickCamera" type="button" class="btn btn-secondary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
-            <span>Chụp trực tiếp bằng camera</span>
-          </button>
-        </div>
-
-        <!-- Thumbnail các ảnh đã chọn -->
-        <div id="previewContainer" class="hidden">
-          <div class="thumb-header">
-            <span id="imageCountLabel" class="thumb-count">Đã chọn 0 ảnh</span>
-            <button id="btnClearImages" type="button" class="link-danger">Xóa hết</button>
+          <!-- Thanh trạng thái chế độ GỘP nhiều đợt (chỉ hiện khi bấm "+ Gộp đợt ảnh mới") -->
+          <div id="appendModeBanner" class="append-banner hidden">
+            <span id="appendModeText">Đang gộp thêm vào danh sách hiện có</span>
+            <button id="btnCancelAppend" type="button" class="append-cancel-btn">Hủy gộp</button>
           </div>
-          <div id="thumbnailGrid" class="thumb-grid"></div>
-        </div>
 
-        <!-- 2. Tùy chọn mã đầu số SĐT khi xuất Excel: (0) hoặc (84) -->
-        <div class="prefix-row">
-          <div>
-            <span class="prefix-label">Đầu số SĐT xuất ra</span>
-            <span id="prefixExample" class="prefix-sub">VD: 0912345678</span>
+          <!-- 1. Chọn ảnh / Chụp ảnh (tối đa 20 ảnh/lần) -->
+          <div id="dropZone" class="drop-zone">
+            <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
+            <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <button id="btnPickImages" type="button" class="btn btn-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+              <span>Chọn ảnh danh sách (tối đa 20)</span>
+            </button>
+
+            <button id="btnQuickCamera" type="button" class="btn btn-secondary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+              <span>Chụp trực tiếp bằng camera</span>
+            </button>
           </div>
-          <div class="segmented" role="group" aria-label="Chọn mã đầu số điện thoại">
-            <button id="btnPrefix0" type="button" class="seg-btn active" data-prefix="0">Đầu 0</button>
-            <button id="btnPrefix84" type="button" class="seg-btn" data-prefix="84">Đầu 84</button>
-          </div>
-        </div>
 
-        <!-- 3. Nút chính: Trích xuất & Tải thẳng Excel -->
-        <div class="action-row">
-          <button id="btnExtractAndExport" type="button" disabled class="btn btn-dark">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span id="extractBtnLabel">Trích xuất &amp; Tải Excel</span>
-          </button>
-
-          <button id="btnCancelExtract" type="button" class="btn btn-danger-soft hidden">Dừng</button>
-        </div>
-
-        <!-- Thanh tiến trình -->
-        <div id="progressBox" class="progress-box hidden">
-          <div class="progress-top">
-            <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-              <span class="spinner-green"></span>
-              <span id="progressText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Đang xử lý...</span>
+          <!-- Thumbnail các ảnh đã chọn -->
+          <div id="previewContainer" class="hidden">
+            <div class="thumb-header">
+              <span id="imageCountLabel" class="thumb-count">Đã chọn 0/20 ảnh</span>
+              <button id="btnClearImages" type="button" class="link-danger">Xóa hết</button>
             </div>
-            <span id="progressPercent">0%</span>
+            <div id="thumbnailGrid" class="thumb-grid"></div>
           </div>
-          <div class="progress-track">
-            <div id="progressBarFill" class="progress-fill"></div>
-          </div>
-          <p id="progressSubtext" class="progress-sub"></p>
-          <p id="progressWakeTip" class="progress-wake-tip">
-            💡 Vui lòng giữ sáng màn hình và không chuyển ứng dụng để quét nhanh nhất.
-          </p>
-        </div>
 
-        <!-- Thẻ kết quả sau khi xuất Excel -->
-        <div id="resultBanner" class="result-box hidden">
-          <div class="result-head">
-            <span class="result-check">✓</span>
-            <div style="min-width:0;flex:1;">
-              <p id="resultTitle" class="result-title">Đã tải xuống file Excel!</p>
-              <p id="resultDetail" class="result-detail"></p>
+          <!-- 2. Tùy chọn nhanh đầu số SĐT: (0) hoặc (84) -->
+          <div class="prefix-row">
+            <div>
+              <span class="prefix-label">Đầu số SĐT xuất ra</span>
+              <span id="prefixExample" class="prefix-sub">VD: 0912345678</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Chọn mã đầu số điện thoại">
+              <button id="btnPrefix0" type="button" class="seg-btn active" data-prefix="0">Đầu 0</button>
+              <button id="btnPrefix84" type="button" class="seg-btn" data-prefix="84">Đầu 84</button>
             </div>
           </div>
 
-          <p class="excel-legend">
-            Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số cũ, chữ mờ/suy đoán hoặc thiếu/thừa số; <strong>dòng vàng nhạt</strong> = dòng chữ mờ cần đối chiếu.
-          </p>
+          <!-- Chip nhắc Địa bàn mặc định đang bật (chạm để chuyển nhanh sang trang Cài đặt) -->
+          <button id="activeDefaultsBar" type="button" class="defaults-chip hidden">
+            <span id="activeDefaultsText">📍 Địa bàn mặc định đang bật</span>
+            <span style="flex-shrink:0;text-decoration:underline;">Sửa</span>
+          </button>
 
-          <div class="result-actions">
-            <button id="btnDownloadAgain" type="button" class="btn btn-primary btn-sm">Tải lại .xlsx</button>
-            <button id="btnShareFile" type="button" class="btn btn-share btn-sm hidden">Gửi Zalo / Chia sẻ</button>
-            <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm">Sao chép dán Sheets</button>
+          <!-- 3. Nút chính: Trích xuất & Tải thẳng Excel -->
+          <div class="action-row">
+            <button id="btnExtractAndExport" type="button" disabled class="btn btn-dark">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="extractBtnLabel">Trích xuất &amp; Tải Excel</span>
+            </button>
+
+            <button id="btnCancelExtract" type="button" class="btn btn-danger-soft hidden">Dừng</button>
           </div>
-        </div>
 
-        <!-- Thông báo lỗi -->
-        <div id="errorBanner" class="error-box hidden" role="alert">
-          <div style="flex:1;min-width:0;">
-            <p id="errorTitle" class="error-title">Có lỗi xảy ra</p>
-            <p id="errorMessage" class="error-msg"></p>
+          <!-- Thanh tiến trình -->
+          <div id="progressBox" class="progress-box hidden">
+            <div class="progress-top">
+              <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                <span class="spinner-green"></span>
+                <span id="progressText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Đang xử lý...</span>
+              </div>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBarFill" class="progress-fill"></div>
+            </div>
+            <p id="progressSubtext" class="progress-sub"></p>
+            <p id="progressWakeTip" class="progress-wake-tip">
+              💡 Vui lòng giữ sáng màn hình và không chuyển ứng dụng để quét nhanh nhất.
+            </p>
           </div>
-          <button id="btnCloseError" type="button" class="error-close" aria-label="Đóng lỗi">✕</button>
-        </div>
 
-      </div>
-    </section>
+          <!-- Thẻ kết quả sau khi xuất Excel -->
+          <div id="resultBanner" class="result-box hidden">
+            <div class="result-head">
+              <span class="result-check">✓</span>
+              <div style="min-width:0;flex:1;">
+                <p id="resultTitle" class="result-title">Đã tải xuống file Excel!</p>
+                <p id="resultDetail" class="result-detail"></p>
+              </div>
+            </div>
+
+            <p class="excel-legend">
+              Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán, trùng hoặc thiếu/thừa số; <strong>dòng vàng nhạt</strong> = dòng chữ mờ cần đối chiếu.
+            </p>
+
+            <div class="result-actions">
+              <button id="btnDownloadAgain" type="button" class="btn btn-primary btn-sm">Tải lại .xlsx</button>
+              <button id="btnShareFile" type="button" class="btn btn-share btn-sm hidden">Gửi Zalo / Chia sẻ</button>
+              <button id="btnAppendBatch" type="button" class="btn btn-append btn-sm">+ Gộp đợt ảnh mới</button>
+              <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm">Sao chép Sheets</button>
+            </div>
+          </div>
+
+          <!-- Thông báo lỗi -->
+          <div id="errorBanner" class="error-box hidden" role="alert">
+            <div style="flex:1;min-width:0;">
+              <p id="errorTitle" class="error-title">Có lỗi xảy ra</p>
+              <p id="errorMessage" class="error-msg"></p>
+            </div>
+            <button id="btnCloseError" type="button" class="error-close" aria-label="Đóng lỗi">✕</button>
+          </div>
+
+        </div>
+      </section>
+    </div>
 
     <!-- =========================================================
-         CÀI ĐẶT THU GỌN: CHUỖI ĐA AI TỰ CHUYỂN ĐỔI + HƯỚNG DẪN LẤY KEY
+         TRANG 2 (TRANG PHỤ): CÀI ĐẶT AI, ĐỊA BÀN MẶC ĐỊNH & XUẤT EXCEL
     ========================================================== -->
-    <section class="card">
-      <button id="accSettingsBtn" type="button" class="acc-btn" aria-expanded="false" aria-controls="accSettingsPanel">
-        <div style="min-width:0;">
-          <div class="acc-title">Cài đặt AI dự phòng &amp; Tên file</div>
-          <div id="accSettingsSummary" class="acc-summary">Chưa nhập API Key</div>
-        </div>
-        <span id="accSettingsIcon" class="acc-icon">+</span>
-      </button>
+    <div id="pageSettings" class="page-view hidden" role="tabpanel" aria-labelledby="tabSettings">
 
-      <div id="accSettingsPanel" class="acc-panel hidden">
-        <p class="field-hint">
-          Dán Key của 1 hoặc nhiều hãng miễn phí bên dưới. Khi 1 AI hết lượt (<strong>429</strong>) hoặc bận (<strong>503</strong>), ứng dụng sẽ <strong>tự chuyển ngay sang AI kế tiếp</strong>.
-        </p>
-
-        <!-- ① GOOGLE GEMINI (Hỗ trợ dán nhiều Key) -->
-        <div id="cardGemini" class="provider-card">
-          <div class="provider-head">
-            <span class="provider-title"><span class="order-badge">1</span> Google Gemini (Ưu tiên 1)</span>
-            <span id="statusGemini" class="status-badge missing">Chưa có Key</span>
+      <!-- Thẻ 2.1: Địa bàn mặc định (Bật/Tắt + điền riêng từng ô) -->
+      <section class="card">
+        <div class="card-body">
+          <div class="section-card-head">
+            <div>
+              <h2 class="section-card-title">Địa bàn mặc định</h2>
+              <p class="section-card-sub">Bật để tự điền ô trống khi quét nhiều tờ cùng khu vực</p>
+            </div>
+            <label class="switch" aria-label="Bật hoặc tắt địa bàn mặc định">
+              <input id="chkDefaultLocEnabled" type="checkbox" />
+              <span class="switch-slider"></span>
+            </label>
           </div>
-          <div class="provider-meta">
-            <span class="field-hint">Hỗ trợ nhiều Key · miễn phí</span>
-            <div class="provider-links">
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-              <button type="button" class="guide-btn" data-toggle-guide="guideGemini">Cách lấy</button>
+
+          <div id="defaultLocGrid" class="loc-grid dimmed">
+            <div class="loc-field">
+              <label for="defApInput">Ấp mặc định</label>
+              <input id="defApInput" type="text" placeholder="Để trống nếu khác nhau" class="input-control" />
+            </div>
+            <div class="loc-field">
+              <label for="defXaInput">Xã mặc định</label>
+              <input id="defXaInput" type="text" placeholder="VD: Mỹ Hiệp" class="input-control" />
+            </div>
+            <div class="loc-field">
+              <label for="defHuyenInput">Huyện mặc định</label>
+              <input id="defHuyenInput" type="text" placeholder="VD: Cao Lãnh" class="input-control" />
+            </div>
+            <div class="loc-field">
+              <label for="defTinhInput">Tỉnh mặc định</label>
+              <input id="defTinhInput" type="text" placeholder="VD: Đồng Tháp" class="input-control" />
             </div>
           </div>
-          <p id="statusDetailGemini" class="status-detail hidden"></p>
-
-          <div id="guideGemini" class="guide-box hidden">
-            <strong>Lấy Gemini Key miễn phí (30 giây):</strong>
-            <ol>
-              <li>Bấm <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> và đăng nhập Gmail.</li>
-              <li>Bấm nút <strong>Create API Key</strong> → chọn dự án mặc định → bấm <strong>Copy</strong> (mã bắt đầu bằng <code>AIza...</code>).</li>
-              <li><em>Mẹo:</em> Có thể lấy từ 2–3 Gmail khác nhau, dán <strong>mỗi dòng 1 Key</strong> vào ô dưới để tăng gấp nhiều lần lượt miễn phí!</li>
-            </ol>
-          </div>
-
-          <textarea
-            id="geminiKeysInput"
-            rows="2"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Dán 1 hoặc nhiều Gemini Key (mỗi dòng 1 Key: AIzaSy...)"
-            class="textarea-control"
-          ></textarea>
-
-          <select id="modelSelect" class="select-control" aria-label="Chọn model Gemini">
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Nhanh &amp; miễn phí)</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Chữ viết tay rất mờ)</option>
-            <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định, cân bằng)</option>
-            <option value="gemini-helium">gemini-helium (Thông minh &amp; nhanh)</option>
-            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Nhẹ)</option>
-            <option value="custom">Tự nhập tên model Gemini khác...</option>
-          </select>
-          <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-3.8-flash" class="input-control hidden" />
-        </div>
-
-        <!-- ② GROQ (Miễn phí, siêu nhanh — Llama 4 Vision) -->
-        <div id="cardGroq" class="provider-card">
-          <div class="provider-head">
-            <span class="provider-title"><span class="order-badge">2</span> Groq — Llama 4 Vision</span>
-            <span id="statusGroq" class="status-badge missing">Chưa có Key</span>
-          </div>
-          <div class="provider-meta">
-            <span class="field-hint">Dự phòng 1 · siêu nhanh 1–2s</span>
-            <div class="provider-links">
-              <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-              <button type="button" class="guide-btn" data-toggle-guide="guideGroq">Cách lấy</button>
-            </div>
-          </div>
-          <p id="statusDetailGroq" class="status-detail hidden"></p>
-
-          <div id="guideGroq" class="guide-box hidden">
-            <strong>Lấy Groq Key miễn phí (30 giây, không cần thẻ):</strong>
-            <ol>
-              <li>Bấm <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> → chọn <strong>Continue with Google</strong>.</li>
-              <li>Bấm nút <strong>Create API Key</strong> → gõ tên bất kỳ (vd: <code>excel</code>) → bấm <strong>Submit</strong>.</li>
-              <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>gsk_...</code> rồi dán vào ô dưới (nhớ copy ngay vì Groq chỉ hiện 1 lần).</li>
-            </ol>
-          </div>
-
-          <div class="input-wrap">
-            <input id="groqKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... (để trống nếu chưa dùng)" class="input-control has-eye" />
-            <button type="button" class="eye-btn" data-toggle-eye="groqKeyInput" aria-label="Hiện hoặc ẩn Groq Key">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- ③ OPENROUTER (Miễn phí ~50 ảnh/ngày — Gemma 4 / Nemotron VL) -->
-        <div id="cardOpenRouter" class="provider-card">
-          <div class="provider-head">
-            <span class="provider-title"><span class="order-badge">3</span> OpenRouter Free Vision</span>
-            <span id="statusOpenRouter" class="status-badge missing">Chưa có Key</span>
-          </div>
-          <div class="provider-meta">
-            <span class="field-hint">Dự phòng 2 · Gemma 4 / Nemotron</span>
-            <div class="provider-links">
-              <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-              <button type="button" class="guide-btn" data-toggle-guide="guideOpenRouter">Cách lấy</button>
-            </div>
-          </div>
-          <p id="statusDetailOpenRouter" class="status-detail hidden"></p>
-
-          <div id="guideOpenRouter" class="guide-box hidden">
-            <strong>Lấy OpenRouter Key miễn phí (~50 lượt/ngày, không cần thẻ):</strong>
-            <ol>
-              <li>Bấm <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/settings/keys</a> → đăng nhập bằng Google.</li>
-              <li>Bấm <strong>Create API Key</strong> → đặt tên bất kỳ (vd: <code>nongdan</code>) → để trống giới hạn tiền → bấm <strong>Create</strong>.</li>
-              <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>sk-or-...</code> rồi dán vào ô dưới. App chỉ gọi các model <code>:free</code> hoàn toàn miễn phí.</li>
-            </ol>
-          </div>
-
-          <div class="input-wrap">
-            <input id="openrouterKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-... (để trống nếu chưa dùng)" class="input-control has-eye" />
-            <button type="button" class="eye-btn" data-toggle-eye="openrouterKeyInput" aria-label="Hiện hoặc ẩn OpenRouter Key">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Nút lưu & kiểm tra Key -->
-        <div class="save-row">
-          <button id="btnSaveAllKeys" type="button" class="btn btn-primary btn-sm" style="flex:1;min-width:110px;">
-            Lưu API Key
-          </button>
-          <button id="btnCheckAllKeys" type="button" class="btn btn-outline btn-sm" style="flex:1;min-width:120px;">
-            Kiểm tra Key
-          </button>
-          <button id="btnDeleteAllKeys" type="button" class="link-danger hidden">Xóa hết</button>
-        </div>
-
-        <!-- Tên file & cột ghi chú -->
-        <div style="border-top:1px solid var(--border);padding-top:12px;">
-          <label for="filePrefixInput" class="field-label">Tiền tố tên file Excel</label>
-          <input id="filePrefixInput" type="text" value="Danh_sach_nong_dan" class="input-control" />
-          <p class="field-hint" style="margin-top:5px;">
-            Xuất ra: <span id="fileNamePreview" class="mono"></span>
+          <p class="field-hint">
+            Điền riêng từng mục bạn muốn cố định (mục nào để trống AI sẽ tự đọc từ ảnh). Không ghi đè nếu ảnh đã ghi rõ tên khác.
           </p>
         </div>
+      </section>
 
-        <label class="check-row">
-          <input id="chkSkipNoPhone" type="checkbox" checked />
-          <span>Tự động bỏ dòng không có Số điện thoại khi xuất</span>
-        </label>
+      <!-- Thẻ 2.2: Tùy chọn xuất Excel -->
+      <section class="card">
+        <div class="card-body">
+          <div>
+            <h2 class="section-card-title">Tùy chọn file Excel</h2>
+            <p class="section-card-sub">Định dạng tên file và quy tắc chuẩn hóa dữ liệu</p>
+          </div>
 
-        <label class="check-row">
-          <input id="chkIncludeNoteCol" type="checkbox" checked />
-          <span>Xuất kèm cột "Kiểm tra / Ghi chú SĐT" trong Excel</span>
-        </label>
-      </div>
-    </section>
+          <div>
+            <label for="filePrefixInput" class="field-label">Tiền tố tên file Excel</label>
+            <input id="filePrefixInput" type="text" value="Danh_sach_nong_dan" class="input-control" />
+            <p class="field-hint" style="margin-top:5px;">
+              Xuất ra: <span id="fileNamePreview" class="mono"></span>
+            </p>
+          </div>
+
+          <div>
+            <label class="toggle-row">
+              <span class="toggle-text">
+                Bỏ dòng không có Số điện thoại
+                <span class="toggle-sub">Vẫn giữ ký hiệu lặp của dòng trên rồi mới lọc</span>
+              </span>
+              <span class="switch">
+                <input id="chkSkipNoPhone" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-text">
+                Chuẩn hóa cây trồng (viết tắt &amp; tiếng Anh)
+                <span class="toggle-sub">Tự đổi SR → Sầu riêng, TL → Thanh long, rice → Lúa...</span>
+              </span>
+              <span class="switch">
+                <input id="chkNormalizeCrops" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-text">
+                Xuất kèm cột "Kiểm tra / Ghi chú SĐT"
+                <span class="toggle-sub">Ghi rõ lý do tô vàng, đổi đầu số, số bị trùng</span>
+              </span>
+              <span class="switch">
+                <input id="chkIncludeNoteCol" type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thẻ 2.3: Chuỗi Đa AI dự phòng & Quản lý Key -->
+      <section class="card">
+        <div id="accSettingsPanel" class="card-body">
+          <div>
+            <h2 class="section-card-title">Nguồn AI &amp; Trạng thái Key</h2>
+            <p id="accSettingsSummary" class="section-card-sub">Chưa nhập API Key</p>
+          </div>
+
+          <p class="field-hint">
+            Dán Key của 1 hoặc nhiều hãng miễn phí bên dưới. Khi 1 AI hết lượt (<strong>429</strong>) hoặc bận (<strong>503</strong>), ứng dụng sẽ <strong>tự chuyển ngay sang AI kế tiếp</strong>.
+          </p>
+
+          <!-- ① GOOGLE GEMINI -->
+          <div id="cardGemini" class="provider-card">
+            <div class="provider-head">
+              <span class="provider-title"><span class="order-badge">1</span> Google Gemini (Ưu tiên 1)</span>
+              <span id="statusGemini" class="status-badge missing">Chưa có Key</span>
+            </div>
+            <div class="provider-meta">
+              <span class="field-hint">Hỗ trợ nhiều Key · miễn phí</span>
+              <div class="provider-links">
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
+                <button type="button" class="guide-btn" data-toggle-guide="guideGemini">Cách lấy</button>
+              </div>
+            </div>
+            <p id="statusDetailGemini" class="status-detail hidden"></p>
+
+            <div id="guideGemini" class="guide-box hidden">
+              <strong>Lấy Gemini Key miễn phí (30 giây):</strong>
+              <ol>
+                <li>Bấm <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> và đăng nhập Gmail.</li>
+                <li>Bấm nút <strong>Create API Key</strong> → chọn dự án mặc định → bấm <strong>Copy</strong> (mã bắt đầu bằng <code>AIza...</code>).</li>
+                <li><em>Mẹo:</em> Có thể lấy từ 2–3 Gmail khác nhau, dán <strong>mỗi dòng 1 Key</strong> vào ô dưới để tăng gấp nhiều lần lượt miễn phí!</li>
+              </ol>
+            </div>
+
+            <textarea
+              id="geminiKeysInput"
+              rows="2"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Dán 1 hoặc nhiều Gemini Key (mỗi dòng 1 Key: AIzaSy...)"
+              class="textarea-control"
+            ></textarea>
+
+            <select id="modelSelect" class="select-control" aria-label="Chọn model Gemini">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Nhanh &amp; miễn phí)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Chữ viết tay rất mờ)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định, cân bằng)</option>
+              <option value="gemini-helium">gemini-helium (Thông minh &amp; nhanh)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Nhẹ)</option>
+              <option value="custom">Tự nhập tên model Gemini khác...</option>
+            </select>
+            <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-3.8-flash" class="input-control hidden" />
+          </div>
+
+          <!-- ② GROQ -->
+          <div id="cardGroq" class="provider-card">
+            <div class="provider-head">
+              <span class="provider-title"><span class="order-badge">2</span> Groq — Llama 4 Vision</span>
+              <span id="statusGroq" class="status-badge missing">Chưa có Key</span>
+            </div>
+            <div class="provider-meta">
+              <span class="field-hint">Dự phòng 1 · siêu nhanh 1–2s</span>
+              <div class="provider-links">
+                <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
+                <button type="button" class="guide-btn" data-toggle-guide="guideGroq">Cách lấy</button>
+              </div>
+            </div>
+            <p id="statusDetailGroq" class="status-detail hidden"></p>
+
+            <div id="guideGroq" class="guide-box hidden">
+              <strong>Lấy Groq Key miễn phí (30 giây, không cần thẻ):</strong>
+              <ol>
+                <li>Bấm <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> → chọn <strong>Continue with Google</strong>.</li>
+                <li>Bấm nút <strong>Create API Key</strong> → gõ tên bất kỳ (vd: <code>excel</code>) → bấm <strong>Submit</strong>.</li>
+                <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>gsk_...</code> rồi dán vào ô dưới (nhớ copy ngay vì Groq chỉ hiện 1 lần).</li>
+              </ol>
+            </div>
+
+            <div class="input-wrap">
+              <input id="groqKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... (để trống nếu chưa dùng)" class="input-control has-eye" />
+              <button type="button" class="eye-btn" data-toggle-eye="groqKeyInput" aria-label="Hiện hoặc ẩn Groq Key">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ③ OPENROUTER -->
+          <div id="cardOpenRouter" class="provider-card">
+            <div class="provider-head">
+              <span class="provider-title"><span class="order-badge">3</span> OpenRouter Free Vision</span>
+              <span id="statusOpenRouter" class="status-badge missing">Chưa có Key</span>
+            </div>
+            <div class="provider-meta">
+              <span class="field-hint">Dự phòng 2 · Gemma 4 / Nemotron</span>
+              <div class="provider-links">
+                <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
+                <button type="button" class="guide-btn" data-toggle-guide="guideOpenRouter">Cách lấy</button>
+              </div>
+            </div>
+            <p id="statusDetailOpenRouter" class="status-detail hidden"></p>
+
+            <div id="guideOpenRouter" class="guide-box hidden">
+              <strong>Lấy OpenRouter Key miễn phí (~50 lượt/ngày, không cần thẻ):</strong>
+              <ol>
+                <li>Bấm <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/settings/keys</a> → đăng nhập bằng Google.</li>
+                <li>Bấm <strong>Create API Key</strong> → đặt tên bất kỳ (vd: <code>nongdan</code>) → để trống giới hạn tiền → bấm <strong>Create</strong>.</li>
+                <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>sk-or-...</code> rồi dán vào ô dưới. App chỉ gọi các model <code>:free</code> hoàn toàn miễn phí.</li>
+              </ol>
+            </div>
+
+            <div class="input-wrap">
+              <input id="openrouterKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-... (để trống nếu chưa dùng)" class="input-control has-eye" />
+              <button type="button" class="eye-btn" data-toggle-eye="openrouterKeyInput" aria-label="Hiện hoặc ẩn OpenRouter Key">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nút lưu & kiểm tra Key -->
+          <div class="save-row">
+            <button id="btnSaveAllKeys" type="button" class="btn btn-primary btn-sm" style="flex:1;min-width:110px;">
+              Lưu API Key
+            </button>
+            <button id="btnCheckAllKeys" type="button" class="btn btn-outline btn-sm" style="flex:1;min-width:120px;">
+              Kiểm tra Key
+            </button>
+            <button id="btnDeleteAllKeys" type="button" class="link-danger hidden">Xóa hết</button>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <p class="footer-note">
-      v3.8 · Giữ sáng màn hình &amp; nối tiếp ảnh · Bỏ dòng trống SĐT · Diện tích mặc định ha · SĐT trùng tự tô vàng suy đoán (không tốn thêm token).
+      v3.9 · Giao diện 2 trang · Chuẩn hóa cây trồng (VN/EN) · Địa bàn mặc định · Gộp đợt (≤20 ảnh/lần).
     </p>
   </main>
 
@@ -1046,7 +1346,10 @@
         FILE_PREFIX: 'farmer_ocr_file_prefix',
         PHONE_PREFIX: 'farmer_ocr_phone_prefix_mode', // '0' | '84'
         SKIP_NO_PHONE: 'farmer_ocr_skip_no_phone',
+        NORMALIZE_CROPS: 'farmer_ocr_normalize_crops',
         INCLUDE_NOTE_COL: 'farmer_ocr_include_note_col',
+        DEFAULT_LOC_ENABLED: 'farmer_ocr_default_loc_enabled',
+        DEFAULT_LOC_DATA: 'farmer_ocr_default_loc_data',
         LAST_ROWS: 'farmer_ocr_last_rows_v35',
         LAST_FILENAME: 'farmer_ocr_last_filename_v35',
         KEY_STATUS: 'farmer_ocr_key_status_v34',
@@ -1071,6 +1374,7 @@
       ];
 
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
+      const MAX_IMAGES_PER_BATCH = 20;
       const MAX_RAW_FILE_SIZE_MB = 25;
       const MAX_IMAGE_DIMENSION = 2200;
       const MAX_BASE64_BYTES_FOR_GROQ = 3400000; // Giữ dưới ngưỡng 4MB base64 của Groq
@@ -1102,8 +1406,8 @@ QUY TẮC BẮT BUỘC:
    - "xa": Tên Xã / Phường / Thị trấn (ví dụ: "Tân Hưng", "Thị trấn Mỹ An"). Bỏ chữ "Xã" đứng đầu nếu là xã, giữ "Phường" / "Thị trấn".
    - "huyen": Tên Huyện / Thị xã / TP thuộc tỉnh / Quận (ví dụ: "Tân Hưng", "Cao Lãnh", "Thị xã Kiến Tường"). Bỏ chữ "Huyện" đứng đầu.
    - "tinh": Tên Tỉnh / TP trực thuộc TW (ví dụ: "Đồng Tháp", "Long An", "An Giang", "Cần Thơ"). Bỏ chữ "Tỉnh" đứng đầu.
-   - "cay_trong": Loại cây trồng chính trên dòng (ví dụ: "Lúa", "Sầu riêng", "Xoài", "Mít", "Bưởi", "Thanh long", "Cà phê", "Tiêu", "Hoa màu"...). Nếu nhiều cây ngăn cách bằng dấu phẩy.
-   - "dien_tich": Diện tích canh tác. QUAN TRỌNG: Đơn vị mặc định là ha (héc-ta) → KHÔNG ghi thêm chữ "ha" ở phía sau, chỉ ghi con số (ví dụ: "0.3", "0.5", "1", "2", "1.1, 1, 0.5"). CHỈ ghi kèm đơn vị nếu trên dòng đó ghi đơn vị KHÁC "ha" (ví dụ: "10 công", "5.000 m²", "3 mẫu", "200 gốc").
+   - "cay_trong": Loại cây trồng chính trên dòng, CHUẨN HÓA sang tiếng Việt đầy đủ có dấu — mở rộng chữ viết tắt và dịch tên tiếng Anh nếu có (ví dụ: "SR"/"durian" -> "Sầu riêng", "TL"/"dragon fruit" -> "Thanh long", "CAT"/"fruit" -> "Cây ăn trái", "rice" -> "Lúa", "mango" -> "Xoài", "jackfruit" -> "Mít", "pomelo" -> "Bưởi", "coffee"/"CF" -> "Cà phê", "Hoa" -> "Hoa màu"). Nếu nhiều cây ngăn cách bằng dấu phẩy.
+   - "dien_tich": Diện tích canh tác. QUAN TRỌNG: Đơn vị mặc định là ha (héc-ta / hectare) → KHÔNG ghi thêm chữ "ha"/"hectare" ở phía sau, chỉ ghi con số (ví dụ: "0.3", "0.5", "1", "2", "1.1, 1, 0.5"). CHỈ ghi kèm đơn vị tiếng Việt chuẩn nếu trên dòng đó ghi đơn vị KHÁC "ha" (ví dụ: "10 công", "5.000 m²", "3 mẫu", "200 gốc", "50 cây").
    - "do_tin_cay": "cao" hoặc "thap" ("thap" nếu họ tên, địa chỉ, cây trồng hoặc diện tích bị mờ/viết ngoáy khó đọc).
 
 2. QUY TẮC KÝ HIỆU LẶP LẠI (CỰC KỲ QUAN TRỌNG):
@@ -1113,26 +1417,40 @@ QUY TẮC BẮT BUỘC:
 
 3. TÁCH CỘT TỪ DỮ LIỆU GỘP:
    - Nếu trên giấy chỉ có 1 cột Địa chỉ viết liền (ví dụ: "Ấp Hưng Trung, Tân Hưng, Đồng Tháp"), hãy tự tách chính xác vào 4 trường riêng "ap", "xa", "huyen", "tinh". Cấp nào thực sự không có trên giấy và không có ở tiêu đề thì để "".
-   - Nếu Cây trồng và Diện tích viết chung 1 ô (ví dụ: "Lúa 2 ha", "Sầu riêng 10 công"), hãy tách riêng "cay_trong": "Lúa", "dien_tich": "2" (bỏ "ha") hoặc "cay_trong": "Sầu riêng", "dien_tich": "10 công" (giữ đơn vị khác "ha").
+   - Nếu Cây trồng và Diện tích viết chung 1 ô (ví dụ: "Lúa 2 ha", "SR 10 công"), hãy tách riêng "cay_trong": "Lúa", "dien_tich": "2" (bỏ "ha") hoặc "cay_trong": "Sầu riêng", "dien_tich": "10 công" (giữ đơn vị khác "ha").
 
 4. Bỏ qua dòng tiêu đề bảng và dòng trống hoàn toàn. Đọc đủ theo đúng thứ tự từ trên xuống dưới, không bỏ sót dòng cuối trang. Nếu không có danh sách nào, trả về [].`;
 
       const state = {
+        activeTab: 'scan',
         images: [],
         lastRows: [],
         lastFileName: '',
         phonePrefixMode: '0',
+        appendMode: false,
         isExtracting: false,
         isCheckingKeys: false,
         cancelRequested: false,
         abortController: null,
         wakeLock: null,
         pendingAutoDownload: false,
+        cachedShareFile: null,
+        cachedShareSig: '',
         providerStatus: {},
       };
 
       const el = {
         btnHeaderKey: document.getElementById('btnHeaderKey'),
+        tabScan: document.getElementById('tabScan'),
+        tabSettings: document.getElementById('tabSettings'),
+        tabSettingsDot: document.getElementById('tabSettingsDot'),
+        pageScan: document.getElementById('pageScan'),
+        pageSettings: document.getElementById('pageSettings'),
+        appendModeBanner: document.getElementById('appendModeBanner'),
+        appendModeText: document.getElementById('appendModeText'),
+        btnCancelAppend: document.getElementById('btnCancelAppend'),
+        activeDefaultsBar: document.getElementById('activeDefaultsBar'),
+        activeDefaultsText: document.getElementById('activeDefaultsText'),
         dropZone: document.getElementById('dropZone'),
         imageFileInput: document.getElementById('imageFileInput'),
         cameraFileInput: document.getElementById('cameraFileInput'),
@@ -1159,15 +1477,20 @@ QUY TẮC BẮT BUỘC:
         resultDetail: document.getElementById('resultDetail'),
         btnDownloadAgain: document.getElementById('btnDownloadAgain'),
         btnShareFile: document.getElementById('btnShareFile'),
+        btnAppendBatch: document.getElementById('btnAppendBatch'),
         btnCopyTsv: document.getElementById('btnCopyTsv'),
         errorBanner: document.getElementById('errorBanner'),
         errorTitle: document.getElementById('errorTitle'),
         errorMessage: document.getElementById('errorMessage'),
         btnCloseError: document.getElementById('btnCloseError'),
-        accSettingsBtn: document.getElementById('accSettingsBtn'),
         accSettingsPanel: document.getElementById('accSettingsPanel'),
-        accSettingsIcon: document.getElementById('accSettingsIcon'),
         accSettingsSummary: document.getElementById('accSettingsSummary'),
+        chkDefaultLocEnabled: document.getElementById('chkDefaultLocEnabled'),
+        defaultLocGrid: document.getElementById('defaultLocGrid'),
+        defApInput: document.getElementById('defApInput'),
+        defXaInput: document.getElementById('defXaInput'),
+        defHuyenInput: document.getElementById('defHuyenInput'),
+        defTinhInput: document.getElementById('defTinhInput'),
         cardGemini: document.getElementById('cardGemini'),
         statusGemini: document.getElementById('statusGemini'),
         statusDetailGemini: document.getElementById('statusDetailGemini'),
@@ -1188,6 +1511,7 @@ QUY TẮC BẮT BUỘC:
         filePrefixInput: document.getElementById('filePrefixInput'),
         fileNamePreview: document.getElementById('fileNamePreview'),
         chkSkipNoPhone: document.getElementById('chkSkipNoPhone'),
+        chkNormalizeCrops: document.getElementById('chkNormalizeCrops'),
         chkIncludeNoteCol: document.getElementById('chkIncludeNoteCol'),
         imageModal: document.getElementById('imageModal'),
         modalImageTitle: document.getElementById('modalImageTitle'),
@@ -1670,12 +1994,135 @@ QUY TẮC BẮT BUỘC:
         return res;
       }
 
-      /** Chuẩn hóa cột Diện tích: mặc định đơn vị là "ha" nên bỏ chữ "ha" phía sau; giữ nguyên nếu ghi đơn vị khác (công, m², mẫu, gốc...) */
+      const CROP_ALIAS_MAP = {
+        'sr': 'Sầu riêng', 's.r': 'Sầu riêng', 's/r': 'Sầu riêng', 'sau rieng': 'Sầu riêng', 'durian': 'Sầu riêng',
+        'tl': 'Thanh long', 't.l': 'Thanh long', 'thanh long': 'Thanh long', 'dragon fruit': 'Thanh long', 'dragonfruit': 'Thanh long',
+        'cat': 'Cây ăn trái', 'c.a.t': 'Cây ăn trái', 'cay an trai': 'Cây ăn trái', 'fruit': 'Cây ăn trái', 'fruit tree': 'Cây ăn trái', 'fruit trees': 'Cây ăn trái', 'orchard': 'Cây ăn trái',
+        'hm': 'Hoa màu', 'hoa': 'Hoa màu', 'hoa mau': 'Hoa màu', 'rau mau': 'Rau màu', 'vegetables': 'Hoa màu', 'vegetable': 'Hoa màu', 'veg': 'Hoa màu', 'crops': 'Hoa màu',
+        'lua': 'Lúa', 'rice': 'Lúa', 'paddy': 'Lúa', 'paddy rice': 'Lúa',
+        'xoai': 'Xoài', 'mango': 'Xoài', 'mangoes': 'Xoài',
+        'mit': 'Mít', 'jackfruit': 'Mít',
+        'buoi': 'Bưởi', 'pomelo': 'Bưởi', 'grapefruit': 'Bưởi',
+        'cam': 'Cam', 'orange': 'Cam', 'oranges': 'Cam',
+        'quyt': 'Quýt', 'tangerine': 'Quýt', 'mandarin': 'Quýt',
+        'chanh': 'Chanh', 'lemon': 'Chanh', 'lime': 'Chanh',
+        'dua': 'Dừa', 'coconut': 'Dừa',
+        'chuoi': 'Chuối', 'banana': 'Chuối', 'bananas': 'Chuối',
+        'nhan': 'Nhãn', 'longan': 'Nhãn',
+        'chom chom': 'Chôm chôm', 'rambutan': 'Chôm chôm',
+        'mang cut': 'Măng cụt', 'mangosteen': 'Măng cụt',
+        'cf': 'Cà phê', 'cafe': 'Cà phê', 'ca phe': 'Cà phê', 'coffee': 'Cà phê',
+        'tieu': 'Tiêu', 'pepper': 'Tiêu', 'black pepper': 'Tiêu',
+        'dieu': 'Điều', 'cashew': 'Điều', 'cashews': 'Điều',
+        'cao su': 'Cao su', 'rubber': 'Cao su',
+        'bap': 'Bắp', 'ngo': 'Ngô', 'corn': 'Bắp', 'maize': 'Bắp',
+        'khoai mi': 'Khoai mì', 'san': 'Khoai mì', 'cassava': 'Khoai mì', 'manioc': 'Khoai mì',
+        'khoai lang': 'Khoai lang', 'sweet potato': 'Khoai lang',
+        'mia': 'Mía', 'sugarcane': 'Mía', 'sugar cane': 'Mía',
+        'dua hau': 'Dưa hấu', 'watermelon': 'Dưa hấu',
+        'ot': 'Ớt', 'chili': 'Ớt', 'chilli': 'Ớt', 'chili pepper': 'Ớt',
+        'sen': 'Sen', 'lotus': 'Sen',
+        'oi': 'Ổi', 'guava': 'Ổi',
+        'man': 'Mận', 'plum': 'Mận', 'rose apple': 'Mận',
+        'mang cau': 'Mãng cầu', 'custard apple': 'Mãng cầu', 'soursop': 'Mãng cầu', 'sugar apple': 'Mãng cầu',
+        'bo': 'Bơ', 'avocado': 'Bơ',
+        'mac ca': 'Mắc ca', 'macadamia': 'Mắc ca',
+        'che': 'Chè', 'tra': 'Trà', 'tea': 'Chè',
+        'du du': 'Đu đủ', 'papaya': 'Đu đủ',
+        'khom': 'Khóm', 'dua (thom)': 'Khóm', 'pineapple': 'Khóm',
+        'vai': 'Vải', 'lychee': 'Vải', 'litchi': 'Vải',
+        'nho': 'Nho', 'grape': 'Nho', 'grapes': 'Nho',
+        'dau phong': 'Đậu phộng', 'lac': 'Đậu phộng', 'peanut': 'Đậu phộng', 'groundnut': 'Đậu phộng',
+        'dau nanh': 'Đậu nành', 'soybean': 'Đậu nành', 'soya': 'Đậu nành',
+        'me': 'Mè', 'sesame': 'Mè',
+        'gung': 'Gừng', 'ginger': 'Gừng',
+        'nghe': 'Nghệ', 'turmeric': 'Nghệ',
+        'hanh': 'Hành', 'onion': 'Hành',
+        'toi': 'Tỏi', 'garlic': 'Tỏi',
+        'khoai mon': 'Khoai môn', 'taro': 'Khoai môn',
+        'vu sua': 'Vú sữa', 'star apple': 'Vú sữa',
+        'sapoche': 'Sapôchê', 'hong xiem': 'Hồng xiêm', 'sapodilla': 'Sapôchê',
+        'co': 'Cỏ', 'grass': 'Cỏ',
+      };
+
+      /** Chuẩn hóa tên cây trồng (mở rộng viết tắt như SR -> Sầu riêng và dịch tên tiếng Anh sang tiếng Việt chuẩn) */
+      function normalizeCropName(rawCrop) {
+        const s = String(rawCrop ?? '').replace(/\s+/g, ' ').trim();
+        if (!s || isDittoMarker(s)) return s;
+        const enabled = el.chkNormalizeCrops ? Boolean(el.chkNormalizeCrops.checked) : true;
+        if (!enabled) return s;
+
+        const parts = s.split(/\s*[,;+&]\s*|\s+\/\s+/).map((p) => p.trim()).filter(Boolean);
+        const normalized = [];
+        const seen = new Set();
+
+        parts.forEach((part) => {
+          const key = stripAccentsLower(part).replace(/[()]/g, '').trim();
+          let mapped = CROP_ALIAS_MAP[key];
+          if (!mapped) {
+            // Giữ nguyên tiếng Việt gốc nếu không nằm trong bảng viết tắt/tiếng Anh, chỉ viết hoa chữ cái đầu gọn gàng
+            mapped = part.charAt(0).toLocaleUpperCase('vi-VN') + part.slice(1);
+          }
+          const dedupKey = stripAccentsLower(mapped);
+          if (!seen.has(dedupKey)) {
+            seen.add(dedupKey);
+            normalized.push(mapped);
+          }
+        });
+
+        return normalized.join(', ');
+      }
+
+      /** Đọc cấu hình Địa bàn mặc định từ giao diện */
+      function getDefaultLocationConfig() {
+        const enabled = el.chkDefaultLocEnabled ? Boolean(el.chkDefaultLocEnabled.checked) : false;
+        return {
+          enabled,
+          ap: cleanAdminUnit(el.defApInput?.value || '', 'ap'),
+          xa: cleanAdminUnit(el.defXaInput?.value || '', 'xa'),
+          huyen: cleanAdminUnit(el.defHuyenInput?.value || '', 'huyen'),
+          tinh: cleanAdminUnit(el.defTinhInput?.value || '', 'tinh'),
+        };
+      }
+
+      /** Áp dụng Địa bàn mặc định cho các ô còn trống (KHÔNG ghi đè nếu ảnh đã có giá trị) */
+      function applyDefaultLocation(rows, locOverride = null) {
+        const loc = locOverride || getDefaultLocationConfig();
+        if (!loc.enabled) return rows;
+        const hasAny = Boolean(loc.ap || loc.xa || loc.huyen || loc.tinh);
+        if (!hasAny) return rows;
+
+        return rows.map((row) => ({
+          ...row,
+          ap: row.ap || loc.ap || '',
+          xa: row.xa || loc.xa || '',
+          huyen: row.huyen || loc.huyen || '',
+          tinh: row.tinh || loc.tinh || '',
+        }));
+      }
+
+      /** Tạo Prompt OCR thực tế (gắn thêm gợi ý Địa bàn mặc định nếu người dùng đang bật để AI đọc nhanh & chuẩn hơn) */
+      function buildActiveOcrPrompt() {
+        const loc = getDefaultLocationConfig();
+        if (!loc.enabled) return OCR_SYSTEM_PROMPT;
+        const hints = [];
+        if (loc.ap) hints.push(`Ấp "${loc.ap}"`);
+        if (loc.xa) hints.push(`Xã "${loc.xa}"`);
+        if (loc.huyen) hints.push(`Huyện "${loc.huyen}"`);
+        if (loc.tinh) hints.push(`Tỉnh "${loc.tinh}"`);
+        if (!hints.length) return OCR_SYSTEM_PROMPT;
+        return `${OCR_SYSTEM_PROMPT}\n\nGỢI Ý ĐỊA BÀN ĐANG THU THẬP: ${hints.join(', ')}. Nếu trên ảnh không ghi rõ các cấp này thì để "" (hệ thống sẽ tự điền mặc định), còn nếu trên ảnh ghi địa bàn khác thì đọc đúng theo ảnh.`;
+      }
+
+      /** Chuẩn hóa cột Diện tích: mặc định đơn vị là "ha" (kể cả tiếng Anh "hectare/hectares") nên bỏ chữ "ha" phía sau; chuẩn hóa đơn vị tiếng Anh khác (sqm -> m², trees -> cây) */
       function normalizeAreaValue(rawArea) {
         let s = String(rawArea ?? '').replace(/\s+/g, ' ').trim();
         if (!s || isDittoMarker(s)) return s;
-        // Bỏ hậu tố "ha" / "hecta" / "héc-ta" sau con số (kể cả chuỗi nhiều diện tích: "1.1 ha, 1 ha, 0.5 ha" -> "1.1, 1, 0.5")
-        s = s.replace(/(\d+(?:[.,]\d+)*)\s*(?:héc[\s-]?ta|hec[\s-]?ta|hecta|ha\.?)(?=$|[\s,.;:()\/-])/gi, '$1');
+        // Bỏ hậu tố "ha" / "hecta" / "héc-ta" / "hectare(s)" sau con số
+        s = s.replace(/(\d+(?:[.,]\d+)*)\s*(?:héc[\s-]?ta|hec[\s-]?ta|hectares?|hecta|ha\.?)(?=$|[\s,.;:()\/-])/gi, '$1');
+        // Chuẩn hóa đơn vị tiếng Anh phổ biến khác sang tiếng Việt
+        s = s.replace(/(\d+(?:[.,]\d+)*)\s*(?:sq\.?\s*m|sqm|m2)(?=$|[\s,.;:()\/-])/gi, '$1 m²');
+        s = s.replace(/(\d+(?:[.,]\d+)*)\s*(?:trees?)(?=$|[\s,.;:()\/-])/gi, '$1 cây');
         // Chỉ chuẩn hóa khoảng trắng quanh dấu phẩy ngăn cách danh sách (không chèn khoảng trắng vào số thập phân "2,5")
         s = s.replace(/\s+,\s*/g, ', ').replace(/,\s+/g, ', ').replace(/\s+/g, ' ').trim();
         return s;
@@ -1692,12 +2139,12 @@ QUY TẮC BẮT BUỘC:
         return { rows: filtered, skippedNoPhone: list.length - filtered.length };
       }
 
-      /** Tách dự phòng Cây trồng và Diện tích nếu AI viết gộp (vd: "Lúa 2,5 ha", "Sầu riêng 10 công") */
+      /** Tách dự phòng Cây trồng và Diện tích nếu AI viết gộp (vd: "Lúa 2,5 ha", "SR 10 công") */
       function splitCropAndArea(rawCrop, rawArea) {
         let crop = String(rawCrop ?? '').replace(/\s+/g, ' ').trim();
         let area = String(rawArea ?? '').replace(/\s+/g, ' ').trim();
 
-        const areaUnitPattern = /(\d+(?:[.,]\d+)*\s*(?:ha|hecta|héc-ta|hec\s*ta|công|cong|mẫu|mau|sào|sao|m2|m²|mét\s*vuông|met\s*vuong|cây|cay|gốc|goc|trụ|tru|bụi|bui|thước|thuoc))(?=$|[\s,.;:()\/-])/i;
+        const areaUnitPattern = /(\d+(?:[.,]\d+)*\s*(?:hectares?|ha|hecta|héc-ta|hec\s*ta|công|cong|mẫu|mau|sào|sao|m2|m²|sq\.?\s*m|sqm|mét\s*vuông|met\s*vuong|trees?|cây|cay|gốc|goc|trụ|tru|bụi|bui|thước|thuoc))(?=$|[\s,.;:()\/-])/i;
 
         if (!area && crop && !isDittoMarker(crop)) {
           const m = crop.match(areaUnitPattern);
@@ -1715,7 +2162,7 @@ QUY TẮC BẮT BUỘC:
           }
         }
 
-        return { cay_trong: crop, dien_tich: normalizeAreaValue(area) };
+        return { cay_trong: normalizeCropName(crop), dien_tich: normalizeAreaValue(area) };
       }
 
       /** Chuẩn hóa danh sách dòng từ AI + tự động điền giá trị dòng trên cho mọi ký hiệu lặp (--, ", nt) */
@@ -1755,7 +2202,6 @@ QUY TẮC BẮT BUỘC:
               da_chuyen_dau_so: phone.da_chuyen_dau_so,
               so_cu: phone.so_cu,
               sdt_can_kiem_tra: Boolean(it.sdt_can_kiem_tra),
-              da_doan_lai_do_trung: false,
               sdt_sai_dinh_dang: phone.sdt_sai_dinh_dang,
               ly_do_sai_dinh_dang: phone.ly_do_sai_dinh_dang,
               trung_voi_dong: 0,
@@ -1787,6 +2233,7 @@ QUY TẮC BẮT BUỘC:
               out[f] = lastKnown[f] || (preserveLeading ? val : '');
             } else {
               if (f === 'dien_tich') val = normalizeAreaValue(val);
+              if (f === 'cay_trong') val = normalizeCropName(val);
               out[f] = val;
               if (val) lastKnown[f] = val;
             }
@@ -1856,10 +2303,68 @@ QUY TẮC BẮT BUỘC:
         el.errorBanner.classList.add('hidden');
       }
 
+      function invalidateShareCache() {
+        state.cachedShareFile = null;
+        state.cachedShareSig = '';
+      }
+
+      function setActiveTab(tab) {
+        const target = tab === 'settings' ? 'settings' : 'scan';
+        const changed = state.activeTab !== target;
+        state.activeTab = target;
+        if (el.tabScan) {
+          el.tabScan.classList.toggle('active', target === 'scan');
+          el.tabScan.setAttribute('aria-selected', target === 'scan' ? 'true' : 'false');
+        }
+        if (el.tabSettings) {
+          el.tabSettings.classList.toggle('active', target === 'settings');
+          el.tabSettings.setAttribute('aria-selected', target === 'settings' ? 'true' : 'false');
+        }
+        if (el.pageScan) el.pageScan.classList.toggle('hidden', target !== 'scan');
+        if (el.pageSettings) el.pageSettings.classList.toggle('hidden', target !== 'settings');
+        if (changed) {
+          try { window.scrollTo(0, 0); } catch {}
+        }
+      }
+
       function setSettingsOpen(open) {
-        el.accSettingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        el.accSettingsPanel.classList.toggle('hidden', !open);
-        el.accSettingsIcon.textContent = open ? '−' : '+';
+        setActiveTab(open ? 'settings' : 'scan');
+      }
+
+      function updateDefaultLocUI() {
+        const loc = getDefaultLocationConfig();
+        if (el.defaultLocGrid) {
+          el.defaultLocGrid.classList.toggle('dimmed', !loc.enabled);
+        }
+        const parts = [];
+        if (loc.ap) parts.push(`Ấp ${loc.ap}`);
+        if (loc.xa) parts.push(`Xã ${loc.xa}`);
+        if (loc.huyen) parts.push(`Huyện ${loc.huyen}`);
+        if (loc.tinh) parts.push(`Tỉnh ${loc.tinh}`);
+
+        if (el.activeDefaultsBar && el.activeDefaultsText) {
+          if (loc.enabled && parts.length > 0) {
+            el.activeDefaultsText.textContent = `Mặc định: ${parts.join(', ')}`;
+            el.activeDefaultsBar.classList.remove('hidden');
+          } else {
+            el.activeDefaultsBar.classList.add('hidden');
+          }
+        }
+      }
+
+      function setAppendMode(active) {
+        const canAppend = Boolean(active && state.lastRows.length > 0);
+        state.appendMode = canAppend;
+        if (el.appendModeBanner && el.appendModeText) {
+          if (canAppend) {
+            const { rows } = prepareExportRows(state.lastRows);
+            el.appendModeText.textContent = `Đang gộp thêm vào danh sách hiện có (${rows.length} dòng) · Chọn tối đa ${MAX_IMAGES_PER_BATCH} ảnh mới rồi bấm Quét & Gộp.`;
+            el.appendModeBanner.classList.remove('hidden');
+          } else {
+            el.appendModeBanner.classList.add('hidden');
+          }
+        }
+        updateActionButtons();
       }
 
       function setPhonePrefixMode(mode, save = true) {
@@ -1867,6 +2372,7 @@ QUY TẮC BẮT BUỘC:
         el.btnPrefix0.classList.toggle('active', state.phonePrefixMode === '0');
         el.btnPrefix84.classList.toggle('active', state.phonePrefixMode === '84');
         el.prefixExample.textContent = state.phonePrefixMode === '84' ? 'VD: 84912345678' : 'VD: 0912345678';
+        invalidateShareCache();
         if (save) {
           try { localStorage.setItem(STORAGE_KEYS.PHONE_PREFIX, state.phonePrefixMode); } catch {}
         }
@@ -1936,7 +2442,9 @@ QUY TẮC BẮT BUỘC:
         if (configured.length === 0) {
           el.btnHeaderKey.className = 'key-pill missing';
           el.btnHeaderKey.textContent = 'Chưa có Key';
-          el.accSettingsSummary.textContent = 'Chưa nhập API Key (bấm + để xem hướng dẫn lấy miễn phí)';
+          if (el.accSettingsSummary) {
+            el.accSettingsSummary.textContent = 'Chưa nhập API Key (bấm Lấy Key miễn phí bên dưới)';
+          }
           el.btnDeleteAllKeys.classList.add('hidden');
         } else {
           if (invalidProviders.length > 0) {
@@ -1954,8 +2462,15 @@ QUY TẮC BẮT BUỘC:
               : `● ${configured[0].name}`;
           }
 
-          el.accSettingsSummary.textContent = `Gemini: ${shortStatusLabel(stGemini)} · Groq: ${shortStatusLabel(stGroq)} · OpenRouter: ${shortStatusLabel(stOpenRouter)}`;
+          if (el.accSettingsSummary) {
+            el.accSettingsSummary.textContent = `Gemini: ${shortStatusLabel(stGemini)} · Groq: ${shortStatusLabel(stGroq)} · OpenRouter: ${shortStatusLabel(stOpenRouter)}`;
+          }
           el.btnDeleteAllKeys.classList.remove('hidden');
+        }
+
+        if (el.tabSettingsDot) {
+          const needsAttention = configured.length === 0 || invalidProviders.length > 0;
+          el.tabSettingsDot.classList.toggle('hidden', !needsAttention);
         }
 
         if (el.btnCheckAllKeys) {
@@ -1963,6 +2478,7 @@ QUY TẮC BẮT BUỘC:
           el.btnCheckAllKeys.textContent = state.isCheckingKeys ? 'Đang kiểm tra...' : 'Kiểm tra Key';
         }
         el.fileNamePreview.textContent = buildExportFileName(el.filePrefixInput.value);
+        updateDefaultLocUI();
       }
 
       async function acquireWakeLock() {
@@ -2005,7 +2521,15 @@ QUY TẮC BẮT BUỘC:
 
         el.btnExtractAndExport.disabled = !hasImages || state.isExtracting;
         if (state.isExtracting) {
-          el.extractBtnLabel.textContent = 'Đang trích xuất...';
+          el.extractBtnLabel.textContent = state.appendMode ? 'Đang quét & gộp...' : 'Đang trích xuất...';
+        } else if (state.appendMode) {
+          if (hasImages && doneCount > 0 && remainingCount > 0) {
+            el.extractBtnLabel.textContent = `Tiếp tục gộp (còn ${remainingCount}/${state.images.length} ảnh)`;
+          } else if (hasImages) {
+            el.extractBtnLabel.textContent = `Quét & Gộp vào Excel (${state.images.length} ảnh)`;
+          } else {
+            el.extractBtnLabel.textContent = 'Chọn ảnh để Gộp vào Excel';
+          }
         } else if (hasImages && doneCount > 0 && remainingCount > 0) {
           el.extractBtnLabel.textContent = `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh)`;
         } else if (hasImages && doneCount === state.images.length) {
@@ -2029,13 +2553,25 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
+      /** Chuẩn hóa đầy đủ (địa bàn mặc định + cây trồng + diện tích + lọc dòng trống SĐT + phát hiện trùng) dùng chung cho Excel, TSV và Banner */
+      function prepareExportRows(allRows) {
+        const enriched = applyDefaultLocation(allRows).map((r) => ({
+          ...r,
+          cay_trong: normalizeCropName(r.cay_trong || ''),
+          dien_tich: normalizeAreaValue(r.dien_tich || ''),
+        }));
+        const res = getExportRows(enriched);
+        annotateDuplicatePhones(res.rows);
+        return res;
+      }
+
       function updateResultBanner(downloadedNow, usedProviders = []) {
         if (!state.lastRows.length) {
           el.resultBanner.classList.add('hidden');
+          invalidateShareCache();
           return;
         }
-        const { rows, skippedNoPhone } = getExportRows(state.lastRows);
-        annotateDuplicatePhones(rows);
+        const { rows, skippedNoPhone } = prepareExportRows(state.lastRows);
         const converted = rows.filter((r) => r.da_chuyen_dau_so).length;
         const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
         const invalidFmt = rows.filter((r) => r.sdt_sai_dinh_dang).length;
@@ -2055,8 +2591,14 @@ QUY TẮC BẮT BUỘC:
 
         const canShare = supportsWebShareFiles();
         el.btnShareFile.classList.toggle('hidden', !canShare);
-        el.btnCopyTsv.classList.toggle('span-2', canShare);
+        // 4 nút (khi có nút Chia sẻ) -> lưới 2x2 gọn đẹp; 3 nút -> nút Sao chép dàn ngang hết dòng 2
+        el.btnCopyTsv.classList.toggle('span-2', !canShare);
         el.resultBanner.classList.remove('hidden');
+
+        // Phương án 1B: dựng & cache sẵn File .xlsx để khi bấm Gửi Zalo gọi navigator.share({ files }) ngay trong user gesture
+        if (canShare && rows.length > 0 && typeof XLSX !== 'undefined') {
+          try { prepareCachedShareFile(state.lastRows, fileName); } catch {}
+        }
       }
 
       /* =====================================================================
@@ -2067,6 +2609,7 @@ QUY TẮC BẮT BUỘC:
         if (!fileList || !fileList.length) return;
         const rejected = [];
         let dupSkipped = 0;
+        let limitSkipped = 0;
 
         for (const file of Array.from(fileList)) {
           if (!file.type || !file.type.startsWith('image/')) {
@@ -2084,6 +2627,10 @@ QUY TẮC BẮT BUỘC:
             dupSkipped++;
             continue;
           }
+          if (state.images.length >= MAX_IMAGES_PER_BATCH) {
+            limitSkipped++;
+            continue;
+          }
           state.images.push({
             id: generateId(),
             file,
@@ -2098,7 +2645,11 @@ QUY TẮC BẮT BUỘC:
         }
 
         if (rejected.length) showError('Một số tệp bị bỏ qua', rejected.join('\n'));
-        if (dupSkipped > 0) showToast(`Đã bỏ qua ${dupSkipped} ảnh chọn trùng.`, 'info');
+        if (limitSkipped > 0) {
+          showToast(`Giới hạn tối đa ${MAX_IMAGES_PER_BATCH} ảnh/đợt (đã bỏ qua ${limitSkipped} ảnh vượt mức). Quét xong bấm "+ Gộp đợt ảnh mới" để quét tiếp!`, 'warn');
+        } else if (dupSkipped > 0) {
+          showToast(`Đã bỏ qua ${dupSkipped} ảnh chọn trùng.`, 'info');
+        }
         renderThumbnails();
         updateActionButtons();
       }
@@ -2110,7 +2661,7 @@ QUY TẮC BẮT BUỘC:
           return;
         }
         el.previewContainer.classList.remove('hidden');
-        el.imageCountLabel.textContent = `Đã chọn ${state.images.length} ảnh`;
+        el.imageCountLabel.textContent = `Đã chọn ${state.images.length}/${MAX_IMAGES_PER_BATCH} ảnh`;
         el.thumbnailGrid.innerHTML = state.images
           .map((img, i) => {
             let statusHtml = '';
@@ -2600,8 +3151,7 @@ QUY TẮC BẮT BUỘC:
           throw new Error('Chưa tải được thư viện xuất Excel. Vui lòng kiểm tra mạng và tải lại trang.');
         }
 
-        const { rows } = getExportRows(allRows);
-        annotateDuplicatePhones(rows);
+        const { rows } = prepareExportRows(allRows);
         const includeNoteCol = el.chkIncludeNoteCol.checked;
         const prefixMode = state.phonePrefixMode;
 
@@ -2734,22 +3284,47 @@ QUY TẮC BẮT BUỘC:
         XLSX.writeFile(wb, fileName);
       }
 
-      async function shareExcelFile(allRows, fileName) {
-        const { rows } = getExportRows(allRows);
+      function buildShareSignature(allRows, fileName) {
+        const list = Array.isArray(allRows) ? allRows : [];
+        const first = list[0] ? `${list[0].ho_ten || ''}|${list[0].so_dien_thoai || ''}` : '';
+        const last = list.length ? `${list[list.length - 1].ho_ten || ''}|${list[list.length - 1].so_dien_thoai || ''}` : '';
+        return [
+          fileName,
+          list.length,
+          state.phonePrefixMode,
+          el.chkIncludeNoteCol ? (el.chkIncludeNoteCol.checked ? '1' : '0') : '1',
+          el.chkSkipNoPhone ? (el.chkSkipNoPhone.checked ? '1' : '0') : '1',
+          el.chkNormalizeCrops ? (el.chkNormalizeCrops.checked ? '1' : '0') : '1',
+          JSON.stringify(getDefaultLocationConfig()),
+          first,
+          last,
+        ].join('||');
+      }
+
+      /** Phương án 1B: dựng & cache sẵn File .xlsx để bấm Chia sẻ gọi navigator.share({ files }) ngay trong user gesture */
+      function prepareCachedShareFile(allRows, fileName) {
+        const sig = buildShareSignature(allRows, fileName);
+        if (state.cachedShareFile && state.cachedShareSig === sig) {
+          return state.cachedShareFile;
+        }
         const wb = buildStyledWorkbook(allRows);
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
         const file = new File([wbout], fileName, {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         });
-        await navigator.share({
-          title: fileName,
-          text: `Danh sách nông dân (${rows.length} dòng)`,
-          files: [file],
-        });
+        state.cachedShareFile = file;
+        state.cachedShareSig = sig;
+        return file;
+      }
+
+      async function shareExcelFile(allRows, fileName) {
+        const file = prepareCachedShareFile(allRows, fileName);
+        // Phương án 1B: chỉ truyền { files: [file] } (không trộn title/text) để tối ưu tương thích iOS Safari & Samsung Internet
+        await navigator.share({ files: [file] });
       }
 
       /* =====================================================================
-         9. QUY TRÌNH QUÉT SONG SONG -> XUẤT THẲNG EXCEL
+         9. QUY TRÌNH QUÉT SONG SONG -> XUẤT THẲNG EXCEL (HỖ TRỢ GỘP ĐỢT)
       ===================================================================== */
       function mergePerImageResults(perImageResults) {
         const rawMerged = [];
@@ -2758,6 +3333,12 @@ QUY TẮC BẮT BUỘC:
         });
         // Luôn điền ký hiệu lặp (--, ", nt) TRƯỚC khi lọc dòng trống SĐT để không mất dữ liệu kế thừa!
         return resolveDittoAcrossRows(rawMerged);
+      }
+
+      function combineRowsWithBase(baseRows, perImageResults) {
+        const batchRows = applyDefaultLocation(mergePerImageResults(perImageResults));
+        if (!Array.isArray(baseRows) || baseRows.length === 0) return batchRows;
+        return [...baseRows, ...batchRows];
       }
 
       async function runExtractAndExport() {
@@ -2769,8 +3350,8 @@ QUY TẮC BẮT BUỘC:
         const chain = buildExecutionChain(keys, getActiveGeminiModel());
 
         if (chain.length === 0) {
-          setSettingsOpen(true);
-          showError('Chưa nhập API Key nào', 'Mở mục Cài đặt bên dưới để dán ít nhất 1 API Key miễn phí (có hướng dẫn lấy ngay trong app).');
+          setActiveTab('settings');
+          showError('Chưa nhập API Key nào', 'Chuyển sang tab Cài đặt & AI để dán ít nhất 1 API Key miễn phí (có hướng dẫn lấy ngay trong app).');
           el.geminiKeysInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => el.geminiKeysInput.focus(), 250);
           return;
@@ -2780,6 +3361,10 @@ QUY TẮC BẮT BUỘC:
           showError('Không có mạng', 'Vui lòng bật Wi-Fi hoặc 4G rồi thử lại.');
           return;
         }
+
+        const isAppending = Boolean(state.appendMode && state.lastRows.length > 0);
+        const baseRows = isAppending ? state.lastRows.slice() : [];
+        const activePrompt = buildActiveOcrPrompt();
 
         const total = state.images.length;
         const allAlreadyDone = state.images.every((im) => im.status === 'done' && Array.isArray(im.extractedRows));
@@ -2829,7 +3414,7 @@ QUY TẮC BẮT BUỘC:
         el.progressBarFill.style.width = `${initPct}%`;
         el.progressText.textContent = isResuming
           ? `Đang quét tiếp (${completed}/${total} ảnh đã xong)...`
-          : `Đang đọc ${total} ảnh...`;
+          : (isAppending ? `Đang quét & gộp ${total} ảnh mới...` : `Đang đọc ${total} ảnh...`);
         el.progressSubtext.textContent = isResuming
           ? `Đã giữ nguyên kết quả ${completed} ảnh trước đó — đang chạy tiếp các ảnh còn lại...`
           : 'Đang khởi chạy chuỗi AI...';
@@ -2867,7 +3452,8 @@ QUY TẮC BẮT BUỘC:
                 payload,
                 state.abortController.signal,
                 skippedSlots,
-                (msg) => { el.progressSubtext.textContent = `Ảnh #${idx + 1}: ${msg}`; }
+                (msg) => { el.progressSubtext.textContent = `Ảnh #${idx + 1}: ${msg}`; },
+                { prompt: activePrompt }
               );
 
               usedProviders.push(result.providerLabel);
@@ -2877,11 +3463,12 @@ QUY TẮC BẮT BUỘC:
               imgObj.usedProvider = result.providerLabel || '';
               imgObj.status = 'done';
 
-              // Lưu tiến độ ngay sau từng ảnh để lỡ chuyển app / rớt mạng không mất dữ liệu
-              const partialMerged = mergePerImageResults(perImageResults);
+              // Lưu tiến độ ngay sau từng ảnh (giữ nguyên baseRows nếu đang gộp) để lỡ chuyển app / rớt mạng không mất dữ liệu
+              const partialMerged = combineRowsWithBase(baseRows, perImageResults);
               if (partialMerged.length > 0) {
                 state.lastRows = partialMerged;
                 state.lastFileName = buildExportFileName(el.filePrefixInput.value);
+                invalidateShareCache();
                 saveLastRows();
               }
 
@@ -2909,24 +3496,23 @@ QUY TẮC BẮT BUỘC:
         try {
           await Promise.all(Array.from({ length: Math.min(CONCURRENCY_LIMIT, total) }, () => worker()));
 
-          const mergedRows = mergePerImageResults(perImageResults);
+          const batchRows = applyDefaultLocation(mergePerImageResults(perImageResults));
+          const mergedRows = baseRows.length ? [...baseRows, ...batchRows] : batchRows;
           const remainingCount = state.images.filter((im) => im.status !== 'done' || !Array.isArray(im.extractedRows)).length;
           const allDoneNow = !state.cancelRequested && remainingCount === 0;
 
           if (mergedRows.length > 0) {
-            const { rows: exportableRows, skippedNoPhone } = getExportRows(mergedRows);
-
-            if (exportableRows.length > 0) {
-              // Xử lý trực tiếp tại chỗ (0 tốn thêm token): số trùng tự chuyển sang trạng thái suy đoán/tô vàng kèm ghi chú "Số bị trùng dòng #..."
-              annotateDuplicatePhones(exportableRows);
-            }
+            const { rows: exportableRows, skippedNoPhone } = prepareExportRows(mergedRows);
+            const batchExportableCount = prepareExportRows(batchRows).rows.length;
 
             const fileName = buildExportFileName(el.filePrefixInput.value);
             state.lastRows = mergedRows;
             state.lastFileName = fileName;
+            invalidateShareCache();
             saveLastRows();
 
             if (allDoneNow && exportableRows.length > 0) {
+              if (isAppending) setAppendMode(false);
               if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
                 // Trình duyệt đang ở nền -> hẹn tự tải ngay khi người dùng mở lại màn hình
                 state.pendingAutoDownload = true;
@@ -2935,13 +3521,17 @@ QUY TẮC BẮT BUỘC:
                 exportRowsToStyledExcel(mergedRows, fileName);
                 updateResultBanner(true, usedProviders);
                 const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-                showToast(`Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`, 'success');
+                const toastMsg = isAppending
+                  ? `Đã gộp thêm ${batchExportableCount} dòng → Tổng ${exportableRows.length} dòng ra Excel${skipText}!`
+                  : `Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`;
+                showToast(toastMsg, 'success');
               }
             } else if (!allDoneNow) {
               // Đã giữ lại tiến độ các ảnh xong: cho phép tải tạm HOẶC bấm "Tiếp tục quét"
               updateResultBanner(false, usedProviders);
-              showToast(`Đã lưu ${exportableRows.length} dòng từ ${completed}/${total} ảnh — bấm "Tiếp tục quét" để chạy nốt!`, 'info');
+              showToast(`Đã lưu ${exportableRows.length} dòng từ ${completed}/${total} ảnh — bấm "Tiếp tục" để chạy nốt!`, 'info');
             } else {
+              if (isAppending) setAppendMode(false);
               updateResultBanner(false, usedProviders);
               showToast(`Cả ${mergedRows.length} dòng đều không có SĐT (đang bật bỏ dòng trống SĐT).`, 'warn');
             }
@@ -3028,13 +3618,14 @@ QUY TẮC BẮT BUỘC:
 
       el.btnDownloadAgain.addEventListener('click', () => {
         if (!state.lastRows.length) return;
-        const { rows } = getExportRows(state.lastRows);
+        const { rows } = prepareExportRows(state.lastRows);
         if (!rows.length) {
           showToast('Không có dòng nào có SĐT để xuất (hãy tắt bỏ dòng trống SĐT trong Cài đặt nếu muốn xuất hết).', 'warn');
           return;
         }
         const fileName = buildExportFileName(el.filePrefixInput.value);
         state.lastFileName = fileName;
+        invalidateShareCache();
         exportRowsToStyledExcel(state.lastRows, fileName);
         updateResultBanner(true);
         showToast(`Đã tải ${rows.length} dòng (đầu số ${state.phonePrefixMode}).`, 'success');
@@ -3046,18 +3637,39 @@ QUY TẮC BẮT BUỘC:
         try {
           await shareExcelFile(state.lastRows, fileName);
         } catch (err) {
-          if (err && err.name !== 'AbortError') showToast('Hãy bấm "Tải lại .xlsx" để lưu file.', 'warn');
+          if (err && err.name === 'AbortError') return;
+          showToast('Trình duyệt chặn gửi trực tiếp .xlsx — file đã nằm sẵn trong mục Tải xuống (Downloads) để gửi qua Zalo.', 'warn');
         }
       });
 
+      if (el.btnAppendBatch) {
+        el.btnAppendBatch.addEventListener('click', () => {
+          if (!state.lastRows.length) return;
+          state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
+          state.images = [];
+          clearError();
+          setAppendMode(true);
+          renderThumbnails();
+          updateActionButtons();
+          try { el.dropZone.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+          showToast(`Sẵn sàng gộp! Chọn tối đa ${MAX_IMAGES_PER_BATCH} ảnh mới rồi bấm "Quét & Gộp vào Excel".`, 'info');
+        });
+      }
+
+      if (el.btnCancelAppend) {
+        el.btnCancelAppend.addEventListener('click', () => {
+          setAppendMode(false);
+          showToast('Đã thoát chế độ gộp đợt ảnh.', 'info');
+        });
+      }
+
       el.btnCopyTsv.addEventListener('click', async () => {
         if (!state.lastRows.length) return;
-        const { rows } = getExportRows(state.lastRows);
+        const { rows } = prepareExportRows(state.lastRows);
         if (!rows.length) {
           showToast('Không có dòng nào có SĐT để sao chép.', 'warn');
           return;
         }
-        annotateDuplicatePhones(rows);
         const includeNoteCol = el.chkIncludeNoteCol.checked;
         const headers = includeNoteCol
           ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)', 'Kiểm tra / Ghi chú SĐT']
@@ -3100,13 +3712,40 @@ QUY TẮC BẮT BUỘC:
         }
       });
 
-      // Accordion Cài đặt & các nút hướng dẫn lấy Key
-      const toggleSettings = () => {
-        const isOpen = el.accSettingsBtn.getAttribute('aria-expanded') === 'true';
-        setSettingsOpen(!isOpen);
-      };
-      el.btnHeaderKey.addEventListener('click', toggleSettings);
-      el.accSettingsBtn.addEventListener('click', toggleSettings);
+      // Chuyển trang 2 tab (Quét ảnh | Cài đặt & AI)
+      if (el.tabScan) el.tabScan.addEventListener('click', () => setActiveTab('scan'));
+      if (el.tabSettings) el.tabSettings.addEventListener('click', () => setActiveTab('settings'));
+      el.btnHeaderKey.addEventListener('click', () => {
+        setActiveTab(state.activeTab === 'settings' ? 'scan' : 'settings');
+      });
+      if (el.activeDefaultsBar) {
+        el.activeDefaultsBar.addEventListener('click', () => {
+          setActiveTab('settings');
+          if (el.defApInput) setTimeout(() => el.defApInput.focus(), 120);
+        });
+      }
+
+      // Lưu cấu hình Địa bàn mặc định
+      function persistDefaultLocation() {
+        const loc = {
+          ap: el.defApInput ? el.defApInput.value.trim() : '',
+          xa: el.defXaInput ? el.defXaInput.value.trim() : '',
+          huyen: el.defHuyenInput ? el.defHuyenInput.value.trim() : '',
+          tinh: el.defTinhInput ? el.defTinhInput.value.trim() : '',
+        };
+        try {
+          localStorage.setItem(STORAGE_KEYS.DEFAULT_LOC_ENABLED, el.chkDefaultLocEnabled?.checked ? '1' : '0');
+          localStorage.setItem(STORAGE_KEYS.DEFAULT_LOC_DATA, JSON.stringify(loc));
+        } catch {}
+        invalidateShareCache();
+        updateDefaultLocUI();
+        if (state.lastRows.length > 0) updateResultBanner(false);
+      }
+
+      if (el.chkDefaultLocEnabled) el.chkDefaultLocEnabled.addEventListener('change', persistDefaultLocation);
+      [el.defApInput, el.defXaInput, el.defHuyenInput, el.defTinhInput].forEach((inp) => {
+        if (inp) inp.addEventListener('input', persistDefaultLocation);
+      });
 
       el.accSettingsPanel.addEventListener('click', (e) => {
         const guideBtn = e.target.closest('[data-toggle-guide]');
@@ -3163,7 +3802,7 @@ QUY TẮC BẮT BUỘC:
           showToast('Vui lòng dán ít nhất 1 API Key trước khi lưu.', 'warn');
           return;
         }
-        setSettingsOpen(false);
+        setActiveTab('scan');
         clearError();
         showToast('Đã lưu danh sách API Key dự phòng!', 'success');
       });
@@ -3219,14 +3858,25 @@ QUY TẮC BẮT BUỘC:
       });
       el.filePrefixInput.addEventListener('input', () => {
         try { localStorage.setItem(STORAGE_KEYS.FILE_PREFIX, el.filePrefixInput.value); } catch {}
+        invalidateShareCache();
         updateSettingsUI();
       });
       el.chkSkipNoPhone.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.SKIP_NO_PHONE, el.chkSkipNoPhone.checked ? '1' : '0'); } catch {}
+        invalidateShareCache();
         if (state.lastRows.length > 0) updateResultBanner(false);
       });
+      if (el.chkNormalizeCrops) {
+        el.chkNormalizeCrops.addEventListener('change', () => {
+          try { localStorage.setItem(STORAGE_KEYS.NORMALIZE_CROPS, el.chkNormalizeCrops.checked ? '1' : '0'); } catch {}
+          invalidateShareCache();
+          if (state.lastRows.length > 0) updateResultBanner(false);
+        });
+      }
       el.chkIncludeNoteCol.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.INCLUDE_NOTE_COL, el.chkIncludeNoteCol.checked ? '1' : '0'); } catch {}
+        invalidateShareCache();
+        if (state.lastRows.length > 0) updateResultBanner(false);
       });
 
       const closeModal = () => {
@@ -3288,8 +3938,30 @@ QUY TẮC BẮT BUỘC:
           const skipNoPhone = localStorage.getItem(STORAGE_KEYS.SKIP_NO_PHONE);
           if (skipNoPhone !== null) el.chkSkipNoPhone.checked = skipNoPhone === '1';
 
+          const normCrops = localStorage.getItem(STORAGE_KEYS.NORMALIZE_CROPS);
+          if (normCrops !== null && el.chkNormalizeCrops) {
+            el.chkNormalizeCrops.checked = normCrops === '1';
+          }
+
           const incNote = localStorage.getItem(STORAGE_KEYS.INCLUDE_NOTE_COL);
           if (incNote !== null) el.chkIncludeNoteCol.checked = incNote === '1';
+
+          const defLocEnabled = localStorage.getItem(STORAGE_KEYS.DEFAULT_LOC_ENABLED);
+          if (defLocEnabled !== null && el.chkDefaultLocEnabled) {
+            el.chkDefaultLocEnabled.checked = defLocEnabled === '1';
+          }
+          const rawDefLoc = localStorage.getItem(STORAGE_KEYS.DEFAULT_LOC_DATA);
+          if (rawDefLoc) {
+            try {
+              const parsed = JSON.parse(rawDefLoc);
+              if (parsed && typeof parsed === 'object') {
+                if (el.defApInput) el.defApInput.value = String(parsed.ap || '');
+                if (el.defXaInput) el.defXaInput.value = String(parsed.xa || '');
+                if (el.defHuyenInput) el.defHuyenInput.value = String(parsed.huyen || '');
+                if (el.defTinhInput) el.defTinhInput.value = String(parsed.tinh || '');
+              }
+            } catch {}
+          }
 
           state.lastRows = loadLastRows();
           state.lastFileName = localStorage.getItem(STORAGE_KEYS.LAST_FILENAME) || '';
@@ -3297,6 +3969,7 @@ QUY TẮC BẮT BUỘC:
           setPhonePrefixMode('0', false);
         }
 
+        setActiveTab('scan');
         updateSettingsUI();
         updateActionButtons();
         if (state.lastRows.length > 0) updateResultBanner(false);
@@ -3308,20 +3981,25 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      window.__FarmerOcrV38 = {
+      window.__FarmerOcrV39 = {
         state,
+        MAX_IMAGES_PER_BATCH,
         parseKeyList,
         buildExecutionChain,
         callMultiAIWithFailover,
         checkAllProviderKeys,
         getEffectiveProviderStatus,
         setProviderStatus,
+        setActiveTab,
+        setAppendMode,
+        updateDefaultLocUI,
         updateSettingsUI,
         updateActionButtons,
         acquireWakeLock,
         releaseWakeLock,
         waitUntilVisible,
         fetchWithTimeout,
+        handleSelectedFiles,
         runExtractAndExport,
         normalizeVietnamPhone,
         formatPhoneForExport,
@@ -3331,12 +4009,20 @@ QUY TẮC BẮT BUỘC:
         isDittoMarker,
         cleanAdminUnit,
         splitVietnameseAddress,
+        normalizeCropName,
+        getDefaultLocationConfig,
+        applyDefaultLocation,
+        buildActiveOcrPrompt,
         normalizeAreaValue,
         getExportRows,
+        prepareExportRows,
         splitCropAndArea,
         normalizeAndResolveRows,
         resolveDittoAcrossRows,
+        combineRowsWithBase,
         buildStyledWorkbook,
+        prepareCachedShareFile,
+        shareExcelFile,
       };
 
       initApp();
