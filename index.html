@@ -76,7 +76,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0"><h1 class="text-base font-bold text-slate-900 leading-tight truncate">Ảnh Danh Sách → Excel</h1><span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-agri-100 text-agri-800 border border-agri-200">v2.2</span></div>
+          <div class="flex items-center gap-1.5 min-w-0"><h1 class="text-base font-bold text-slate-900 leading-tight truncate">Ảnh Danh Sách → Excel</h1><span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-agri-100 text-agri-800 border border-agri-200">v2.3</span></div>
           <p class="text-[11px] text-slate-500 truncate">Quét &amp; tự động tải thẳng file .xlsx</p>
         </div>
       </div>
@@ -303,7 +303,7 @@
     </section>
 
     <p class="text-center text-[11px] text-slate-400 pt-1">
-      Phiên bản v2.2 · Tự động đổi đầu số 11 số cũ VN sang 10 số mới &amp; giữ số 0 ở đầu cột SĐT.
+      Phiên bản v2.3 · Tự động đổi đầu số 11 số cũ VN sang 10 số mới &amp; giữ số 0 ở đầu cột SĐT.
     </p>
   </main>
 
@@ -618,7 +618,45 @@ QUY TẮC BẮT BUỘC:
       }
 
       /* ---------- Gọi Gemini API ---------- */
-      async function callGeminiOCR(apiKey, model, payload, signal) {
+      async function sleepWithAbort(ms, signal) {
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(resolve, ms);
+          if (signal) {
+            const onAbort = () => {
+              clearTimeout(timer);
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+            };
+            if (signal.aborted) {
+              clearTimeout(timer);
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+              return;
+            }
+            signal.addEventListener('abort', onAbort, { once: true });
+          }
+        });
+      }
+
+      async function callGeminiOCR(apiKey, model, payload, signal, onRetry) {
+        const MAX_RETRIES = 3;
+        const RETRY_DELAYS_MS = [2000, 4000, 6000];
+        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+          try {
+            return await callGeminiOCROnce(apiKey, model, payload, signal);
+          } catch (err) {
+            if (err.name === 'AbortError' || signal?.aborted) throw err;
+            const isTransient = /\((503|429)\)/.test(err.message || '') || /high demand|overloaded|unavailable/i.test(err.message || '');
+            if (isTransient && attempt < MAX_RETRIES) {
+              const waitMs = RETRY_DELAYS_MS[attempt] || 4000;
+              if (typeof onRetry === 'function') onRetry(attempt + 1, MAX_RETRIES, waitMs);
+              await sleepWithAbort(waitMs, signal);
+              continue;
+            }
+            throw err;
+          }
+        }
+      }
+
+      async function callGeminiOCROnce(apiKey, model, payload, signal) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const body = {
           contents: [{
@@ -817,7 +855,9 @@ QUY TẮC BẮT BUỘC:
             try {
               const payload = await prepareImageForGemini(imgObj.file);
               if (state.cancelRequested) break;
-              const items = await callGeminiOCR(apiKey, model, payload, state.abortController.signal);
+              const items = await callGeminiOCR(apiKey, model, payload, state.abortController.signal, (retryNum, maxRetries, waitMs) => {
+                el.progressText.textContent = `Ảnh ${i + 1}/${total} bận (503), thử lại lần ${retryNum}/${maxRetries} sau ${Math.round(waitMs / 1000)}s...`;
+              });
               items
                 .filter((it) => it && (it.ho_ten || it.so_dien_thoai || it.dia_chi || it.ghi_chu))
                 .forEach((it) => {
