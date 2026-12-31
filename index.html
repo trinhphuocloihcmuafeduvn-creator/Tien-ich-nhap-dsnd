@@ -718,9 +718,9 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Ảnh Danh Sách → Excel</h1>
-            <span class="version-badge">v3.4</span>
+            <span class="version-badge">v3.5</span>
           </div>
-          <p class="brand-sub">Quét đa AI tự chuyển đổi &amp; xuất .xlsx tô vàng</p>
+          <p class="brand-sub">Tách cột Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích</p>
         </div>
       </div>
 
@@ -995,7 +995,7 @@
     </section>
 
     <p class="footer-note">
-      v3.4 · Đa AI tự chuyển đổi (Gemini · Groq · OpenRouter) · Trạng thái &amp; kiểm tra Key · Đổi 21 đầu số VN.
+      v3.5 · Xuất 9 cột chuẩn (Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích) · Tự điền ký hiệu lặp (--, ", nt) · Đa AI dự phòng.
     </p>
   </main>
 
@@ -1027,8 +1027,8 @@
         FILE_PREFIX: 'farmer_ocr_file_prefix',
         PHONE_PREFIX: 'farmer_ocr_phone_prefix_mode', // '0' | '84'
         INCLUDE_NOTE_COL: 'farmer_ocr_include_note_col',
-        LAST_ROWS: 'farmer_ocr_last_rows_v31',
-        LAST_FILENAME: 'farmer_ocr_last_filename_v31',
+        LAST_ROWS: 'farmer_ocr_last_rows_v35',
+        LAST_FILENAME: 'farmer_ocr_last_filename_v35',
         KEY_STATUS: 'farmer_ocr_key_status_v34',
       };
 
@@ -1069,21 +1069,33 @@
       const VALID_VN_MOBILE_REGEX = /^0(3[2-9]|5[25689]|7[06789]|8[1-9]|9[0-9])\d{7}$/;
       const VALID_VN_LANDLINE_REGEX = /^02\d{9}$/;
 
-      const OCR_SYSTEM_PROMPT = `Bạn là chuyên gia OCR tài liệu tiếng Việt (chữ in và chữ viết tay của nông dân Việt Nam).
-Hãy trích xuất TẤT CẢ các dòng trong danh sách nông dân trên ảnh này và CHỈ TRẢ VỀ một mảng JSON hợp lệ (không viết thêm bất kỳ lời giải thích nào bên ngoài).
+      const OCR_SYSTEM_PROMPT = `Bạn là chuyên gia OCR tài liệu tiếng Việt (chữ in và chữ viết tay danh sách nông dân Việt Nam).
+Hãy trích xuất TẤT CẢ các dòng nông dân trên ảnh này và CHỈ TRẢ VỀ một mảng JSON hợp lệ (không viết thêm bất kỳ lời giải thích nào bên ngoài).
 
 QUY TẮC BẮT BUỘC:
-1. Trả về đúng mảng JSON [...] gồm các đối tượng có đủ các khóa:
+1. Trả về đúng mảng JSON [...] gồm các đối tượng có ĐỦ 11 khóa sau:
    - "stt": số nguyên (từ 1).
    - "ho_ten": Họ và tên đầy đủ tiếng Việt có dấu, viết hoa chữ cái đầu mỗi từ (ví dụ: "Nguyễn Văn Hùng").
    - "so_dien_thoai": chuỗi chỉ giữ chữ số. QUAN TRỌNG: Nếu chữ số viết tay bị mờ, nhòe, viết đè hoặc không chắc chắn 100%, BẠN KHÔNG ĐƯỢC ĐỂ TRỐNG mà PHẢI tự suy đoán và điền dãy số gần giống nhất nhìn thấy trên ảnh, đồng thời đặt "sdt_can_kiem_tra": true. Chỉ để "" nếu dòng đó hoàn toàn không ghi SĐT.
    - "sdt_can_kiem_tra": boolean (true nếu suy đoán từ chữ mờ/viết tay khó đọc/bị sửa; false nếu đọc rõ ràng).
-   - "dia_chi": Địa chỉ đầy đủ (Ấp/Thôn, Xã/Phường, Huyện/Thị xã, Tỉnh nếu có). Nếu có địa chỉ chung ở tiêu đề trang hoặc ký hiệu lặp lại (", 〃, nt, như trên) thì tự điền đầy đủ cho từng dòng.
-   - "ghi_chu": thông tin phụ khác trên dòng nếu có (diện tích, giống cây/lúa, sản phẩm, số lượng, chữ ký...). Không có thì để "".
-   - "do_tin_cay": "cao" hoặc "thap" ("thap" nếu tên hoặc địa chỉ mờ, viết ngoáy khó đọc).
-2. Bỏ qua dòng tiêu đề bảng và dòng trống.
-3. Đọc đủ theo đúng thứ tự từ trên xuống dưới, không bỏ sót dòng cuối trang.
-4. Nếu không có danh sách nào, trả về [].`;
+   - "ap": Tên Ấp / Thôn / Khóm / Khu phố / Tổ / Bản (ví dụ: "Hưng Trung", "Hòa Định", "Ấp 1", "Thôn 3"). Bỏ chữ "Ấp" đứng đầu nếu sau nó là tên chữ (vd "Ấp Hưng Trung" -> "Hưng Trung"), nhưng giữ nguyên "Ấp 1", "Ấp 2A" nếu tên là chữ số.
+   - "xa": Tên Xã / Phường / Thị trấn (ví dụ: "Tân Hưng", "Thị trấn Mỹ An"). Bỏ chữ "Xã" đứng đầu nếu là xã, giữ "Phường" / "Thị trấn".
+   - "huyen": Tên Huyện / Thị xã / TP thuộc tỉnh / Quận (ví dụ: "Tân Hưng", "Cao Lãnh", "Thị xã Kiến Tường"). Bỏ chữ "Huyện" đứng đầu.
+   - "tinh": Tên Tỉnh / TP trực thuộc TW (ví dụ: "Đồng Tháp", "Long An", "An Giang", "Cần Thơ"). Bỏ chữ "Tỉnh" đứng đầu.
+   - "cay_trong": Loại cây trồng chính trên dòng (ví dụ: "Lúa", "Sầu riêng", "Xoài", "Mít", "Bưởi", "Thanh long", "Cà phê", "Tiêu", "Hoa màu"...). Nếu nhiều cây ngăn cách bằng dấu phẩy.
+   - "dien_tich": Diện tích canh tác kèm đơn vị đúng như trên giấy (ví dụ: "2 ha", "10 công", "1,5 ha", "5.000 m²", "3 mẫu"). Nếu tiêu đề cột có ghi sẵn đơn vị chung (ví dụ "Diện tích (ha)" hoặc "Diện tích (công)") thì ghép thêm đơn vị đó vào sau con số.
+   - "do_tin_cay": "cao" hoặc "thap" ("thap" nếu họ tên, địa chỉ, cây trồng hoặc diện tích bị mờ/viết ngoáy khó đọc).
+
+2. QUY TẮC KÝ HIỆU LẶP LẠI (CỰC KỲ QUAN TRỌNG):
+   - Khi trên ảnh bất kỳ ô nào (Ấp, Xã, Huyện, Tỉnh, Cây trồng, Diện tích) có **2 dấu gạch ngang nhỏ** ("--", "- -", "=", "—"), **dấu nháy kép** ("\\"", "”", "〃", "''") hoặc chữ **"nt"**, **"n.t"**, **"n/t"**, **"như trên"** → nghĩa là **TRÙNG VỚI GIÁ TRỊ CỦA DÒNG NGAY PHÍA TRÊN**.
+   - TUYỆT ĐỐI KHÔNG xuất ra "--", "- -", "\\"", "〃", "nt" trong JSON; PHẢI tự sao chép đầy đủ giá trị tương ứng của dòng phía trên vào đúng trường đó!
+   - Nếu tiêu đề đầu trang hoặc tiêu đề nhóm có ghi chung Xã / Huyện / Tỉnh (ví dụ: "Danh sách nông dân xã Tân Hưng, huyện Tân Hưng, tỉnh Long An") thì tự điền đầy đủ vào "xa", "huyen", "tinh" cho tất cả các dòng bên dưới.
+
+3. TÁCH CỘT TỪ DỮ LIỆU GỘP:
+   - Nếu trên giấy chỉ có 1 cột Địa chỉ viết liền (ví dụ: "Ấp Hưng Trung, Tân Hưng, Đồng Tháp"), hãy tự tách chính xác vào 4 trường riêng "ap", "xa", "huyen", "tinh". Cấp nào thực sự không có trên giấy và không có ở tiêu đề thì để "".
+   - Nếu Cây trồng và Diện tích viết chung 1 ô (ví dụ: "Lúa 2 ha", "Sầu riêng 10 công"), hãy tách riêng "cay_trong": "Lúa" và "dien_tich": "2 ha".
+
+4. Bỏ qua dòng tiêu đề bảng và dòng trống hoàn toàn. Đọc đủ theo đúng thứ tự từ trên xuống dưới, không bỏ sót dòng cuối trang. Nếu không có danh sách nào, trả về [].`;
 
       const state = {
         images: [],
@@ -1508,6 +1520,227 @@ QUY TẮC BẮT BUỘC:
           .split(' ')
           .map((w) => (w ? w.charAt(0).toLocaleUpperCase('vi-VN') + w.slice(1).toLocaleLowerCase('vi-VN') : ''))
           .join(' ');
+      }
+
+      function stripAccentsLower(str) {
+        return String(str ?? '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'd')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      const VN_PROVINCE_SET = new Set([
+        'an giang', 'ba ria - vung tau', 'ba ria vung tau', 'brvt', 'bac giang', 'bac kan',
+        'bac lieu', 'bac ninh', 'ben tre', 'binh dinh', 'binh duong', 'binh phuoc', 'binh thuan',
+        'ca mau', 'can tho', 'tp can tho', 'cao bang', 'da nang', 'tp da nang', 'dak lak', 'daklak',
+        'dak nong', 'daknong', 'dien bien', 'dong nai', 'dong thap', 'gia lai', 'ha giang', 'ha nam',
+        'ha noi', 'tp ha noi', 'ha tinh', 'hai duong', 'hai phong', 'tp hai phong', 'hau giang',
+        'hoa binh', 'hung yen', 'khanh hoa', 'kien giang', 'kon tum', 'lai chau', 'lam dong',
+        'lang son', 'lao cai', 'long an', 'nam dinh', 'nghe an', 'ninh binh', 'ninh thuan',
+        'phu tho', 'phu yen', 'quang binh', 'quang nam', 'quang ngai', 'quang ninh', 'quang tri',
+        'soc trang', 'son la', 'tay ninh', 'thai binh', 'thai nguyen', 'thanh hoa',
+        'thua thien hue', 'hue', 'tp hue', 'tien giang', 'tp hcm', 'tphcm', 'ho chi minh',
+        'tp ho chi minh', 'hcm', 'tra vinh', 'tuyen quang', 'vinh long', 'vinh phuc', 'yen bai',
+      ]);
+
+      /** Nhận diện ký hiệu lặp lại dòng trên: 2 dấu gạch ngang (--, - -, =, —), dấu nháy (", 〃, '') hoặc nt / như trên */
+      function isDittoMarker(raw) {
+        const s = String(raw ?? '').replace(/\s+/g, ' ').trim();
+        if (!s) return false;
+        // Cho phép có nhãn cột đi kèm trước ký hiệu lặp (vd: "Ấp nt", "Xã --", "Tỉnh \"")
+        const withoutLabel = s.replace(
+          /^(?:ấp|ap|thôn|thon|khóm|khom|xã|xa|phường|phuong|huyện|huyen|tỉnh|tinh|cây|cay|cây\s*trồng|diện\s*tích|dt)\s*[:.]?\s*/i,
+          ''
+        ).trim();
+        const target = withoutLabel || s;
+
+        // Dấu nháy kép / dấu lặp 〃 / nháy đơn kép
+        if (/^["'“”„‟〃«»`´]{1,3}$/.test(target)) return true;
+        // 2 dấu gạch ngang nhỏ trở lên (--, - -, ---, – –, —, =, ==, ~~) — KHÔNG gom 1 dấu "-" đơn
+        if (/^(?:-\s*-+(?:\s*-)*|–\s*–+|—+|={1,3}|~{2,}|-\.-|"\s*-\s*")$/.test(target)) return true;
+        // Chữ "nt", "n.t", "n/t", "như trên", "như cũ"
+        const plain = stripAccentsLower(target).replace(/[().,;:]/g, '').trim();
+        if (/^(?:n\s*t|n\/t|n-t|nhu\s*tren|nhu\s*cu|nt\s*tren|nt\s*dong\s*tren|nt\s*o\s*tren)$/.test(plain)) {
+          return true;
+        }
+        return false;
+      }
+
+      /** Làm sạch tên đơn vị hành chính (bỏ tiền tố thừa như "Ấp ", "Xã ", "Huyện ", "Tỉnh " trừ khi tên là số như "Ấp 1") */
+      function cleanAdminUnit(raw, level) {
+        let s = String(raw ?? '').replace(/\s+/g, ' ').trim().replace(/^[,.;:-]+|[,.;:-]+$/g, '').trim();
+        if (!s || isDittoMarker(s)) return s;
+
+        if (level === 'ap') {
+          const m = s.match(/^(?:ấp|ap)\s+(.+)$/i);
+          if (m && !/^\d/.test(m[1].trim())) s = m[1].trim();
+        } else if (level === 'xa') {
+          const m = s.match(/^(?:xã|xa|x\.)\s+(.+)$/i);
+          if (m && !/^\d/.test(m[1].trim())) s = m[1].trim();
+        } else if (level === 'huyen') {
+          const m = s.match(/^(?:huyện|huyen|h\.)\s+(.+)$/i);
+          if (m && !/^\d/.test(m[1].trim())) s = m[1].trim();
+        } else if (level === 'tinh') {
+          const m = s.match(/^(?:tỉnh|tinh|t\.)\s+(.+)$/i);
+          if (m) s = m[1].trim();
+        }
+        return s;
+      }
+
+      function isKnownVietnamProvince(raw) {
+        const cleaned = stripAccentsLower(raw).replace(/^(?:tinh|t\.|tp\.|thanh pho)\s+/i, '').trim();
+        return VN_PROVINCE_SET.has(cleaned) || VN_PROVINCE_SET.has(stripAccentsLower(raw));
+      }
+
+      /** Tách dự phòng nếu AI trả về địa chỉ gộp 1 chuỗi thành 4 cột Ấp / Xã / Huyện / Tỉnh */
+      function splitVietnameseAddress(rawAddress) {
+        const res = { ap: '', xa: '', huyen: '', tinh: '' };
+        const raw = String(rawAddress ?? '').replace(/\s+/g, ' ').trim();
+        if (!raw || isDittoMarker(raw)) return res;
+
+        const parts = raw
+          .split(/\s*[,;\n]\s*|\s+-\s+/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+        const untagged = [];
+
+        for (const p of parts) {
+          const pl = stripAccentsLower(p);
+          if (!res.ap && /^(?:ap|thon|khom|khu pho|kp\.?|to|ban|buon|lang|xom)\b/.test(pl)) {
+            res.ap = cleanAdminUnit(p, 'ap');
+          } else if (!res.xa && /^(?:xa|phuong|thi tran|tt\.?|x\.|p\.)\b/.test(pl)) {
+            res.xa = cleanAdminUnit(p, 'xa');
+          } else if (!res.tinh && (/^(?:tinh|t\.)\b/.test(pl) || isKnownVietnamProvince(p))) {
+            res.tinh = cleanAdminUnit(p, 'tinh');
+          } else if (!res.huyen && /^(?:huyen|thi xa|tx\.?|quan|h\.|q\.|thanh pho|tp\.?)\b/.test(pl)) {
+            res.huyen = cleanAdminUnit(p, 'huyen');
+          } else {
+            untagged.push(p);
+          }
+        }
+
+        // Phân bổ các phần không ghi tiền tố theo thứ tự tự nhiên: Ấp -> Xã -> Huyện -> Tỉnh
+        if (untagged.length > 0) {
+          if (!res.tinh && isKnownVietnamProvince(untagged[untagged.length - 1])) {
+            res.tinh = cleanAdminUnit(untagged.pop(), 'tinh');
+          }
+          const slots = [];
+          if (!res.ap) slots.push('ap');
+          if (!res.xa) slots.push('xa');
+          if (!res.huyen) slots.push('huyen');
+          if (!res.tinh) slots.push('tinh');
+
+          untagged.forEach((seg, idx) => {
+            const slot = slots[idx];
+            if (slot) res[slot] = cleanAdminUnit(seg, slot);
+          });
+        }
+
+        return res;
+      }
+
+      /** Tách dự phòng Cây trồng và Diện tích nếu AI viết gộp (vd: "Lúa 2,5 ha", "Sầu riêng 10 công") */
+      function splitCropAndArea(rawCrop, rawArea) {
+        let crop = String(rawCrop ?? '').replace(/\s+/g, ' ').trim();
+        let area = String(rawArea ?? '').replace(/\s+/g, ' ').trim();
+
+        const areaUnitPattern = /(\d+(?:[.,]\d+)*\s*(?:ha|hecta|héc-ta|hec\s*ta|công|cong|mẫu|mau|sào|sao|m2|m²|mét\s*vuông|met\s*vuong|cây|cay|gốc|goc|trụ|tru|bụi|bui|thước|thuoc))(?=$|[\s,.;:()\/-])/i;
+
+        if (!area && crop && !isDittoMarker(crop)) {
+          const m = crop.match(areaUnitPattern);
+          if (m) {
+            area = m[1].replace(/\s+/g, ' ').trim();
+            crop = crop
+              .replace(m[1], '')
+              .replace(/[()[\]]/g, '')
+              .replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+          } else if (/^\d+(?:[.,]\d+)*$/.test(crop)) {
+            area = crop;
+            crop = '';
+          }
+        }
+
+        return { cay_trong: crop, dien_tich: area };
+      }
+
+      /** Chuẩn hóa danh sách dòng từ AI + tự động điền giá trị dòng trên cho mọi ký hiệu lặp (--, ", nt) */
+      function normalizeAndResolveRows(rawItems) {
+        const rows = (Array.isArray(rawItems) ? rawItems : [])
+          .filter((it) => it && (it.ho_ten || it.so_dien_thoai || it.ap || it.xa || it.huyen || it.tinh || it.dia_chi || it.cay_trong || it.dien_tich || it.ghi_chu))
+          .map((it) => {
+            const phone = normalizeVietnamPhone(it.so_dien_thoai);
+            const rawDiaChi = String(it.dia_chi ?? '').replace(/\s+/g, ' ').trim();
+            const dittoFullAddress = !it.ap && !it.xa && !it.huyen && !it.tinh && isDittoMarker(rawDiaChi);
+
+            let ap = String(it.ap ?? '').replace(/\s+/g, ' ').trim();
+            let xa = String(it.xa ?? '').replace(/\s+/g, ' ').trim();
+            let huyen = String(it.huyen ?? '').replace(/\s+/g, ' ').trim();
+            let tinh = String(it.tinh ?? '').replace(/\s+/g, ' ').trim();
+
+            if (!ap && !xa && !huyen && !tinh && rawDiaChi && !dittoFullAddress) {
+              const split = splitVietnameseAddress(rawDiaChi);
+              ap = split.ap;
+              xa = split.xa;
+              huyen = split.huyen;
+              tinh = split.tinh;
+            } else {
+              if (!isDittoMarker(ap)) ap = cleanAdminUnit(ap, 'ap');
+              if (!isDittoMarker(xa)) xa = cleanAdminUnit(xa, 'xa');
+              if (!isDittoMarker(huyen)) huyen = cleanAdminUnit(huyen, 'huyen');
+              if (!isDittoMarker(tinh)) tinh = cleanAdminUnit(tinh, 'tinh');
+            }
+
+            const rawCrop = it.cay_trong !== undefined ? it.cay_trong : (it.ghi_chu ?? '');
+            const rawArea = it.dien_tich ?? '';
+            const cropArea = splitCropAndArea(rawCrop, rawArea);
+
+            return {
+              ho_ten: formatVietnameseName(it.ho_ten),
+              so_dien_thoai: phone.so_dien_thoai,
+              da_chuyen_dau_so: phone.da_chuyen_dau_so,
+              so_cu: phone.so_cu,
+              sdt_can_kiem_tra: Boolean(it.sdt_can_kiem_tra),
+              sdt_sai_dinh_dang: phone.sdt_sai_dinh_dang,
+              ly_do_sai_dinh_dang: phone.ly_do_sai_dinh_dang,
+              trung_voi_dong: 0,
+              ap: dittoFullAddress ? 'nt' : ap,
+              xa: dittoFullAddress ? 'nt' : xa,
+              huyen: dittoFullAddress ? 'nt' : huyen,
+              tinh: dittoFullAddress ? 'nt' : tinh,
+              cay_trong: cropArea.cay_trong,
+              dien_tich: cropArea.dien_tich,
+              do_tin_cay: String(it.do_tin_cay ?? '').trim().toLowerCase() === 'thap' ? 'thap' : 'cao',
+            };
+          });
+
+        return resolveDittoAcrossRows(rows);
+      }
+
+      /** Điền giá trị dòng trên cho tất cả các ô có ký hiệu lặp (--, - -, ", 〃, nt, như trên) */
+      function resolveDittoAcrossRows(rows) {
+        const fields = ['ap', 'xa', 'huyen', 'tinh', 'cay_trong', 'dien_tich'];
+        const lastKnown = { ap: '', xa: '', huyen: '', tinh: '', cay_trong: '', dien_tich: '' };
+
+        return rows.map((row) => {
+          const out = { ...row };
+          fields.forEach((f) => {
+            const val = String(out[f] ?? '').replace(/\s+/g, ' ').trim();
+            if (isDittoMarker(val)) {
+              out[f] = lastKnown[f] || '';
+            } else {
+              out[f] = val;
+              if (val) lastKnown[f] = val;
+            }
+          });
+          return out;
+        });
       }
 
       function sanitizeFilePrefix(prefix) {
@@ -1953,11 +2186,15 @@ QUY TẮC BẮT BUỘC:
                   ho_ten: { type: 'STRING' },
                   so_dien_thoai: { type: 'STRING' },
                   sdt_can_kiem_tra: { type: 'BOOLEAN' },
-                  dia_chi: { type: 'STRING' },
-                  ghi_chu: { type: 'STRING' },
+                  ap: { type: 'STRING' },
+                  xa: { type: 'STRING' },
+                  huyen: { type: 'STRING' },
+                  tinh: { type: 'STRING' },
+                  cay_trong: { type: 'STRING' },
+                  dien_tich: { type: 'STRING' },
                   do_tin_cay: { type: 'STRING', enum: ['cao', 'thap'] },
                 },
-                required: ['stt', 'ho_ten', 'so_dien_thoai', 'sdt_can_kiem_tra', 'dia_chi', 'ghi_chu', 'do_tin_cay'],
+                required: ['stt', 'ho_ten', 'so_dien_thoai', 'sdt_can_kiem_tra', 'ap', 'xa', 'huyen', 'tinh', 'cay_trong', 'dien_tich', 'do_tin_cay'],
               },
             },
           },
@@ -2216,13 +2453,23 @@ QUY TẮC BẮT BUỘC:
         const prefixMode = state.phonePrefixMode;
 
         const headers = includeNoteCol
-          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Địa chỉ', 'Ghi chú', 'Kiểm tra / Ghi chú SĐT']
-          : ['STT', 'Họ và tên', 'Số điện thoại', 'Địa chỉ', 'Ghi chú'];
+          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích', 'Kiểm tra / Ghi chú SĐT']
+          : ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích'];
 
         const aoa = [headers];
         rows.forEach((r, idx) => {
           const exportedPhone = formatPhoneForExport(r.so_dien_thoai, prefixMode);
-          const line = [idx + 1, r.ho_ten, exportedPhone, r.dia_chi, r.ghi_chu];
+          const line = [
+            idx + 1,
+            r.ho_ten || '',
+            exportedPhone,
+            r.ap || '',
+            r.xa || '',
+            r.huyen || '',
+            r.tinh || '',
+            r.cay_trong || '',
+            r.dien_tich || '',
+          ];
           if (includeNoteCol) line.push(buildRowWarningNotes(r).join(' · '));
           aoa.push(line);
         });
@@ -2271,7 +2518,11 @@ QUY TẮC BẮT BUỘC:
 
             const style = {
               font: { name: 'Arial', sz: 10.5, color: { rgb: '111827' } },
-              alignment: { vertical: 'center', horizontal: c === 0 ? 'center' : 'left', wrapText: true },
+              alignment: {
+                vertical: 'center',
+                horizontal: c === 0 || c === 8 ? 'center' : 'left',
+                wrapText: true,
+              },
               border: thinBorder,
             };
 
@@ -2287,20 +2538,24 @@ QUY TẮC BẮT BUỘC:
 
           const wrapLines = Math.max(
             1,
-            Math.ceil(String(row.dia_chi || '').length / 36),
-            Math.ceil(String(row.ghi_chu || '').length / 28)
+            Math.ceil(String(row.ho_ten || '').length / 26),
+            Math.ceil(String(row.ap || '').length / 22),
+            Math.ceil(String(row.cay_trong || '').length / 22),
+            includeNoteCol ? Math.ceil(buildRowWarningNotes(row).join(' · ').length / 30) : 1
           );
-          rowHeights.push({ hpt: Math.min(72, Math.max(22, wrapLines * 17 + 6)) });
+          rowHeights.push({ hpt: Math.min(68, Math.max(22, wrapLines * 17 + 6)) });
         });
 
+        const minWidths = [6, 18, 15, 14, 14, 14, 13, 14, 12, 18];
+        const maxWidths = [8, 28, 17, 24, 24, 24, 22, 24, 18, 34];
         ws['!cols'] = headers.map((h, colIdx) => {
           let maxLen = h.length;
           for (let r = 1; r < aoa.length; r++) {
             const len = String(aoa[r][colIdx] ?? '').length;
             if (len > maxLen) maxLen = len;
           }
-          const minW = colIdx === 0 ? 6 : colIdx === 2 ? 15 : 14;
-          const maxW = colIdx === 3 ? 42 : colIdx === 5 ? 32 : 30;
+          const minW = minWidths[colIdx] || 12;
+          const maxW = maxWidths[colIdx] || 26;
           return { wch: Math.min(maxW, Math.max(minW, maxLen + 3)) };
         });
 
@@ -2403,24 +2658,7 @@ QUY TẮC BẮT BUỘC:
               );
 
               usedProviders.push(result.providerLabel);
-              perImageResults[idx] = result.items
-                .filter((it) => it && (it.ho_ten || it.so_dien_thoai || it.dia_chi || it.ghi_chu))
-                .map((it) => {
-                  const phone = normalizeVietnamPhone(it.so_dien_thoai);
-                  return {
-                    ho_ten: formatVietnameseName(it.ho_ten),
-                    so_dien_thoai: phone.so_dien_thoai,
-                    da_chuyen_dau_so: phone.da_chuyen_dau_so,
-                    so_cu: phone.so_cu,
-                    sdt_can_kiem_tra: Boolean(it.sdt_can_kiem_tra),
-                    sdt_sai_dinh_dang: phone.sdt_sai_dinh_dang,
-                    ly_do_sai_dinh_dang: phone.ly_do_sai_dinh_dang,
-                    trung_voi_dong: 0,
-                    dia_chi: String(it.dia_chi ?? '').replace(/\s+/g, ' ').trim(),
-                    ghi_chu: String(it.ghi_chu ?? '').replace(/\s+/g, ' ').trim(),
-                    do_tin_cay: String(it.do_tin_cay ?? '').trim().toLowerCase() === 'thap' ? 'thap' : 'cao',
-                  };
-                });
+              perImageResults[idx] = normalizeAndResolveRows(result.items);
 
               if (result.truncated) {
                 warnings.push(`Ảnh #${idx + 1} quá dài, có thể thiếu vài dòng cuối (nên chụp chia đôi trang).`);
@@ -2447,10 +2685,11 @@ QUY TẮC BẮT BUỘC:
         try {
           await Promise.all(Array.from({ length: Math.min(CONCURRENCY_LIMIT, total) }, () => worker()));
 
-          const mergedRows = [];
+          const rawMerged = [];
           perImageResults.forEach((list) => {
-            if (Array.isArray(list)) mergedRows.push(...list);
+            if (Array.isArray(list)) rawMerged.push(...list);
           });
+          const mergedRows = resolveDittoAcrossRows(rawMerged);
 
           if (mergedRows.length > 0) {
             annotateDuplicatePhones(mergedRows);
@@ -2562,14 +2801,27 @@ QUY TẮC BẮT BUỘC:
 
       el.btnCopyTsv.addEventListener('click', async () => {
         if (!state.lastRows.length) return;
-        const header = ['STT', 'Họ và tên', 'Số điện thoại', 'Địa chỉ', 'Ghi chú'].join('\t');
-        const body = state.lastRows.map((r, i) => [
-          i + 1,
-          r.ho_ten,
-          formatPhoneForExport(r.so_dien_thoai, state.phonePrefixMode),
-          r.dia_chi,
-          r.ghi_chu,
-        ].map((v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t'));
+        annotateDuplicatePhones(state.lastRows);
+        const includeNoteCol = el.chkIncludeNoteCol.checked;
+        const headers = includeNoteCol
+          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích', 'Kiểm tra / Ghi chú SĐT']
+          : ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích'];
+        const header = headers.join('\t');
+        const body = state.lastRows.map((r, i) => {
+          const cols = [
+            i + 1,
+            r.ho_ten || '',
+            formatPhoneForExport(r.so_dien_thoai, state.phonePrefixMode),
+            r.ap || '',
+            r.xa || '',
+            r.huyen || '',
+            r.tinh || '',
+            r.cay_trong || '',
+            r.dien_tich || '',
+          ];
+          if (includeNoteCol) cols.push(buildRowWarningNotes(r).join(' · '));
+          return cols.map((v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t');
+        });
         const tsv = [header, ...body].join('\n');
 
         try {
@@ -2774,7 +3026,7 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      window.__FarmerOcrV34 = {
+      window.__FarmerOcrV35 = {
         parseKeyList,
         buildExecutionChain,
         callMultiAIWithFailover,
@@ -2785,6 +3037,13 @@ QUY TẮC BẮT BUỘC:
         normalizeVietnamPhone,
         formatPhoneForExport,
         parseJsonArraySafe,
+        isDittoMarker,
+        cleanAdminUnit,
+        splitVietnameseAddress,
+        splitCropAndArea,
+        normalizeAndResolveRows,
+        resolveDittoAcrossRows,
+        buildStyledWorkbook,
       };
 
       initApp();
