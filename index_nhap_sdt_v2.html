@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Ảnh Danh Sách → Excel (.xlsx)</title>
+
+  <!-- Chống cache cho GitHub Pages -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23168043'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            agri: {
+              50: '#F2F9F4',
+              100: '#E1F3E6',
+              200: '#C3E6CE',
+              500: '#22A055',
+              600: '#168043',
+              700: '#146636',
+              800: '#13512E',
+            },
+          },
+        }
+      }
+    };
+  </script>
+
+  <!-- Dùng xlsx-js-style để hỗ trợ tô nền vàng trực tiếp trong file .xlsx xuất ra -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #F4F7F5; color: #18261D; }
+    .drop-active { border-color: #168043 !important; background-color: #E1F3E6 !important; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+  <!-- Header tối giản -->
+  <header class="bg-white border-b border-emerald-950/10 sticky top-0 z-20">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-agri-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold text-slate-900 leading-tight truncate">Ảnh Danh Sách → Excel</h1>
+          <p class="text-[11px] text-slate-500 truncate">Quét &amp; tự động tải thẳng file .xlsx</p>
+        </div>
+      </div>
+
+      <button
+        id="btnHeaderKey"
+        type="button"
+        class="shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-full border transition-colors cursor-pointer"
+      >
+        <!-- Cập nhật bởi JS -->
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-3.5">
+
+    <!-- =========================================================
+         THẺ CHÍNH DUY NHẤT: CHỌN ẢNH -> TẢI THẲNG EXCEL
+    ========================================================== -->
+    <section class="bg-white rounded-2xl border border-emerald-950/10 shadow-sm p-4 space-y-4">
+      <div
+        id="dropZone"
+        class="rounded-xl border-2 border-dashed border-agri-200 bg-agri-50/60 p-4 text-center transition-colors"
+      >
+        <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
+        <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+        <button
+          id="btnPickImages"
+          type="button"
+          class="w-full min-h-[56px] px-4 py-3.5 rounded-xl bg-agri-600 hover:bg-agri-700 active:scale-[0.99] text-white font-semibold text-base shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+          </svg>
+          <span>Chọn ảnh danh sách</span>
+        </button>
+
+        <button
+          id="btnQuickCamera"
+          type="button"
+          class="mt-2.5 w-full min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-agri-50 active:scale-[0.99] text-agri-800 border border-agri-200 font-medium text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span>Chụp trực tiếp bằng camera</span>
+        </button>
+      </div>
+
+      <!-- Thumbnail các ảnh đã chọn -->
+      <div id="previewContainer" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="imageCountLabel" class="text-xs font-semibold text-slate-700">Đã chọn 0 ảnh</span>
+          <button id="btnClearImages" type="button" class="text-xs font-medium text-rose-600 hover:underline cursor-pointer">
+            Xóa hết
+          </button>
+        </div>
+        <div id="thumbnailGrid" class="grid grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- Nút chính: Xuất thẳng file Excel -->
+      <div class="flex gap-2">
+        <button
+          id="btnExtractAndExport"
+          type="button"
+          disabled
+          class="flex-1 min-h-[54px] px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-[0.99] text-white font-semibold text-base shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="extractBtnLabel">Trích xuất &amp; Tải Excel</span>
+        </button>
+
+        <button
+          id="btnCancelExtract"
+          type="button"
+          class="hidden min-h-[54px] px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm cursor-pointer"
+        >
+          Dừng
+        </button>
+      </div>
+
+      <!-- Thanh tiến trình -->
+      <div id="progressBox" class="hidden p-3 rounded-xl bg-agri-50 border border-agri-200 space-y-1.5 animate-fade-up">
+        <div class="flex items-center justify-between text-xs font-semibold text-agri-900">
+          <span id="progressText" class="truncate pr-2">Đang xử lý...</span>
+          <span id="progressPercent" class="tabular-nums shrink-0">0%</span>
+        </div>
+        <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-agri-200">
+          <div id="progressBarFill" class="h-full bg-agri-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Kết quả sau khi xuất thẳng file Excel -->
+      <div id="resultBanner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5 animate-fade-up">
+        <div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-agri-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <div class="min-w-0 flex-1 text-sm">
+            <p id="resultTitle" class="font-bold text-emerald-950">Đã tải xuống file Excel!</p>
+            <p id="resultDetail" class="text-xs text-emerald-900/80 mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-900 bg-amber-100/80 border border-amber-200 rounded-lg px-2.5 py-1.5">
+          Trong file Excel: <strong>ô vàng</strong> là SĐT đã đổi đầu số cũ hoặc chữ mờ/suy đoán cần kiểm tra lại; <strong>dòng vàng nhạt</strong> là dòng chữ khó đọc.
+        </p>
+        <div class="flex gap-2">
+          <button
+            id="btnDownloadAgain"
+            type="button"
+            class="flex-1 min-h-[42px] px-3 rounded-lg bg-agri-600 hover:bg-agri-700 text-white text-xs font-semibold cursor-pointer"
+          >
+            Tải lại file .xlsx
+          </button>
+          <button
+            id="btnCopyTsv"
+            type="button"
+            class="flex-1 min-h-[42px] px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold cursor-pointer"
+          >
+            Sao chép dán Sheets
+          </button>
+        </div>
+      </div>
+
+      <!-- Thông báo lỗi -->
+      <div id="errorBanner" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed flex items-start gap-2 animate-fade-up">
+        <div class="flex-1 min-w-0">
+          <p id="errorTitle" class="font-bold text-rose-900 text-sm">Có lỗi xảy ra</p>
+          <p id="errorMessage" class="mt-0.5 whitespace-pre-line"></p>
+        </div>
+        <button id="btnCloseError" type="button" class="text-rose-500 font-bold px-1 cursor-pointer">✕</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CÀI ĐẶT THU GỌN (MẶC ĐỊNH ĐÓNG GỌN GÀNG)
+    ========================================================== -->
+    <section class="bg-white rounded-2xl border border-emerald-950/10 shadow-sm overflow-hidden">
+      <button
+        id="accSettingsBtn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="accSettingsPanel"
+        class="w-full min-h-[50px] px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition-colors cursor-pointer"
+      >
+        <div class="min-w-0">
+          <div class="text-sm font-semibold text-slate-800">Cài đặt (API Key, Model, Tên file)</div>
+          <div id="accSettingsSummary" class="text-[11px] text-slate-500 truncate"></div>
+        </div>
+        <span
+          id="accSettingsIcon"
+          class="w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-bold text-base flex items-center justify-center shrink-0"
+        >+</span>
+      </button>
+
+      <div id="accSettingsPanel" class="hidden border-t border-slate-100 px-4 py-3.5 space-y-3.5 bg-slate-50/50">
+        <!-- API Key -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="apiKeyInput" class="text-xs font-semibold text-slate-700">Gemini API Key</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-agri-700 hover:underline">
+              Lấy Key miễn phí →
+            </a>
+          </div>
+          <div class="flex gap-2">
+            <input
+              id="apiKeyInput"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="AIzaSy..."
+              class="flex-1 min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-agri-600"
+            />
+            <button
+              id="btnSaveApiKey"
+              type="button"
+              class="min-h-[42px] px-4 rounded-xl bg-agri-600 hover:bg-agri-700 text-white font-semibold text-sm shrink-0 cursor-pointer"
+            >
+              Lưu
+            </button>
+          </div>
+          <div class="mt-1 flex items-center justify-between">
+            <span class="text-[11px] text-slate-500">Chỉ lưu trên trình duyệt máy bạn.</span>
+            <button id="btnDeleteApiKey" type="button" class="hidden text-[11px] text-rose-600 font-medium hover:underline cursor-pointer">
+              Xóa Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Model -->
+        <div>
+          <label for="modelSelect" class="block text-xs font-semibold text-slate-700 mb-1">Model xử lý</label>
+          <select
+            id="modelSelect"
+            class="w-full min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-agri-600"
+          >
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Mặc định)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Chữ rất mờ)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhanh)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+
+        <!-- Tên file -->
+        <div>
+          <label for="filePrefixInput" class="block text-xs font-semibold text-slate-700 mb-1">Tiền tố tên file Excel</label>
+          <input
+            id="filePrefixInput"
+            type="text"
+            value="Danh_sach_nong_dan"
+            class="w-full min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-agri-600"
+          />
+          <p class="mt-1 text-[11px] text-slate-500">
+            Xuất ra: <span id="fileNamePreview" class="font-mono text-slate-700"></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <p class="text-center text-[11px] text-slate-400 pt-1">
+      Tự động đổi đầu số 11 số cũ VN sang 10 số mới &amp; giữ số 0 ở đầu cột SĐT.
+    </p>
+  </main>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm pointer-events-none space-y-2"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        API_KEY: 'farmer_ocr_gemini_api_key',
+        MODEL: 'farmer_ocr_gemini_model',
+        FILE_PREFIX: 'farmer_ocr_file_prefix',
+      };
+
+      const DEFAULT_MODEL = 'gemini-2.5-flash';
+      const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
+      const MAX_RAW_FILE_SIZE_MB = 25;
+      const MAX_IMAGE_DIMENSION = 2048;
+
+      // Bảng quy đổi đầu số 11 số cũ -> 10 số mới tại Việt Nam
+      const OLD_VN_PREFIX_MAP = {
+        '0162': '032', '0163': '033', '0164': '034', '0165': '035',
+        '0166': '036', '0167': '037', '0168': '038', '0169': '039',
+        '0120': '070', '0121': '079', '0122': '077', '0126': '076', '0128': '078',
+        '0123': '083', '0124': '084', '0125': '085', '0127': '081', '0129': '082',
+        '0186': '056', '0188': '058',
+        '0199': '059',
+      };
+
+      const OCR_SYSTEM_PROMPT = `Bạn là chuyên gia OCR tài liệu tiếng Việt (chữ in và chữ viết tay của nông dân Việt Nam).
+Hãy trích xuất TẤT CẢ các dòng trong danh sách nông dân trên ảnh này thành một mảng JSON hợp lệ.
+
+QUY TẮC BẮT BUỘC:
+1. Trả về mảng JSON các đối tượng gồm đúng các khóa:
+   - "stt": số nguyên (từ 1).
+   - "ho_ten": Họ và tên đầy đủ tiếng Việt có dấu, viết hoa chữ cái đầu mỗi từ.
+   - "so_dien_thoai": chỉ giữ chữ số. Nếu chữ số viết tay bị mờ/khó đọc/không chắc chắn 100%, KHÔNG ĐƯỢC để trống mà PHẢI tự suy đoán và điền dãy số gần giống nhất trên ảnh, đồng thời đặt "sdt_can_kiem_tra": true. Chỉ để "" nếu hoàn toàn không có SĐT.
+   - "sdt_can_kiem_tra": boolean (true nếu suy đoán từ chữ mờ/khó đọc; false nếu rõ ràng).
+   - "dia_chi": Địa chỉ đầy đủ (Ấp/Thôn, Xã/Phường, Huyện/Thị xã, Tỉnh nếu có). Tự điền nếu dùng ký hiệu lặp lại (", nt, như trên).
+   - "ghi_chu": thông tin phụ nếu có (diện tích, giống cây, sản phẩm, chữ ký...).
+   - "do_tin_cay": "cao" hoặc "thap" ("thap" nếu tên/địa chỉ mờ khó đọc).
+2. Bỏ qua dòng tiêu đề bảng và dòng trống.
+3. Giữ nguyên thứ tự từ trên xuống dưới. Nếu không có danh sách, trả về [].`;
+
+      const state = {
+        images: [],      // { id, file, name, previewUrl, status }
+        lastRows: [],    // Kết quả gần nhất để có thể tải lại hoặc copy nhanh
+        lastFileName: '',
+        isExtracting: false,
+        cancelRequested: false,
+        abortController: null,
+      };
+
+      const el = {
+        btnHeaderKey: document.getElementById('btnHeaderKey'),
+        dropZone: document.getElementById('dropZone'),
+        imageFileInput: document.getElementById('imageFileInput'),
+        cameraFileInput: document.getElementById('cameraFileInput'),
+        btnPickImages: document.getElementById('btnPickImages'),
+        btnQuickCamera: document.getElementById('btnQuickCamera'),
+        previewContainer: document.getElementById('previewContainer'),
+        imageCountLabel: document.getElementById('imageCountLabel'),
+        btnClearImages: document.getElementById('btnClearImages'),
+        thumbnailGrid: document.getElementById('thumbnailGrid'),
+        btnExtractAndExport: document.getElementById('btnExtractAndExport'),
+        extractBtnLabel: document.getElementById('extractBtnLabel'),
+        btnCancelExtract: document.getElementById('btnCancelExtract'),
+        progressBox: document.getElementById('progressBox'),
+        progressText: document.getElementById('progressText'),
+        progressPercent: document.getElementById('progressPercent'),
+        progressBarFill: document.getElementById('progressBarFill'),
+        resultBanner: document.getElementById('resultBanner'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultDetail: document.getElementById('resultDetail'),
+        btnDownloadAgain: document.getElementById('btnDownloadAgain'),
+        btnCopyTsv: document.getElementById('btnCopyTsv'),
+        errorBanner: document.getElementById('errorBanner'),
+        errorTitle: document.getElementById('errorTitle'),
+        errorMessage: document.getElementById('errorMessage'),
+        btnCloseError: document.getElementById('btnCloseError'),
+        accSettingsBtn: document.getElementById('accSettingsBtn'),
+        accSettingsPanel: document.getElementById('accSettingsPanel'),
+        accSettingsIcon: document.getElementById('accSettingsIcon'),
+        accSettingsSummary: document.getElementById('accSettingsSummary'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        btnSaveApiKey: document.getElementById('btnSaveApiKey'),
+        btnDeleteApiKey: document.getElementById('btnDeleteApiKey'),
+        modelSelect: document.getElementById('modelSelect'),
+        filePrefixInput: document.getElementById('filePrefixInput'),
+        fileNamePreview: document.getElementById('fileNamePreview'),
+        toastContainer: document.getElementById('toastContainer'),
+      };
+
+      /* ---------- Tiện ích chuẩn hóa ---------- */
+      function normalizeVietnamPhone(rawPhone) {
+        const rawStr = String(rawPhone ?? '').trim();
+        if (!rawStr) return { so_dien_thoai: '', da_chuyen_dau_so: false, so_cu: '' };
+
+        const hasPlus84 = /^\+\s*84/.test(rawStr);
+        let digits = rawStr.replace(/\D/g, '');
+        if (!digits) return { so_dien_thoai: '', da_chuyen_dau_so: false, so_cu: '' };
+
+        if (digits.startsWith('840') && (digits.length >= 12 || hasPlus84)) {
+          digits = digits.slice(2);
+        } else if (digits.startsWith('84') && (digits.length >= 11 || hasPlus84)) {
+          digits = '0' + digits.slice(2);
+        }
+
+        if (digits.length === 9 && !digits.startsWith('0')) {
+          digits = '0' + digits;
+        } else if (digits.length === 10 && !digits.startsWith('0') && OLD_VN_PREFIX_MAP['0' + digits.slice(0, 3)]) {
+          digits = '0' + digits;
+        }
+
+        let da_chuyen_dau_so = false;
+        let so_cu = '';
+        if (digits.length === 11) {
+          const newPrefix3 = OLD_VN_PREFIX_MAP[digits.slice(0, 4)];
+          if (newPrefix3) {
+            so_cu = digits;
+            digits = newPrefix3 + digits.slice(4);
+            da_chuyen_dau_so = true;
+          }
+        }
+        return { so_dien_thoai: digits, da_chuyen_dau_so, so_cu };
+      }
+
+      function formatVietnameseName(name) {
+        const cleaned = String(name ?? '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return '';
+        return cleaned
+          .split(' ')
+          .map((w) => (w ? w.charAt(0).toLocaleUpperCase('vi-VN') + w.slice(1).toLocaleLowerCase('vi-VN') : ''))
+          .join(' ');
+      }
+
+      function sanitizeFilePrefix(prefix) {
+        const safe = String(prefix || '').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        return safe || DEFAULT_FILE_PREFIX;
+      }
+
+      function buildExportFileName(prefixRaw) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        return `${sanitizeFilePrefix(prefixRaw)}_${yyyy}-${mm}-${dd}_${hh}${min}.xlsx`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function generateId() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function getSavedApiKey() {
+        try { return (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim(); } catch { return ''; }
+      }
+
+      function getActiveModel() {
+        return el.modelSelect.value || DEFAULT_MODEL;
+      }
+
+      /* ---------- UI helpers ---------- */
+      function showToast(msg, type = 'success') {
+        const colors = {
+          success: 'bg-agri-800 text-white',
+          info: 'bg-slate-800 text-white',
+          warn: 'bg-amber-700 text-white',
+        };
+        const t = document.createElement('div');
+        t.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium text-center animate-fade-up ${colors[type] || colors.info}`;
+        t.textContent = msg;
+        el.toastContainer.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.2s';
+          setTimeout(() => t.remove(), 220);
+        }, 2800);
+      }
+
+      function showError(title, message) {
+        el.errorTitle.textContent = title;
+        el.errorMessage.textContent = message;
+        el.errorBanner.classList.remove('hidden');
+      }
+
+      function clearError() {
+        el.errorBanner.classList.add('hidden');
+      }
+
+      function setSettingsOpen(open) {
+        el.accSettingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        el.accSettingsPanel.classList.toggle('hidden', !open);
+        el.accSettingsIcon.textContent = open ? '−' : '+';
+      }
+
+      function updateSettingsUI() {
+        const key = getSavedApiKey();
+        const model = getActiveModel();
+        if (key) {
+          el.btnHeaderKey.className = 'shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-full border bg-agri-100 text-agri-800 border-agri-200 cursor-pointer';
+          el.btnHeaderKey.textContent = '● Đã có Key';
+          el.accSettingsSummary.textContent = `Key ••••${key.slice(-4)} · ${model}`;
+          el.btnDeleteApiKey.classList.remove('hidden');
+        } else {
+          el.btnHeaderKey.className = 'shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300 cursor-pointer';
+          el.btnHeaderKey.textContent = 'Chưa có Key';
+          el.accSettingsSummary.textContent = `Chưa nhập API Key · ${model}`;
+          el.btnDeleteApiKey.classList.add('hidden');
+        }
+        el.fileNamePreview.textContent = buildExportFileName(el.filePrefixInput.value);
+      }
+
+      function updateActionButtons() {
+        const hasImages = state.images.length > 0;
+        el.btnExtractAndExport.disabled = !hasImages || state.isExtracting;
+        el.extractBtnLabel.textContent = state.isExtracting
+          ? 'Đang trích xuất...'
+          : hasImages
+          ? `Trích xuất & Tải Excel (${state.images.length} ảnh)`
+          : 'Trích xuất & Tải Excel';
+      }
+
+      /* ---------- Ảnh đầu vào ---------- */
+      function handleSelectedFiles(fileList) {
+        clearError();
+        if (!fileList || !fileList.length) return;
+        const rejected = [];
+        for (const file of Array.from(fileList)) {
+          if (!file.type || !file.type.startsWith('image/')) {
+            rejected.push(`"${file.name}" không phải tệp ảnh.`);
+            continue;
+          }
+          if (file.size > MAX_RAW_FILE_SIZE_MB * 1024 * 1024) {
+            rejected.push(`"${file.name}" vượt quá ${MAX_RAW_FILE_SIZE_MB}MB.`);
+            continue;
+          }
+          state.images.push({
+            id: generateId(),
+            file,
+            name: file.name || `anh_${state.images.length + 1}.jpg`,
+            previewUrl: URL.createObjectURL(file),
+            status: 'pending',
+          });
+        }
+        if (rejected.length) showError('Một số tệp bị bỏ qua', rejected.join('\n'));
+        renderThumbnails();
+        updateActionButtons();
+      }
+
+      function renderThumbnails() {
+        if (!state.images.length) {
+          el.previewContainer.classList.add('hidden');
+          el.thumbnailGrid.innerHTML = '';
+          return;
+        }
+        el.previewContainer.classList.remove('hidden');
+        el.imageCountLabel.textContent = `Đã chọn ${state.images.length} ảnh`;
+        el.thumbnailGrid.innerHTML = state.images
+          .map((img, i) => {
+            let badge = '';
+            if (img.status === 'processing') {
+              badge = `<div class="absolute inset-0 bg-black/45 flex items-center justify-center"><span class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span></div>`;
+            } else if (img.status === 'done') {
+              badge = `<span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-agri-600 text-white text-[10px] font-bold flex items-center justify-center">✓</span>`;
+            } else if (img.status === 'error') {
+              badge = `<span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">!</span>`;
+            }
+            return `
+              <div class="relative rounded-lg overflow-hidden border border-slate-200 aspect-[3/4] bg-slate-100">
+                <img src="${img.previewUrl}" alt="Ảnh ${i + 1}" class="w-full h-full object-cover" />
+                <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[10px] font-bold">#${i + 1}</span>
+                ${!state.isExtracting ? `<button type="button" data-remove-img="${img.id}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 hover:bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center cursor-pointer">✕</button>` : ''}
+                ${badge}
+              </div>`;
+          })
+          .join('');
+      }
+
+      function prepareImageForGemini(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const base64Data = canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+            resolve({ mimeType: 'image/jpeg', base64Data });
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error(`Không mở được ảnh "${file.name}".`));
+          };
+          img.src = url;
+        });
+      }
+
+      /* ---------- Gọi Gemini API ---------- */
+      async function callGeminiOCR(apiKey, model, payload, signal) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: OCR_SYSTEM_PROMPT },
+              { inline_data: { mime_type: payload.mimeType, data: payload.base64Data } },
+            ],
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  stt: { type: 'INTEGER' },
+                  ho_ten: { type: 'STRING' },
+                  so_dien_thoai: { type: 'STRING' },
+                  sdt_can_kiem_tra: { type: 'BOOLEAN' },
+                  dia_chi: { type: 'STRING' },
+                  ghi_chu: { type: 'STRING' },
+                  do_tin_cay: { type: 'STRING', enum: ['cao', 'thap'] },
+                },
+                required: ['stt', 'ho_ten', 'so_dien_thoai', 'sdt_can_kiem_tra', 'dia_chi', 'ghi_chu', 'do_tin_cay'],
+              },
+            },
+          },
+        };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal,
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch {}
+
+        if (!res.ok) {
+          const msg = data?.error?.message || res.statusText || 'Lỗi không xác định';
+          if (res.status === 400 && /key/i.test(msg)) throw new Error('API Key không hợp lệ. Vui lòng kiểm tra lại.');
+          if (res.status === 429) throw new Error('Vượt giới hạn lượt gọi miễn phí (429). Đợi 1 phút rồi thử lại.');
+          throw new Error(`Gemini API lỗi (${res.status}): ${msg}`);
+        }
+
+        const raw = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+        if (!raw) throw new Error('Gemini không trả về dữ liệu cho ảnh này.');
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (Array.isArray(parsed)) return parsed;
+        throw new Error('Dữ liệu trả về không đúng định dạng mảng danh sách.');
+      }
+
+      /* ---------- Xuất thẳng file Excel (.xlsx) có tô nền vàng ---------- */
+      function exportRowsToStyledExcel(rows, fileName) {
+        if (typeof XLSX === 'undefined') {
+          throw new Error('Chưa tải được thư viện xuất Excel. Vui lòng kiểm tra mạng và tải lại trang.');
+        }
+
+        const headers = ['STT', 'Họ và tên', 'Số điện thoại', 'Địa chỉ', 'Ghi chú', 'Kiểm tra / Ghi chú SĐT'];
+        const aoa = [headers];
+
+        rows.forEach((r, idx) => {
+          const notes = [];
+          if (r.da_chuyen_dau_so) notes.push(r.so_cu ? `Đổi từ ${r.so_cu}` : 'Đã đổi đầu số cũ');
+          if (r.sdt_can_kiem_tra) notes.push('SĐT chữ mờ/suy đoán');
+          if (r.do_tin_cay === 'thap') notes.push('Dòng chữ mờ');
+          aoa.push([idx + 1, r.ho_ten, r.so_dien_thoai, r.dia_chi, r.ghi_chu, notes.join(' · ')]);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+        // Style chuẩn cho Excel (viền mỏng, font dễ đọc)
+        const thinBorder = {
+          top: { style: 'thin', color: { rgb: 'D1D5DB' } },
+          bottom: { style: 'thin', color: { rgb: 'D1D5DB' } },
+          left: { style: 'thin', color: { rgb: 'D1D5DB' } },
+          right: { style: 'thin', color: { rgb: 'D1D5DB' } },
+        };
+
+        const headerStyle = {
+          font: { bold: true, color: { rgb: 'FFFFFF' }, name: 'Arial', sz: 11 },
+          fill: { fgColor: { rgb: '168043' } },
+          alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+          border: thinBorder,
+        };
+
+        const yellowPhoneFill = { fgColor: { rgb: 'FEF08A' } }; // Vàng rõ cho ô SĐT cần kiểm tra
+        const paleYellowRowFill = { fgColor: { rgb: 'FEFCE8' } }; // Vàng nhạt cho dòng độ tin cậy thấp
+
+        // Style tiêu đề
+        for (let c = 0; c < headers.length; c++) {
+          const addr = XLSX.utils.encode_cell({ r: 0, c });
+          if (ws[addr]) ws[addr].s = headerStyle;
+        }
+
+        // Style từng dòng dữ liệu
+        rows.forEach((row, idx) => {
+          const r = idx + 1;
+          const isPhoneWarn = row.da_chuyen_dau_so || row.sdt_can_kiem_tra;
+          const isLowRow = row.do_tin_cay === 'thap';
+
+          for (let c = 0; c < headers.length; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+
+            // Cột SĐT luôn giữ định dạng Text để không mất số 0 đầu
+            if (c === 2) {
+              ws[addr].t = 's';
+              ws[addr].v = String(row.so_dien_thoai ?? '');
+              ws[addr].z = '@';
+            }
+
+            const style = {
+              font: { name: 'Arial', sz: 10.5, color: { rgb: '111827' } },
+              alignment: { vertical: 'center', horizontal: c === 0 ? 'center' : 'left', wrapText: true },
+              border: thinBorder,
+            };
+
+            if (c === 2 && isPhoneWarn) {
+              style.fill = yellowPhoneFill;
+              style.font = { name: 'Arial', sz: 10.5, bold: true, color: { rgb: '713F12' } };
+            } else if (isLowRow) {
+              style.fill = paleYellowRowFill;
+            }
+
+            ws[addr].s = style;
+          }
+        });
+
+        // Độ rộng cột tự động
+        ws['!cols'] = headers.map((h, colIdx) => {
+          let maxLen = h.length;
+          for (let r = 1; r < aoa.length; r++) {
+            const len = String(aoa[r][colIdx] ?? '').length;
+            if (len > maxLen) maxLen = len;
+          }
+          const minW = colIdx === 0 ? 6 : colIdx === 2 ? 15 : 14;
+          const maxW = colIdx === 3 ? 44 : 34;
+          return { wch: Math.min(maxW, Math.max(minW, maxLen + 3)) };
+        });
+
+        ws['!rows'] = [{ hpt: 26 }];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Danh sach nong dan');
+        XLSX.writeFile(wb, fileName);
+      }
+
+      /* ---------- Chạy quy trình: Quét ảnh -> Tự động tải Excel ---------- */
+      async function runExtractAndExport() {
+        clearError();
+        el.resultBanner.classList.add('hidden');
+
+        const apiKey = getSavedApiKey();
+        if (!apiKey) {
+          setSettingsOpen(true);
+          showError('Chưa nhập Gemini API Key', 'Mở mục Cài đặt bên dưới để dán và lưu API Key.');
+          el.apiKeyInput.focus();
+          return;
+        }
+        if (!state.images.length) return;
+        if (!navigator.onLine) {
+          showError('Không có mạng', 'Vui lòng bật Wi-Fi hoặc 4G rồi thử lại.');
+          return;
+        }
+
+        const model = getActiveModel();
+        state.isExtracting = true;
+        state.cancelRequested = false;
+        state.abortController = new AbortController();
+        state.images.forEach((im) => { im.status = 'pending'; });
+
+        updateActionButtons();
+        renderThumbnails();
+        el.progressBox.classList.remove('hidden');
+        el.btnCancelExtract.classList.remove('hidden');
+
+        const rows = [];
+        const errors = [];
+        const total = state.images.length;
+
+        try {
+          for (let i = 0; i < total; i++) {
+            if (state.cancelRequested) break;
+            const imgObj = state.images[i];
+            imgObj.status = 'processing';
+            renderThumbnails();
+            el.progressText.textContent = `Đang đọc ảnh ${i + 1}/${total}...`;
+            el.progressPercent.textContent = `${Math.round((i / total) * 100)}%`;
+            el.progressBarFill.style.width = `${Math.round((i / total) * 100)}%`;
+
+            try {
+              const payload = await prepareImageForGemini(imgObj.file);
+              if (state.cancelRequested) break;
+              const items = await callGeminiOCR(apiKey, model, payload, state.abortController.signal);
+              items
+                .filter((it) => it && (it.ho_ten || it.so_dien_thoai || it.dia_chi || it.ghi_chu))
+                .forEach((it) => {
+                  const phone = normalizeVietnamPhone(it.so_dien_thoai);
+                  rows.push({
+                    ho_ten: formatVietnameseName(it.ho_ten),
+                    so_dien_thoai: phone.so_dien_thoai,
+                    da_chuyen_dau_so: phone.da_chuyen_dau_so,
+                    so_cu: phone.so_cu,
+                    sdt_can_kiem_tra: Boolean(it.sdt_can_kiem_tra),
+                    dia_chi: String(it.dia_chi ?? '').replace(/\s+/g, ' ').trim(),
+                    ghi_chu: String(it.ghi_chu ?? '').replace(/\s+/g, ' ').trim(),
+                    do_tin_cay: String(it.do_tin_cay ?? '').toLowerCase() === 'thap' ? 'thap' : 'cao',
+                  });
+                });
+              imgObj.status = 'done';
+            } catch (err) {
+              if (err.name === 'AbortError' || state.cancelRequested) break;
+              imgObj.status = 'error';
+              errors.push(`Ảnh #${i + 1}: ${err.message}`);
+            }
+
+            const pct = Math.round(((i + 1) / total) * 100);
+            el.progressPercent.textContent = `${pct}%`;
+            el.progressBarFill.style.width = `${pct}%`;
+            renderThumbnails();
+          }
+
+          if (rows.length > 0) {
+            const fileName = buildExportFileName(el.filePrefixInput.value);
+            state.lastRows = rows;
+            state.lastFileName = fileName;
+            exportRowsToStyledExcel(rows, fileName);
+
+            const convertedCount = rows.filter((r) => r.da_chuyen_dau_so).length;
+            const guessedCount = rows.filter((r) => r.sdt_can_kiem_tra).length;
+            const parts = [`${rows.length} dòng`];
+            if (convertedCount) parts.push(`${convertedCount} SĐT đổi đầu số cũ`);
+            if (guessedCount) parts.push(`${guessedCount} SĐT mờ/suy đoán`);
+
+            el.resultTitle.textContent = `Đã tải file: ${fileName}`;
+            el.resultDetail.textContent = `Trích xuất xong (${parts.join(' · ')}).`;
+            el.resultBanner.classList.remove('hidden');
+            showToast(`Đã xuất thẳng ${rows.length} dòng ra Excel!`, 'success');
+          } else if (!state.cancelRequested && !errors.length) {
+            showToast('Không tìm thấy danh sách nông dân nào trên ảnh.', 'warn');
+          }
+
+          if (errors.length) {
+            showError(rows.length ? 'Đã xuất một phần danh sách' : 'Không thể trích xuất', errors.join('\n'));
+          }
+        } catch (err) {
+          showError('Lỗi xuất file Excel', err.message);
+        } finally {
+          state.isExtracting = false;
+          state.abortController = null;
+          el.btnCancelExtract.classList.add('hidden');
+          setTimeout(() => { if (!state.isExtracting) el.progressBox.classList.add('hidden'); }, 700);
+          renderThumbnails();
+          updateActionButtons();
+        }
+      }
+
+      /* ---------- Sự kiện ---------- */
+      el.btnPickImages.addEventListener('click', () => el.imageFileInput.click());
+      el.btnQuickCamera.addEventListener('click', () => el.cameraFileInput.click());
+      el.imageFileInput.addEventListener('change', (e) => { handleSelectedFiles(e.target.files); e.target.value = ''; });
+      el.cameraFileInput.addEventListener('change', (e) => { handleSelectedFiles(e.target.files); e.target.value = ''; });
+
+      ['dragenter', 'dragover'].forEach((ev) => {
+        el.dropZone.addEventListener(ev, (e) => { e.preventDefault(); el.dropZone.classList.add('drop-active'); });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        el.dropZone.addEventListener(ev, (e) => { e.preventDefault(); el.dropZone.classList.remove('drop-active'); });
+      });
+      el.dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer?.files?.length) handleSelectedFiles(e.dataTransfer.files);
+      });
+
+      el.btnClearImages.addEventListener('click', () => {
+        state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
+        state.images = [];
+        renderThumbnails();
+        updateActionButtons();
+      });
+
+      el.thumbnailGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-img]');
+        if (!btn) return;
+        const idx = state.images.findIndex((i) => i.id === btn.dataset.removeImg);
+        if (idx !== -1) {
+          URL.revokeObjectURL(state.images[idx].previewUrl);
+          state.images.splice(idx, 1);
+          renderThumbnails();
+          updateActionButtons();
+        }
+      });
+
+      el.btnExtractAndExport.addEventListener('click', runExtractAndExport);
+      el.btnCancelExtract.addEventListener('click', () => {
+        state.cancelRequested = true;
+        if (state.abortController) state.abortController.abort();
+      });
+      el.btnCloseError.addEventListener('click', clearError);
+
+      el.btnDownloadAgain.addEventListener('click', () => {
+        if (!state.lastRows.length) return;
+        const fileName = state.lastFileName || buildExportFileName(el.filePrefixInput.value);
+        exportRowsToStyledExcel(state.lastRows, fileName);
+        showToast('Đã tải lại file Excel.', 'info');
+      });
+
+      el.btnCopyTsv.addEventListener('click', async () => {
+        if (!state.lastRows.length) return;
+        const header = ['STT', 'Họ và tên', 'Số điện thoại', 'Địa chỉ', 'Ghi chú'].join('\t');
+        const body = state.lastRows.map((r, i) => [
+          i + 1, r.ho_ten, r.so_dien_thoai, r.dia_chi, r.ghi_chu,
+        ].map((v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t'));
+        const tsv = [header, ...body].join('\n');
+        try {
+          await navigator.clipboard.writeText(tsv);
+          showToast('Đã sao chép! Dán ngay vào Google Sheets / Excel.', 'success');
+        } catch {
+          showToast('Trình duyệt chặn sao chép, hãy mở file .xlsx đã tải.', 'warn');
+        }
+      });
+
+      // Cài đặt
+      el.btnHeaderKey.addEventListener('click', () => {
+        const isOpen = el.accSettingsBtn.getAttribute('aria-expanded') === 'true';
+        setSettingsOpen(!isOpen);
+      });
+      el.accSettingsBtn.addEventListener('click', () => {
+        const isOpen = el.accSettingsBtn.getAttribute('aria-expanded') === 'true';
+        setSettingsOpen(!isOpen);
+      });
+      el.btnSaveApiKey.addEventListener('click', () => {
+        const key = el.apiKeyInput.value.trim();
+        if (!key) return showToast('Vui lòng dán API Key trước.', 'warn');
+        try { localStorage.setItem(STORAGE_KEYS.API_KEY, key); } catch {}
+        updateSettingsUI();
+        setSettingsOpen(false);
+        clearError();
+        showToast('Đã lưu Gemini API Key.', 'success');
+      });
+      el.btnDeleteApiKey.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEYS.API_KEY); } catch {}
+        el.apiKeyInput.value = '';
+        updateSettingsUI();
+        showToast('Đã xóa API Key.', 'info');
+      });
+      el.modelSelect.addEventListener('change', () => {
+        try { localStorage.setItem(STORAGE_KEYS.MODEL, el.modelSelect.value); } catch {}
+        updateSettingsUI();
+      });
+      el.filePrefixInput.addEventListener('input', () => {
+        try { localStorage.setItem(STORAGE_KEYS.FILE_PREFIX, el.filePrefixInput.value); } catch {}
+        updateSettingsUI();
+      });
+
+      /* ---------- Khởi tạo ---------- */
+      const savedKey = getSavedApiKey();
+      if (savedKey) el.apiKeyInput.value = savedKey;
+      try {
+        const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
+        if (savedModel) el.modelSelect.value = savedModel;
+        const savedPrefix = localStorage.getItem(STORAGE_KEYS.FILE_PREFIX);
+        if (savedPrefix !== null) el.filePrefixInput.value = savedPrefix;
+      } catch {}
+      updateSettingsUI();
+      updateActionButtons();
+    })();
+  </script>
+</body>
+</html>
