@@ -380,6 +380,17 @@
     }
     .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.25s ease; }
     .progress-sub { margin: 0; font-size: 11px; color: #14532D; }
+    .progress-wake-tip {
+      margin: 2px 0 0;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
 
     /* Result banner */
     .result-box {
@@ -718,7 +729,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">Ảnh Danh Sách → Excel</h1>
-            <span class="version-badge">v3.6</span>
+            <span class="version-badge">v3.7</span>
           </div>
           <p class="brand-sub">Tách cột Ấp/Xã/Huyện/Tỉnh · Cây trồng · Diện tích (ha)</p>
         </div>
@@ -807,6 +818,9 @@
             <div id="progressBarFill" class="progress-fill"></div>
           </div>
           <p id="progressSubtext" class="progress-sub"></p>
+          <p id="progressWakeTip" class="progress-wake-tip">
+            💡 Vui lòng giữ sáng màn hình và không chuyển ứng dụng để quét nhanh nhất.
+          </p>
         </div>
 
         <!-- Thẻ kết quả sau khi xuất Excel -->
@@ -1000,7 +1014,7 @@
     </section>
 
     <p class="footer-note">
-      v3.6 · Bỏ dòng trống SĐT · Diện tích mặc định ha · Tự đoán lại SĐT trùng · Tách 9 cột chuẩn.
+      v3.7 · Tự giữ sáng màn hình &amp; nối tiếp ảnh khi gián đoạn · Bỏ dòng trống SĐT · Diện tích mặc định ha · Tự đoán lại SĐT trùng.
     </p>
   </main>
 
@@ -1112,6 +1126,8 @@ QUY TẮC BẮT BUỘC:
         isCheckingKeys: false,
         cancelRequested: false,
         abortController: null,
+        wakeLock: null,
+        pendingAutoDownload: false,
         providerStatus: {},
       };
 
@@ -1137,6 +1153,7 @@ QUY TẮC BẮT BUỘC:
         progressPercent: document.getElementById('progressPercent'),
         progressBarFill: document.getElementById('progressBarFill'),
         progressSubtext: document.getElementById('progressSubtext'),
+        progressWakeTip: document.getElementById('progressWakeTip'),
         resultBanner: document.getElementById('resultBanner'),
         resultTitle: document.getElementById('resultTitle'),
         resultDetail: document.getElementById('resultDetail'),
@@ -1758,20 +1775,21 @@ QUY TẮC BẮT BUỘC:
             };
           });
 
-        return resolveDittoAcrossRows(rows);
+        return resolveDittoAcrossRows(rows, { preserveLeadingDitto: imgIdx > 0 });
       }
 
       /** Điền giá trị dòng trên cho tất cả các ô có ký hiệu lặp (--, - -, ", 〃, nt, như trên) */
-      function resolveDittoAcrossRows(rows) {
+      function resolveDittoAcrossRows(rows, options = {}) {
         const fields = ['ap', 'xa', 'huyen', 'tinh', 'cay_trong', 'dien_tich'];
         const lastKnown = { ap: '', xa: '', huyen: '', tinh: '', cay_trong: '', dien_tich: '' };
+        const preserveLeading = Boolean(options.preserveLeadingDitto);
 
         return rows.map((row) => {
           const out = { ...row };
           fields.forEach((f) => {
             let val = String(out[f] ?? '').replace(/\s+/g, ' ').trim();
             if (isDittoMarker(val)) {
-              out[f] = lastKnown[f] || '';
+              out[f] = lastKnown[f] || (preserveLeading ? val : '');
             } else {
               if (f === 'dien_tich') val = normalizeAreaValue(val);
               out[f] = val;
@@ -1952,14 +1970,56 @@ QUY TẮC BẮT BUỘC:
         el.fileNamePreview.textContent = buildExportFileName(el.filePrefixInput.value);
       }
 
+      async function acquireWakeLock() {
+        const fallbackTip = '💡 Vui lòng giữ sáng màn hình và không chuyển ứng dụng để quét nhanh nhất.';
+        if (!('wakeLock' in navigator) || !navigator.wakeLock?.request) {
+          if (el.progressWakeTip) el.progressWakeTip.textContent = fallbackTip;
+          return false;
+        }
+        try {
+          if (state.wakeLock) return true;
+          const sentinel = await navigator.wakeLock.request('screen');
+          state.wakeLock = sentinel;
+          if (sentinel && typeof sentinel.addEventListener === 'function') {
+            sentinel.addEventListener('release', () => {
+              if (state.wakeLock === sentinel) state.wakeLock = null;
+            });
+          }
+          if (el.progressWakeTip) {
+            el.progressWakeTip.textContent = '💡 Đã bật giữ sáng màn hình — vui lòng giữ mở ứng dụng để quét nhanh và ổn định nhất.';
+          }
+          return true;
+        } catch {
+          if (el.progressWakeTip) el.progressWakeTip.textContent = fallbackTip;
+          return false;
+        }
+      }
+
+      async function releaseWakeLock() {
+        const sentinel = state.wakeLock;
+        state.wakeLock = null;
+        if (sentinel && typeof sentinel.release === 'function') {
+          try { await sentinel.release(); } catch {}
+        }
+      }
+
       function updateActionButtons() {
         const hasImages = state.images.length > 0;
+        const doneCount = state.images.filter((im) => im.status === 'done' && Array.isArray(im.extractedRows)).length;
+        const remainingCount = state.images.length - doneCount;
+
         el.btnExtractAndExport.disabled = !hasImages || state.isExtracting;
-        el.extractBtnLabel.textContent = state.isExtracting
-          ? 'Đang trích xuất...'
-          : hasImages
-          ? `Trích xuất & Tải Excel (${state.images.length} ảnh)`
-          : 'Trích xuất & Tải Excel';
+        if (state.isExtracting) {
+          el.extractBtnLabel.textContent = 'Đang trích xuất...';
+        } else if (hasImages && doneCount > 0 && remainingCount > 0) {
+          el.extractBtnLabel.textContent = `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh)`;
+        } else if (hasImages && doneCount === state.images.length) {
+          el.extractBtnLabel.textContent = `Quét lại & Tải Excel (${state.images.length} ảnh)`;
+        } else if (hasImages) {
+          el.extractBtnLabel.textContent = `Trích xuất & Tải Excel (${state.images.length} ảnh)`;
+        } else {
+          el.extractBtnLabel.textContent = 'Trích xuất & Tải Excel';
+        }
       }
 
       function supportsWebShareFiles() {
@@ -2036,6 +2096,9 @@ QUY TẮC BẮT BUỘC:
             size: file.size,
             previewUrl: URL.createObjectURL(file),
             status: 'pending',
+            extractedRows: null,
+            cachedPayload: null,
+            usedProvider: '',
           });
         }
 
@@ -2178,28 +2241,75 @@ QUY TẮC BẮT BUỘC:
         });
       }
 
-      async function fetchWithTimeout(url, options, parentSignal) {
-        const timeoutCtrl = new AbortController();
-        const timer = setTimeout(() => timeoutCtrl.abort('timeout'), REQUEST_TIMEOUT_MS);
-        const onParentAbort = () => timeoutCtrl.abort('user');
-        if (parentSignal) {
-          if (parentSignal.aborted) {
-            clearTimeout(timer);
-            throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
-          }
-          parentSignal.addEventListener('abort', onParentAbort, { once: true });
+      function waitUntilVisible(signal, maxWaitMs = 120000) {
+        if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+          return Promise.resolve();
         }
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const cleanup = () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', onVis);
+            if (signal) signal.removeEventListener('abort', onAbort);
+          };
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve();
+          };
+          const onVis = () => {
+            if (document.visibilityState === 'visible') done();
+          };
+          const onAbort = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          };
+          const timer = setTimeout(done, maxWaitMs);
+          document.addEventListener('visibilitychange', onVis);
+          if (signal) {
+            if (signal.aborted) {
+              onAbort();
+              return;
+            }
+            signal.addEventListener('abort', onAbort, { once: true });
+          }
+        });
+      }
 
-        try {
-          return await fetch(url, { ...options, signal: timeoutCtrl.signal });
-        } catch (err) {
-          if (parentSignal?.aborted) throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
-          if (timeoutCtrl.signal.aborted) throw Object.assign(new Error('Hết thời gian chờ phản hồi.'), { failover: true });
-          if (!navigator.onLine) throw new Error('Mất kết nối mạng. Vui lòng kiểm tra Wi-Fi/4G.');
-          throw Object.assign(new Error('Lỗi kết nối mạng tạm thời.'), { failover: true });
-        } finally {
-          clearTimeout(timer);
-          if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+      async function fetchWithTimeout(url, options, parentSignal) {
+        for (let bgRetry = 0; bgRetry < 2; bgRetry++) {
+          const timeoutCtrl = new AbortController();
+          const timer = setTimeout(() => timeoutCtrl.abort('timeout'), REQUEST_TIMEOUT_MS);
+          const onParentAbort = () => timeoutCtrl.abort('user');
+          if (parentSignal) {
+            if (parentSignal.aborted) {
+              clearTimeout(timer);
+              throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
+            }
+            parentSignal.addEventListener('abort', onParentAbort, { once: true });
+          }
+
+          try {
+            return await fetch(url, { ...options, signal: timeoutCtrl.signal });
+          } catch (err) {
+            if (parentSignal?.aborted) throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
+            // Nếu tab bị hệ điều hành đóng băng khi tắt màn hình / chuyển app -> chờ quay lại rồi tự thử lại 1 lần
+            if (bgRetry === 0 && typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+              clearTimeout(timer);
+              if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+              await waitUntilVisible(parentSignal);
+              continue;
+            }
+            if (timeoutCtrl.signal.aborted) throw Object.assign(new Error('Hết thời gian chờ phản hồi.'), { failover: true });
+            if (!navigator.onLine) throw new Error('Mất kết nối mạng. Vui lòng kiểm tra Wi-Fi/4G.');
+            throw Object.assign(new Error('Lỗi kết nối mạng tạm thời.'), { failover: true });
+          } finally {
+            clearTimeout(timer);
+            if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+          }
         }
       }
 
@@ -2749,9 +2859,19 @@ NHIỆM VỤ:
       /* =====================================================================
          9. QUY TRÌNH QUÉT SONG SONG -> XUẤT THẲNG EXCEL
       ===================================================================== */
+      function mergePerImageResults(perImageResults) {
+        const rawMerged = [];
+        perImageResults.forEach((list) => {
+          if (Array.isArray(list)) rawMerged.push(...list);
+        });
+        // Luôn điền ký hiệu lặp (--, ", nt) TRƯỚC khi lọc dòng trống SĐT để không mất dữ liệu kế thừa!
+        return resolveDittoAcrossRows(rawMerged);
+      }
+
       async function runExtractAndExport() {
         clearError();
         el.resultBanner.classList.add('hidden');
+        state.pendingAutoDownload = false;
 
         const keys = getConfiguredKeys();
         const chain = buildExecutionChain(keys, getActiveGeminiModel());
@@ -2764,33 +2884,69 @@ NHIỆM VỤ:
           return;
         }
         if (!state.images.length) return;
-        if (!navigator.onLine) {
+        if (navigator.onLine === false) {
           showError('Không có mạng', 'Vui lòng bật Wi-Fi hoặc 4G rồi thử lại.');
           return;
         }
 
+        const total = state.images.length;
+        const allAlreadyDone = state.images.every((im) => im.status === 'done' && Array.isArray(im.extractedRows));
+        if (allAlreadyDone) {
+          state.images.forEach((im) => {
+            im.status = 'pending';
+            im.extractedRows = null;
+            im.cachedPayload = null;
+            im.usedProvider = '';
+          });
+        } else {
+          // Bảo toàn các ảnh đã đọc xong; chỉ đặt lại ảnh lỗi/chưa xong để quét nối tiếp
+          state.images.forEach((im) => {
+            if (im.status !== 'done' || !Array.isArray(im.extractedRows)) {
+              im.status = 'pending';
+            }
+          });
+        }
+
+        const perImageResults = new Array(total).fill(null);
+        const imagePayloads = new Array(total).fill(null);
+        const usedProviders = [];
+        let completed = 0;
+
+        state.images.forEach((im, idx) => {
+          if (im.status === 'done' && Array.isArray(im.extractedRows)) {
+            perImageResults[idx] = im.extractedRows;
+            imagePayloads[idx] = im.cachedPayload || null;
+            if (im.usedProvider) usedProviders.push(im.usedProvider);
+            completed++;
+          }
+        });
+
+        const isResuming = completed > 0 && completed < total;
+
         state.isExtracting = true;
         state.cancelRequested = false;
         state.abortController = new AbortController();
-        state.images.forEach((im) => { im.status = 'pending'; });
 
         updateActionButtons();
         renderThumbnails();
         el.progressBox.classList.remove('hidden');
         el.btnCancelExtract.classList.remove('hidden');
-        el.progressText.textContent = `Đang đọc ${state.images.length} ảnh...`;
-        el.progressSubtext.textContent = 'Đang khởi chạy chuỗi AI...';
-        el.progressPercent.textContent = '0%';
-        el.progressBarFill.style.width = '0%';
 
-        const total = state.images.length;
-        const perImageResults = new Array(total).fill(null);
-        const imagePayloads = new Array(total).fill(null);
-        const usedProviders = [];
+        const initPct = Math.round((completed / total) * 100);
+        el.progressPercent.textContent = `${initPct}%`;
+        el.progressBarFill.style.width = `${initPct}%`;
+        el.progressText.textContent = isResuming
+          ? `Đang quét tiếp (${completed}/${total} ảnh đã xong)...`
+          : `Đang đọc ${total} ảnh...`;
+        el.progressSubtext.textContent = isResuming
+          ? `Đã giữ nguyên kết quả ${completed} ảnh trước đó — đang chạy tiếp các ảnh còn lại...`
+          : 'Đang khởi chạy chuỗi AI...';
+
+        await acquireWakeLock();
+
         const skippedSlots = new Set(); // Nhớ các model/key đã hết lượt trong phiên để ảnh sau bỏ qua ngay
         const errors = [];
         const warnings = [];
-        let completed = 0;
         let nextIndex = 0;
 
         async function worker() {
@@ -2798,13 +2954,20 @@ NHIỆM VỤ:
             const idx = nextIndex++;
             if (idx >= total) break;
             const imgObj = state.images[idx];
+            // Bỏ qua ảnh đã quét xong ở lượt trước (nối tiếp không tốn lại token)
+            if (imgObj.status === 'done' && Array.isArray(imgObj.extractedRows)) continue;
+
             imgObj.status = 'processing';
             renderThumbnails();
             el.progressText.textContent = `Đang đọc ảnh #${idx + 1}/${total}...`;
 
             try {
-              const payload = await prepareImagePayload(imgObj.file);
-              if (state.cancelRequested) break;
+              const payload = imgObj.cachedPayload || (await prepareImagePayload(imgObj.file));
+              if (state.cancelRequested) {
+                imgObj.status = 'pending';
+                break;
+              }
+              imgObj.cachedPayload = payload;
               imagePayloads[idx] = payload;
 
               const result = await callMultiAIWithFailover(
@@ -2816,12 +2979,24 @@ NHIỆM VỤ:
               );
 
               usedProviders.push(result.providerLabel);
-              perImageResults[idx] = normalizeAndResolveRows(result.items, idx);
+              const rowsForImage = normalizeAndResolveRows(result.items, idx);
+              perImageResults[idx] = rowsForImage;
+              imgObj.extractedRows = rowsForImage;
+              imgObj.usedProvider = result.providerLabel || '';
+              imgObj.status = 'done';
+
+              // Lưu tiến độ ngay sau từng ảnh để lỡ chuyển app / rớt mạng không mất dữ liệu
+              const partialMerged = mergePerImageResults(perImageResults);
+              if (partialMerged.length > 0) {
+                state.lastRows = partialMerged;
+                state.lastFileName = buildExportFileName(el.filePrefixInput.value);
+                saveLastRows();
+              }
 
               if (result.truncated) {
                 warnings.push(`Ảnh #${idx + 1} quá dài, có thể thiếu vài dòng cuối (nên chụp chia đôi trang).`);
               }
-              imgObj.status = 'done';
+              completed++;
             } catch (err) {
               if (err.name === 'AbortError' || state.cancelRequested) {
                 imgObj.status = 'pending';
@@ -2831,7 +3006,6 @@ NHIỆM VỤ:
               errors.push(`Ảnh #${idx + 1}:\n${err.message}`);
             }
 
-            completed++;
             const pct = Math.round((completed / total) * 100);
             el.progressPercent.textContent = `${pct}%`;
             el.progressBarFill.style.width = `${pct}%`;
@@ -2843,17 +3017,14 @@ NHIỆM VỤ:
         try {
           await Promise.all(Array.from({ length: Math.min(CONCURRENCY_LIMIT, total) }, () => worker()));
 
-          const rawMerged = [];
-          perImageResults.forEach((list) => {
-            if (Array.isArray(list)) rawMerged.push(...list);
-          });
-          // Luôn điền ký hiệu lặp (--, ", nt) TRƯỚC khi lọc dòng trống SĐT để không mất dữ liệu kế thừa!
-          const mergedRows = resolveDittoAcrossRows(rawMerged);
+          const mergedRows = mergePerImageResults(perImageResults);
+          const remainingCount = state.images.filter((im) => im.status !== 'done' || !Array.isArray(im.extractedRows)).length;
+          const allDoneNow = !state.cancelRequested && remainingCount === 0;
 
-          if (mergedRows.length > 0 && !state.cancelRequested) {
+          if (mergedRows.length > 0) {
             const { rows: exportableRows, skippedNoPhone } = getExportRows(mergedRows);
 
-            if (exportableRows.length > 0) {
+            if (allDoneNow && exportableRows.length > 0) {
               // Nếu phát hiện SĐT bị trùng -> tự nhờ AI soi lại ảnh gốc để đoán lại SĐT và tô vàng
               await recheckDuplicatePhonesWithAI(
                 exportableRows,
@@ -2870,11 +3041,21 @@ NHIỆM VỤ:
             state.lastFileName = fileName;
             saveLastRows();
 
-            if (exportableRows.length > 0) {
-              exportRowsToStyledExcel(mergedRows, fileName);
-              updateResultBanner(true, usedProviders);
-              const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-              showToast(`Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`, 'success');
+            if (allDoneNow && exportableRows.length > 0) {
+              if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+                // Trình duyệt đang ở nền -> hẹn tự tải ngay khi người dùng mở lại màn hình
+                state.pendingAutoDownload = true;
+                updateResultBanner(false, usedProviders);
+              } else {
+                exportRowsToStyledExcel(mergedRows, fileName);
+                updateResultBanner(true, usedProviders);
+                const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
+                showToast(`Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`, 'success');
+              }
+            } else if (!allDoneNow) {
+              // Đã giữ lại tiến độ các ảnh xong: cho phép tải tạm HOẶC bấm "Tiếp tục quét"
+              updateResultBanner(false, usedProviders);
+              showToast(`Đã lưu ${exportableRows.length} dòng từ ${completed}/${total} ảnh — bấm "Tiếp tục quét" để chạy nốt!`, 'info');
             } else {
               updateResultBanner(false, usedProviders);
               showToast(`Cả ${mergedRows.length} dòng đều không có SĐT (đang bật bỏ dòng trống SĐT).`, 'warn');
@@ -2885,13 +3066,14 @@ NHIỆM VỤ:
 
           if (errors.length || warnings.length) {
             showError(
-              mergedRows.length ? 'Hoàn tất kèm lưu ý' : 'Không thể trích xuất',
+              mergedRows.length ? 'Hoàn tất kèm lưu ý (đã giữ ảnh đã xong)' : 'Không thể trích xuất',
               [...errors, ...warnings].join('\n')
             );
           }
         } catch (err) {
           showError('Lỗi xuất file Excel', err.message);
         } finally {
+          await releaseWakeLock();
           state.isExtracting = false;
           state.abortController = null;
           el.btnCancelExtract.classList.add('hidden');
@@ -3170,6 +3352,25 @@ NHIỆM VỤ:
       el.imageModal.addEventListener('click', (e) => { if (e.target === el.imageModal) closeModal(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
+      // Khi người dùng mở lại màn hình / quay lại tab: tự bật lại giữ sáng màn hình nếu đang quét, và tự tải file nếu đã quét xong lúc chạy nền
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (state.isExtracting) {
+          acquireWakeLock();
+        }
+        if (state.pendingAutoDownload && state.lastRows.length > 0) {
+          state.pendingAutoDownload = false;
+          const fileName = state.lastFileName || buildExportFileName(el.filePrefixInput.value);
+          try {
+            exportRowsToStyledExcel(state.lastRows, fileName);
+            updateResultBanner(true);
+            showToast('Đã quét xong khi chạy nền — đang tải file Excel!', 'success');
+          } catch {
+            updateResultBanner(false);
+          }
+        }
+      });
+
       /* =====================================================================
          11. KHỞI TẠO & PWA
       ===================================================================== */
@@ -3222,7 +3423,8 @@ NHIỆM VỤ:
         }
       }
 
-      window.__FarmerOcrV36 = {
+      window.__FarmerOcrV37 = {
+        state,
         parseKeyList,
         buildExecutionChain,
         callMultiAIWithFailover,
@@ -3231,6 +3433,12 @@ NHIỆM VỤ:
         getEffectiveProviderStatus,
         setProviderStatus,
         updateSettingsUI,
+        updateActionButtons,
+        acquireWakeLock,
+        releaseWakeLock,
+        waitUntilVisible,
+        fetchWithTimeout,
+        runExtractAndExport,
         normalizeVietnamPhone,
         formatPhoneForExport,
         annotateDuplicatePhones,
