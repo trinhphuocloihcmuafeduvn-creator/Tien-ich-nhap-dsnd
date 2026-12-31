@@ -962,6 +962,241 @@
       color: var(--text-muted);
       margin-bottom: 4px;
     }
+
+    /* Thư mục File đã xuất (cất gọn trên trang chính) */
+    .history-folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .history-folder-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .history-folder-btn:hover { background: var(--surface-soft); }
+    .history-folder-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .history-folder-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .history-folder-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-folder-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .history-count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+    .history-folder-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-folder-chevron {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-hover);
+      flex-shrink: 0;
+    }
+    .history-folder-panel {
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .history-item-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .history-item-meta {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .history-item-del {
+      border: none;
+      background: #F3F4F6;
+      color: #6B7280;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .history-item-del:hover { background: #FEE2E2; color: #B91C1C; }
+    .history-item-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .btn-xs {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Khóa bảo vệ Key AI (Vault Lock) & nút Sao chép dự phòng Key */
+    .vault-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .vault-badge.locked {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+    .vault-badge.unlocked {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+    .vault-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .vault-mini-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .vault-mini-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .vault-mini-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .vault-mini-status.ok, .vault-mini-status.saved { background: var(--primary-soft); color: var(--primary-hover); }
+    .vault-mini-status.missing { background: #F1F5F9; color: #64748B; }
+    .vault-mini-status.quota { background: var(--amber-bg); color: var(--amber-text); }
+    .vault-mini-status.invalid { background: var(--danger-bg); color: var(--danger-text); }
+    .vault-mini-status.checking { background: var(--info-bg); color: var(--info-text); }
+
+    .vault-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .vault-lock-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+    .key-editor-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .btn-backup {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+    .btn-backup:hover:not(:disabled) { background: #D7F0E0; }
+    .link-danger.confirming {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
@@ -982,9 +1217,9 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge">v4.1</span>
+            <span class="version-badge">v4.2</span>
           </div>
-          <p class="brand-sub">Số hóa danh sách nông dân → Excel</p>
+          <p class="brand-sub">Số hóa danh sách nông dân</p>
         </div>
       </div>
 
@@ -1142,12 +1377,12 @@
             </div>
           </div>
 
-          <!-- Thẻ kết quả sau khi xuất Excel -->
+          <!-- Thẻ kết quả tạm (chỉ hiện khi quét dở dang / chờ tải khi chạy nền) -->
           <div id="resultBanner" class="result-box hidden">
             <div class="result-head">
               <span class="result-check">✓</span>
               <div style="min-width:0;flex:1;">
-                <p id="resultTitle" class="result-title">Đã tải xuống file Excel!</p>
+                <p id="resultTitle" class="result-title">Đã sẵn sàng file Excel!</p>
                 <p id="resultDetail" class="result-detail"></p>
               </div>
             </div>
@@ -1157,7 +1392,7 @@
             </p>
 
             <div class="result-actions">
-              <button id="btnDownloadAgain" type="button" class="btn btn-primary btn-sm">Tải lại .xlsx</button>
+              <button id="btnDownloadAgain" type="button" class="btn btn-primary btn-sm">Tải .xlsx</button>
               <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm">Sao chép Sheets</button>
             </div>
           </div>
@@ -1171,6 +1406,38 @@
             <button id="btnCloseError" type="button" class="error-close" aria-label="Đóng lỗi">✕</button>
           </div>
 
+        </div>
+      </section>
+
+      <!-- Thư mục cất gọn các file Excel đã quét xong & đã tải (mặc định thu gọn 1 dòng) -->
+      <section id="historyFolderBox" class="history-folder-card hidden">
+        <button id="btnToggleHistoryFolder" type="button" class="history-folder-btn" aria-expanded="false" aria-controls="historyFolderPanel">
+          <div class="history-folder-left">
+            <span class="history-folder-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+              </svg>
+            </span>
+            <div style="min-width:0;flex:1;">
+              <div class="history-folder-title-row">
+                <span class="history-folder-title">File đã xuất</span>
+                <span id="historyCountBadge" class="history-count-pill">0</span>
+              </div>
+              <p id="historyFolderSub" class="history-folder-sub">Chạm để mở tải lại hoặc sao chép Sheets</p>
+            </div>
+          </div>
+          <span id="historyFolderChevron" class="history-folder-chevron">Mở ▾</span>
+        </button>
+
+        <div id="historyFolderPanel" class="history-folder-panel hidden">
+          <p class="excel-legend">
+            Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán, trùng hoặc thiếu/thừa số; <strong>dòng vàng nhạt</strong> = dòng chữ mờ cần đối chiếu.
+          </p>
+          <div class="history-panel-bar">
+            <span>Lưu tối đa 10 đợt gần nhất trên máy</span>
+            <button id="btnClearHistory" type="button" class="link-danger">Dọn thư mục</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
         </div>
       </section>
     </div>
@@ -1271,142 +1538,182 @@
         </div>
       </section>
 
-      <!-- Thẻ 2.3: Chuỗi Đa AI dự phòng & Quản lý Key -->
+      <!-- Thẻ 2.3: Chuỗi Đa AI dự phòng & Khóa bảo vệ Key -->
       <section class="card">
         <div id="accSettingsPanel" class="card-body">
-          <div>
-            <h2 class="section-card-title">Nguồn AI &amp; Trạng thái Key</h2>
-            <p id="accSettingsSummary" class="section-card-sub">Chưa nhập API Key</p>
+          <div class="section-card-head">
+            <div style="min-width:0;">
+              <h2 class="section-card-title">Nguồn AI &amp; Khóa Key</h2>
+              <p id="accSettingsSummary" class="section-card-sub">Chưa nhập API Key</p>
+            </div>
+            <span id="keyVaultBadge" class="vault-badge locked">🔒 Đã khóa</span>
           </div>
 
-          <p class="field-hint">
-            Dán Key của 1 hoặc nhiều hãng miễn phí bên dưới. Khi 1 AI hết lượt (<strong>429</strong>) hoặc bận (<strong>503</strong>), ứng dụng sẽ <strong>tự chuyển ngay sang AI kế tiếp</strong>.
-          </p>
-
-          <!-- ① GOOGLE GEMINI -->
-          <div id="cardGemini" class="provider-card">
-            <div class="provider-head">
-              <span class="provider-title"><span class="order-badge">1</span> Google Gemini (Ưu tiên 1)</span>
-              <span id="statusGemini" class="status-badge missing">Chưa có Key</span>
+          <!-- Bảng trạng thái 3 hãng AI (luôn hiển thị rõ kể cả khi đang khóa bảo vệ) -->
+          <div class="vault-summary-grid">
+            <div class="vault-mini-card">
+              <span class="vault-mini-name">1. Gemini</span>
+              <span id="miniStatusGemini" class="vault-mini-status missing">Chưa có</span>
             </div>
-            <div class="provider-meta">
-              <span class="field-hint">Hỗ trợ nhiều Key · miễn phí</span>
-              <div class="provider-links">
-                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-                <button type="button" class="guide-btn" data-toggle-guide="guideGemini">Cách lấy</button>
-              </div>
+            <div class="vault-mini-card">
+              <span class="vault-mini-name">2. Groq</span>
+              <span id="miniStatusGroq" class="vault-mini-status missing">Chưa có</span>
             </div>
-            <p id="statusDetailGemini" class="status-detail hidden"></p>
-
-            <div id="guideGemini" class="guide-box hidden">
-              <strong>Lấy Gemini Key miễn phí (30 giây):</strong>
-              <ol>
-                <li>Bấm <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> và đăng nhập Gmail.</li>
-                <li>Bấm nút <strong>Create API Key</strong> → chọn dự án mặc định → bấm <strong>Copy</strong> (mã bắt đầu bằng <code>AIza...</code>).</li>
-                <li><em>Mẹo:</em> Có thể lấy từ 2–3 Gmail khác nhau, dán <strong>mỗi dòng 1 Key</strong> vào ô dưới để tăng gấp nhiều lần lượt miễn phí!</li>
-              </ol>
-            </div>
-
-            <textarea
-              id="geminiKeysInput"
-              rows="2"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Dán 1 hoặc nhiều Gemini Key (mỗi dòng 1 Key: AIzaSy...)"
-              class="textarea-control"
-            ></textarea>
-
-            <select id="modelSelect" class="select-control" aria-label="Chọn model Gemini">
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Nhanh &amp; miễn phí)</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Chữ viết tay rất mờ)</option>
-              <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định, cân bằng)</option>
-              <option value="gemini-helium">gemini-helium (Thông minh &amp; nhanh)</option>
-              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Nhẹ)</option>
-              <option value="custom">Tự nhập tên model Gemini khác...</option>
-            </select>
-            <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-3.8-flash" class="input-control hidden" />
-          </div>
-
-          <!-- ② GROQ -->
-          <div id="cardGroq" class="provider-card">
-            <div class="provider-head">
-              <span class="provider-title"><span class="order-badge">2</span> Groq — Llama 4 Vision</span>
-              <span id="statusGroq" class="status-badge missing">Chưa có Key</span>
-            </div>
-            <div class="provider-meta">
-              <span class="field-hint">Dự phòng 1 · siêu nhanh 1–2s</span>
-              <div class="provider-links">
-                <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-                <button type="button" class="guide-btn" data-toggle-guide="guideGroq">Cách lấy</button>
-              </div>
-            </div>
-            <p id="statusDetailGroq" class="status-detail hidden"></p>
-
-            <div id="guideGroq" class="guide-box hidden">
-              <strong>Lấy Groq Key miễn phí (30 giây, không cần thẻ):</strong>
-              <ol>
-                <li>Bấm <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> → chọn <strong>Continue with Google</strong>.</li>
-                <li>Bấm nút <strong>Create API Key</strong> → gõ tên bất kỳ (vd: <code>excel</code>) → bấm <strong>Submit</strong>.</li>
-                <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>gsk_...</code> rồi dán vào ô dưới (nhớ copy ngay vì Groq chỉ hiện 1 lần).</li>
-              </ol>
-            </div>
-
-            <div class="input-wrap">
-              <input id="groqKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... (để trống nếu chưa dùng)" class="input-control has-eye" />
-              <button type="button" class="eye-btn" data-toggle-eye="groqKeyInput" aria-label="Hiện hoặc ẩn Groq Key">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
+            <div class="vault-mini-card">
+              <span class="vault-mini-name">3. OpenRouter</span>
+              <span id="miniStatusOpenRouter" class="vault-mini-status missing">Chưa có</span>
             </div>
           </div>
 
-          <!-- ③ OPENROUTER -->
-          <div id="cardOpenRouter" class="provider-card">
-            <div class="provider-head">
-              <span class="provider-title"><span class="order-badge">3</span> OpenRouter Free Vision</span>
-              <span id="statusOpenRouter" class="status-badge missing">Chưa có Key</span>
-            </div>
-            <div class="provider-meta">
-              <span class="field-hint">Dự phòng 2 · Gemma 4 / Nemotron</span>
-              <div class="provider-links">
-                <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-                <button type="button" class="guide-btn" data-toggle-guide="guideOpenRouter">Cách lấy</button>
-              </div>
-            </div>
-            <p id="statusDetailOpenRouter" class="status-detail hidden"></p>
-
-            <div id="guideOpenRouter" class="guide-box hidden">
-              <strong>Lấy OpenRouter Key miễn phí (~50 lượt/ngày, không cần thẻ):</strong>
-              <ol>
-                <li>Bấm <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/settings/keys</a> → đăng nhập bằng Google.</li>
-                <li>Bấm <strong>Create API Key</strong> → đặt tên bất kỳ (vd: <code>nongdan</code>) → để trống giới hạn tiền → bấm <strong>Create</strong>.</li>
-                <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>sk-or-...</code> rồi dán vào ô dưới. App chỉ gọi các model <code>:free</code> hoàn toàn miễn phí.</li>
-              </ol>
-            </div>
-
-            <div class="input-wrap">
-              <input id="openrouterKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-... (để trống nếu chưa dùng)" class="input-control has-eye" />
-              <button type="button" class="eye-btn" data-toggle-eye="openrouterKeyInput" aria-label="Hiện hoặc ẩn OpenRouter Key">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Nút lưu & kiểm tra Key -->
-          <div class="save-row">
-            <button id="btnSaveAllKeys" type="button" class="btn btn-primary btn-sm" style="flex:1;min-width:110px;">
-              Lưu API Key
+          <!-- Các thao tác an toàn (luôn dùng được mà không lo chạm nhầm ô Key) -->
+          <div class="vault-actions-grid">
+            <button id="btnBackupKeys" type="button" class="btn btn-backup btn-sm">
+              Sao chép dự phòng Key
             </button>
-            <button id="btnCheckAllKeys" type="button" class="btn btn-outline btn-sm" style="flex:1;min-width:120px;">
+            <button id="btnCheckAllKeys" type="button" class="btn btn-outline btn-sm">
               Kiểm tra Key
             </button>
-            <button id="btnDeleteAllKeys" type="button" class="link-danger hidden">Xóa hết</button>
+          </div>
+
+          <button id="btnToggleKeyLock" type="button" class="btn btn-secondary btn-sm">
+            🔓 Mở khóa để sửa / thêm Key
+          </button>
+
+          <p id="vaultLockNote" class="vault-lock-note">
+            🔒 Khu vực Key đang được <strong>khóa bảo vệ</strong> chống bấm nhầm. Bấm <strong>"Sao chép dự phòng Key"</strong> ở trên để lưu lại bộ Key vào Ghi chú / Zalo Cloud của bạn.
+          </p>
+
+          <!-- Khu vực chỉnh sửa Key (chỉ hiện khi mở khóa hoặc khi chưa có Key nào) -->
+          <div id="keyEditorArea" class="key-editor-area hidden">
+            <p class="field-hint">
+              Dán Key của 1 hoặc nhiều hãng miễn phí bên dưới. Khi 1 AI hết lượt (<strong>429</strong>) hoặc bận (<strong>503</strong>), ứng dụng sẽ <strong>tự chuyển ngay sang AI kế tiếp</strong>.
+            </p>
+
+            <!-- ① GOOGLE GEMINI -->
+            <div id="cardGemini" class="provider-card">
+              <div class="provider-head">
+                <span class="provider-title"><span class="order-badge">1</span> Google Gemini (Ưu tiên 1)</span>
+                <span id="statusGemini" class="status-badge missing">Chưa có Key</span>
+              </div>
+              <div class="provider-meta">
+                <span class="field-hint">Hỗ trợ nhiều Key · miễn phí</span>
+                <div class="provider-links">
+                  <button type="button" class="guide-btn" data-copy-provider="gemini">Copy</button>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
+                  <button type="button" class="guide-btn" data-toggle-guide="guideGemini">Cách lấy</button>
+                </div>
+              </div>
+              <p id="statusDetailGemini" class="status-detail hidden"></p>
+
+              <div id="guideGemini" class="guide-box hidden">
+                <strong>Lấy Gemini Key miễn phí (30 giây):</strong>
+                <ol>
+                  <li>Bấm <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> và đăng nhập Gmail.</li>
+                  <li>Bấm nút <strong>Create API Key</strong> → chọn dự án mặc định → bấm <strong>Copy</strong> (mã bắt đầu bằng <code>AIza...</code>).</li>
+                  <li><em>Mẹo:</em> Có thể lấy từ 2–3 Gmail khác nhau, dán <strong>mỗi dòng 1 Key</strong> vào ô dưới để tăng gấp nhiều lần lượt miễn phí!</li>
+                </ol>
+              </div>
+
+              <textarea
+                id="geminiKeysInput"
+                rows="2"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Dán 1 hoặc nhiều Gemini Key (mỗi dòng 1 Key: AIzaSy...)"
+                class="textarea-control"
+              ></textarea>
+
+              <select id="modelSelect" class="select-control" aria-label="Chọn model Gemini">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Nhanh &amp; miễn phí)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Chữ viết tay rất mờ)</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định, cân bằng)</option>
+                <option value="gemini-helium">gemini-helium (Thông minh &amp; nhanh)</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Nhẹ)</option>
+                <option value="custom">Tự nhập tên model Gemini khác...</option>
+              </select>
+              <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-3.8-flash" class="input-control hidden" />
+            </div>
+
+            <!-- ② GROQ -->
+            <div id="cardGroq" class="provider-card">
+              <div class="provider-head">
+                <span class="provider-title"><span class="order-badge">2</span> Groq — Llama 4 Vision</span>
+                <span id="statusGroq" class="status-badge missing">Chưa có Key</span>
+              </div>
+              <div class="provider-meta">
+                <span class="field-hint">Dự phòng 1 · siêu nhanh 1–2s</span>
+                <div class="provider-links">
+                  <button type="button" class="guide-btn" data-copy-provider="groq">Copy</button>
+                  <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
+                  <button type="button" class="guide-btn" data-toggle-guide="guideGroq">Cách lấy</button>
+                </div>
+              </div>
+              <p id="statusDetailGroq" class="status-detail hidden"></p>
+
+              <div id="guideGroq" class="guide-box hidden">
+                <strong>Lấy Groq Key miễn phí (30 giây, không cần thẻ):</strong>
+                <ol>
+                  <li>Bấm <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> → chọn <strong>Continue with Google</strong>.</li>
+                  <li>Bấm nút <strong>Create API Key</strong> → gõ tên bất kỳ (vd: <code>excel</code>) → bấm <strong>Submit</strong>.</li>
+                  <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>gsk_...</code> rồi dán vào ô dưới (nhớ copy ngay vì Groq chỉ hiện 1 lần).</li>
+                </ol>
+              </div>
+
+              <div class="input-wrap">
+                <input id="groqKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... (để trống nếu chưa dùng)" class="input-control has-eye" />
+                <button type="button" class="eye-btn" data-toggle-eye="groqKeyInput" aria-label="Hiện hoặc ẩn Groq Key">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- ③ OPENROUTER -->
+            <div id="cardOpenRouter" class="provider-card">
+              <div class="provider-head">
+                <span class="provider-title"><span class="order-badge">3</span> OpenRouter Free Vision</span>
+                <span id="statusOpenRouter" class="status-badge missing">Chưa có Key</span>
+              </div>
+              <div class="provider-meta">
+                <span class="field-hint">Dự phòng 2 · Gemma 4 / Nemotron</span>
+                <div class="provider-links">
+                  <button type="button" class="guide-btn" data-copy-provider="openrouter">Copy</button>
+                  <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
+                  <button type="button" class="guide-btn" data-toggle-guide="guideOpenRouter">Cách lấy</button>
+                </div>
+              </div>
+              <p id="statusDetailOpenRouter" class="status-detail hidden"></p>
+
+              <div id="guideOpenRouter" class="guide-box hidden">
+                <strong>Lấy OpenRouter Key miễn phí (~50 lượt/ngày, không cần thẻ):</strong>
+                <ol>
+                  <li>Bấm <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/settings/keys</a> → đăng nhập bằng Google.</li>
+                  <li>Bấm <strong>Create API Key</strong> → đặt tên bất kỳ (vd: <code>nongdan</code>) → để trống giới hạn tiền → bấm <strong>Create</strong>.</li>
+                  <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>sk-or-...</code> rồi dán vào ô dưới. App chỉ gọi các model <code>:free</code> hoàn toàn miễn phí.</li>
+                </ol>
+              </div>
+
+              <div class="input-wrap">
+                <input id="openrouterKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-... (để trống nếu chưa dùng)" class="input-control has-eye" />
+                <button type="button" class="eye-btn" data-toggle-eye="openrouterKeyInput" aria-label="Hiện hoặc ẩn OpenRouter Key">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Nút lưu & xóa (có xác nhận 2 bước chống bấm nhầm) -->
+            <div class="save-row">
+              <button id="btnSaveAllKeys" type="button" class="btn btn-primary btn-sm" style="flex:1;min-width:140px;">
+                Lưu &amp; Khóa bảo vệ
+              </button>
+              <button id="btnDeleteAllKeys" type="button" class="link-danger hidden">Xóa hết</button>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
     <p class="footer-note">
-      AgriSheet AI v4.1 · Gộp nhiều đợt → 1 file Excel · Chuẩn hóa cây trồng (VN/EN) · Địa bàn mặc định.
+      AgriSheet AI v4.2 · Thư mục File đã xuất · Khóa bảo vệ Key AI · Gộp nhiều đợt → 1 file Excel.
     </p>
   </main>
 
@@ -1444,6 +1751,7 @@
         DEFAULT_LOC_DATA: 'farmer_ocr_default_loc_data',
         MERGE_MODE: 'farmer_ocr_merge_mode_v40',
         MERGE_QUEUE: 'farmer_ocr_merge_queue_v40',
+        EXPORT_HISTORY: 'farmer_ocr_export_history_v42',
         LAST_ROWS: 'farmer_ocr_last_rows_v35',
         LAST_FILENAME: 'farmer_ocr_last_filename_v35',
         KEY_STATUS: 'farmer_ocr_key_status_v34',
@@ -1469,6 +1777,7 @@
 
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
       const MAX_IMAGES_PER_BATCH = 20;
+      const MAX_EXPORT_HISTORY = 10;
       const MAX_RAW_FILE_SIZE_MB = 25;
       const MAX_IMAGE_DIMENSION = 2200;
       const MAX_BASE64_BYTES_FOR_GROQ = 3400000; // Giữ dưới ngưỡng 4MB base64 của Groq
@@ -1523,6 +1832,11 @@ QUY TẮC BẮT BUỘC:
         phonePrefixMode: '0',
         mergeMode: false,
         mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
+        exportHistory: [], // [{ id, fileName, exportedAt, prefixMode, usedProviders, rows }]
+        historyOpen: false,
+        keysUnlocked: false,
+        deleteKeysArmed: false,
+        deleteKeysTimer: null,
         isExtracting: false,
         isCheckingKeys: false,
         cancelRequested: false,
@@ -1577,12 +1891,28 @@ QUY TẮC BẮT BUỘC:
         resultDetail: document.getElementById('resultDetail'),
         btnDownloadAgain: document.getElementById('btnDownloadAgain'),
         btnCopyTsv: document.getElementById('btnCopyTsv'),
+        historyFolderBox: document.getElementById('historyFolderBox'),
+        btnToggleHistoryFolder: document.getElementById('btnToggleHistoryFolder'),
+        historyCountBadge: document.getElementById('historyCountBadge'),
+        historyFolderSub: document.getElementById('historyFolderSub'),
+        historyFolderChevron: document.getElementById('historyFolderChevron'),
+        historyFolderPanel: document.getElementById('historyFolderPanel'),
+        btnClearHistory: document.getElementById('btnClearHistory'),
+        historyList: document.getElementById('historyList'),
         errorBanner: document.getElementById('errorBanner'),
         errorTitle: document.getElementById('errorTitle'),
         errorMessage: document.getElementById('errorMessage'),
         btnCloseError: document.getElementById('btnCloseError'),
         accSettingsPanel: document.getElementById('accSettingsPanel'),
         accSettingsSummary: document.getElementById('accSettingsSummary'),
+        keyVaultBadge: document.getElementById('keyVaultBadge'),
+        miniStatusGemini: document.getElementById('miniStatusGemini'),
+        miniStatusGroq: document.getElementById('miniStatusGroq'),
+        miniStatusOpenRouter: document.getElementById('miniStatusOpenRouter'),
+        btnBackupKeys: document.getElementById('btnBackupKeys'),
+        btnToggleKeyLock: document.getElementById('btnToggleKeyLock'),
+        vaultLockNote: document.getElementById('vaultLockNote'),
+        keyEditorArea: document.getElementById('keyEditorArea'),
         chkDefaultLocEnabled: document.getElementById('chkDefaultLocEnabled'),
         defaultLocGrid: document.getElementById('defaultLocGrid'),
         defApInput: document.getElementById('defApInput'),
@@ -2403,6 +2733,99 @@ QUY TẮC BẮT BUỘC:
         return out;
       }
 
+      function saveExportHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(state.exportHistory.slice(0, MAX_EXPORT_HISTORY)));
+        } catch {
+          // Nếu vượt dung lượng localStorage, tự cắt giảm số bản lưu cũ để luôn giữ được file mới nhất
+          try {
+            const trimmed = state.exportHistory.slice(0, 3);
+            state.exportHistory = trimmed;
+            localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(trimmed));
+          } catch {}
+        }
+      }
+
+      function loadExportHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.EXPORT_HISTORY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter((h) => h && Array.isArray(h.rows) && h.rows.length > 0).slice(0, MAX_EXPORT_HISTORY);
+        } catch {
+          return [];
+        }
+      }
+
+      function formatShortTime(ts) {
+        try {
+          const d = new Date(ts || Date.now());
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const hh = String(d.getHours()).padStart(2, '0');
+          const min = String(d.getMinutes()).padStart(2, '0');
+          return `${dd}/${mm} ${hh}:${min}`;
+        } catch {
+          return '';
+        }
+      }
+
+      function addExportToHistory({ fileName, rows, usedProviders = [] }) {
+        if (!Array.isArray(rows) || !rows.length) return null;
+        const entry = {
+          id: generateId(),
+          fileName: fileName || buildExportFileName(el.filePrefixInput.value),
+          exportedAt: Date.now(),
+          prefixMode: state.phonePrefixMode,
+          usedProviders: Array.from(new Set(usedProviders || [])),
+          rows: rows.slice(),
+        };
+        state.exportHistory.unshift(entry);
+        if (state.exportHistory.length > MAX_EXPORT_HISTORY) {
+          state.exportHistory = state.exportHistory.slice(0, MAX_EXPORT_HISTORY);
+        }
+        saveExportHistory();
+        updateHistoryFolderUI();
+        return entry;
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      }
+
+      function buildKeysBackupText(keysObj = getConfiguredKeys()) {
+        const gKeys = Array.isArray(keysObj?.gemini) ? keysObj.gemini : [];
+        const groqKey = String(keysObj?.groq || '').trim();
+        const orKey = String(keysObj?.openrouter || '').trim();
+        if (!gKeys.length && !groqKey && !orKey) return '';
+
+        const sections = [`=== SAO LƯU API KEY AGRISHEET AI (${formatShortTime(Date.now())}) ===`];
+        if (gKeys.length) {
+          sections.push(`[Google Gemini — ${gKeys.length} Key]\n${gKeys.join('\n')}`);
+        }
+        if (groqKey) {
+          sections.push(`[Groq — Llama 4 Vision]\n${groqKey}`);
+        }
+        if (orKey) {
+          sections.push(`[OpenRouter Free Vision]\n${orKey}`);
+        }
+        return sections.join('\n\n');
+      }
+
       /* =====================================================================
          4. UI HELPERS
       ===================================================================== */
@@ -2448,6 +2871,101 @@ QUY TẮC BẮT BUỘC:
 
       function setSettingsOpen(open) {
         setActiveTab(open ? 'settings' : 'scan');
+      }
+
+      function setHistoryFolderOpen(open) {
+        state.historyOpen = Boolean(open && state.exportHistory.length > 0);
+        if (el.historyFolderPanel) el.historyFolderPanel.classList.toggle('hidden', !state.historyOpen);
+        if (el.btnToggleHistoryFolder) el.btnToggleHistoryFolder.setAttribute('aria-expanded', state.historyOpen ? 'true' : 'false');
+        if (el.historyFolderChevron) el.historyFolderChevron.textContent = state.historyOpen ? 'Thu gọn ▴' : 'Mở ▾';
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function updateHistoryFolderUI() {
+        if (!el.historyFolderBox) return;
+        const count = state.exportHistory.length;
+        el.historyFolderBox.classList.toggle('hidden', count === 0);
+        if (count === 0) {
+          setHistoryFolderOpen(false);
+          if (el.historyList) el.historyList.innerHTML = '';
+          return;
+        }
+
+        if (el.historyCountBadge) el.historyCountBadge.textContent = String(count);
+        const latest = state.exportHistory[0];
+        const latestCount = prepareExportRows(latest.rows).rows.length;
+        if (el.historyFolderSub) {
+          el.historyFolderSub.textContent = `Mới nhất: ${latest.fileName} (${latestCount} dòng)`;
+        }
+
+        if (el.historyList) {
+          el.historyList.innerHTML = state.exportHistory
+            .map((entry) => {
+              const { rows, skippedNoPhone } = prepareExportRows(entry.rows);
+              const dupCount = rows.filter((r) => r.trung_voi_dong > 0).length;
+              const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
+              const metaParts = [formatShortTime(entry.exportedAt), `${rows.length} dòng`, `đầu ${state.phonePrefixMode}`];
+              if (skippedNoPhone > 0) metaParts.push(`bỏ ${skippedNoPhone} trống SĐT`);
+              if (guessed > 0) metaParts.push(`${guessed} mờ/đoán`);
+              if (dupCount > 0) metaParts.push(`${dupCount} trùng`);
+              return `
+                <div class="history-item">
+                  <div class="history-item-top">
+                    <div style="min-width:0;flex:1;">
+                      <p class="history-item-name">${escapeHtml(entry.fileName)}</p>
+                      <p class="history-item-meta">${escapeHtml(metaParts.join(' · '))}</p>
+                    </div>
+                    <button type="button" class="history-item-del" data-del-history="${entry.id}" aria-label="Xóa khỏi thư mục">✕</button>
+                  </div>
+                  <div class="history-item-actions">
+                    <button type="button" class="btn btn-primary btn-xs" data-dl-history="${entry.id}">Tải lại .xlsx</button>
+                    <button type="button" class="btn btn-outline btn-xs" data-copy-history="${entry.id}">Sao chép Sheets</button>
+                  </div>
+                </div>`;
+            })
+            .join('');
+        }
+        setHistoryFolderOpen(state.historyOpen);
+      }
+
+      function resetDeleteKeysArm() {
+        state.deleteKeysArmed = false;
+        if (state.deleteKeysTimer) {
+          clearTimeout(state.deleteKeysTimer);
+          state.deleteKeysTimer = null;
+        }
+        if (el.btnDeleteAllKeys) {
+          el.btnDeleteAllKeys.textContent = 'Xóa hết';
+          el.btnDeleteAllKeys.classList.remove('confirming');
+        }
+      }
+
+      function setKeysUnlocked(unlocked) {
+        state.keysUnlocked = Boolean(unlocked);
+        if (!state.keysUnlocked) resetDeleteKeysArm();
+
+        if (el.keyEditorArea) {
+          el.keyEditorArea.classList.toggle('hidden', !state.keysUnlocked);
+        }
+        if (el.keyVaultBadge) {
+          el.keyVaultBadge.className = `vault-badge ${state.keysUnlocked ? 'unlocked' : 'locked'}`;
+          el.keyVaultBadge.textContent = state.keysUnlocked ? '🔓 Đang mở sửa' : '🔒 Đã khóa';
+        }
+        if (el.btnToggleKeyLock) {
+          el.btnToggleKeyLock.textContent = state.keysUnlocked
+            ? '🔒 Khóa bảo vệ khu vực Key'
+            : '🔓 Mở khóa để sửa / thêm Key';
+        }
+        if (el.vaultLockNote) {
+          el.vaultLockNote.classList.toggle('hidden', state.keysUnlocked);
+        }
       }
 
       function updateDefaultLocUI() {
@@ -2549,7 +3067,8 @@ QUY TẮC BẮT BUỘC:
           try { localStorage.setItem(STORAGE_KEYS.PHONE_PREFIX, state.phonePrefixMode); } catch {}
         }
         updateMergeQueueUI();
-        if (state.lastRows.length > 0) updateResultBanner(false);
+        updateHistoryFolderUI();
+        if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       }
 
       function renderProviderCardStatus(cardEl, badgeEl, detailEl, statusObj) {
@@ -2592,6 +3111,12 @@ QUY TẮC BẮT BUỘC:
         return statusObj.keyCount > 1 ? `Có ${statusObj.keyCount} Key` : 'Có Key';
       }
 
+      function renderMiniVaultStatus(miniEl, statusObj) {
+        if (!miniEl) return;
+        miniEl.className = `vault-mini-status ${statusObj.state}`;
+        miniEl.textContent = shortStatusLabel(statusObj);
+      }
+
       function updateSettingsUI() {
         const keys = getConfiguredKeys();
         const stGemini = getEffectiveProviderStatus('gemini', keys);
@@ -2601,6 +3126,10 @@ QUY TẮC BẮT BUỘC:
         renderProviderCardStatus(el.cardGemini, el.statusGemini, el.statusDetailGemini, stGemini);
         renderProviderCardStatus(el.cardGroq, el.statusGroq, el.statusDetailGroq, stGroq);
         renderProviderCardStatus(el.cardOpenRouter, el.statusOpenRouter, el.statusDetailOpenRouter, stOpenRouter);
+
+        renderMiniVaultStatus(el.miniStatusGemini, stGemini);
+        renderMiniVaultStatus(el.miniStatusGroq, stGroq);
+        renderMiniVaultStatus(el.miniStatusOpenRouter, stOpenRouter);
 
         const configured = [
           { name: 'Gemini', st: stGemini },
@@ -2616,7 +3145,7 @@ QUY TẮC BẮT BUỘC:
           el.btnHeaderKey.className = 'key-pill missing';
           el.btnHeaderKey.textContent = 'Chưa có Key';
           if (el.accSettingsSummary) {
-            el.accSettingsSummary.textContent = 'Chưa nhập API Key (bấm Lấy Key miễn phí bên dưới)';
+            el.accSettingsSummary.textContent = 'Chưa nhập API Key (dán ít nhất 1 Key miễn phí)';
           }
           el.btnDeleteAllKeys.classList.add('hidden');
         } else {
@@ -2636,9 +3165,13 @@ QUY TẮC BẮT BUỘC:
           }
 
           if (el.accSettingsSummary) {
-            el.accSettingsSummary.textContent = `Gemini: ${shortStatusLabel(stGemini)} · Groq: ${shortStatusLabel(stGroq)} · OpenRouter: ${shortStatusLabel(stOpenRouter)}`;
+            el.accSettingsSummary.textContent = `${configured.length} hãng đã cài · bấm Sao chép để lưu dự phòng`;
           }
           el.btnDeleteAllKeys.classList.remove('hidden');
+        }
+
+        if (el.btnBackupKeys) {
+          el.btnBackupKeys.disabled = configured.length === 0;
         }
 
         if (el.tabSettingsDot) {
@@ -2647,7 +3180,7 @@ QUY TẮC BẮT BUỘC:
         }
 
         if (el.btnCheckAllKeys) {
-          el.btnCheckAllKeys.disabled = state.isCheckingKeys;
+          el.btnCheckAllKeys.disabled = state.isCheckingKeys || configured.length === 0;
           el.btnCheckAllKeys.textContent = state.isCheckingKeys ? 'Đang kiểm tra...' : 'Kiểm tra Key';
         }
         el.fileNamePreview.textContent = buildExportFileName(el.filePrefixInput.value);
@@ -3464,19 +3997,7 @@ QUY TẮC BẮT BUỘC:
         const tsv = [header, ...body].join('\n');
 
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(tsv);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = tsv;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
+          await copyTextToClipboard(tsv);
           showToast(`Đã sao chép ${rows.length} dòng (đầu ${state.phonePrefixMode})!`, 'success');
           return true;
         } catch {
@@ -3507,6 +4028,7 @@ QUY TẮC BẮT BUỘC:
 
         if (chain.length === 0) {
           setActiveTab('settings');
+          setKeysUnlocked(true);
           showError('Chưa nhập API Key nào', 'Chuyển sang tab Cài đặt & AI để dán ít nhất 1 API Key miễn phí (có hướng dẫn lấy ngay trong app).');
           el.geminiKeysInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => el.geminiKeysInput.focus(), 250);
@@ -3684,7 +4206,7 @@ QUY TẮC BẮT BUỘC:
               showToast('Không tìm thấy danh sách nào trên ảnh.', 'warn');
             }
           } else {
-            // CHẾ ĐỘ QUÉT NHANH 1 LẦN: xuất thẳng file Excel ngay khi xong
+            // CHẾ ĐỘ QUÉT NHANH 1 LẦN: xuất thẳng file Excel rồi tự cất gọn vào thư mục "File đã xuất"
             if (batchRows.length > 0) {
               const { rows: exportableRows, skippedNoPhone } = prepareExportRows(batchRows);
               const fileName = buildExportFileName(el.filePrefixInput.value);
@@ -3698,9 +4220,10 @@ QUY TẮC BẮT BUỘC:
                   updateResultBanner(false, usedProviders);
                 } else {
                   exportRowsToStyledExcel(batchRows, fileName);
-                  updateResultBanner(true, usedProviders);
+                  addExportToHistory({ fileName, rows: batchRows, usedProviders });
+                  el.resultBanner.classList.add('hidden');
                   const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-                  showToast(`Đã xuất ${exportableRows.length} dòng ra Excel${skipText}!`, 'success');
+                  showToast(`Đã tải ${exportableRows.length} dòng ra Excel${skipText} và cất gọn vào mục "File đã xuất"!`, 'success');
                 }
               } else if (!allDoneNow) {
                 updateResultBanner(false, usedProviders);
@@ -3831,15 +4354,73 @@ QUY TẮC BẮT BUỘC:
           state.lastFileName = fileName;
           saveLastRows();
           exportRowsToStyledExcel(allMergedRows, fileName);
-          updateResultBanner(true);
+          addExportToHistory({ fileName, rows: allMergedRows });
+          el.resultBanner.classList.add('hidden');
           const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-          showToast(`Đã xuất 1 file Excel tổng gồm ${state.mergeQueue.length} đợt (${rows.length} dòng, đầu số ${state.phonePrefixMode})${skipText}!`, 'success');
+          showToast(`Đã xuất 1 file Excel tổng (${state.mergeQueue.length} đợt · ${rows.length} dòng)${skipText} và cất vào "File đã xuất"!`, 'success');
         });
       }
 
       if (el.btnCopyMergedTsv) {
         el.btnCopyMergedTsv.addEventListener('click', async () => {
           await copyRowsAsTsv(getMergedQueueRows());
+        });
+      }
+
+      // Sự kiện Thư mục File đã xuất
+      if (el.btnToggleHistoryFolder) {
+        el.btnToggleHistoryFolder.addEventListener('click', () => {
+          setHistoryFolderOpen(!state.historyOpen);
+        });
+      }
+
+      if (el.historyList) {
+        el.historyList.addEventListener('click', async (e) => {
+          const dlBtn = e.target.closest('[data-dl-history]');
+          if (dlBtn) {
+            const entry = state.exportHistory.find((h) => h.id === dlBtn.dataset.dlHistory);
+            if (!entry) return;
+            const { rows } = prepareExportRows(entry.rows);
+            if (!rows.length) {
+              showToast('Không có dòng nào có SĐT để xuất.', 'warn');
+              return;
+            }
+            const fileName = entry.fileName || buildExportFileName(el.filePrefixInput.value);
+            exportRowsToStyledExcel(entry.rows, fileName);
+            showToast(`Đã tải lại ${fileName} (${rows.length} dòng, đầu ${state.phonePrefixMode}).`, 'success');
+            return;
+          }
+
+          const copyBtn = e.target.closest('[data-copy-history]');
+          if (copyBtn) {
+            const entry = state.exportHistory.find((h) => h.id === copyBtn.dataset.copyHistory);
+            if (entry) await copyRowsAsTsv(entry.rows);
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-del-history]');
+          if (delBtn) {
+            const idx = state.exportHistory.findIndex((h) => h.id === delBtn.dataset.delHistory);
+            if (idx !== -1) {
+              state.exportHistory.splice(idx, 1);
+              saveExportHistory();
+              updateHistoryFolderUI();
+              showToast('Đã xóa file khỏi thư mục.', 'info');
+            }
+          }
+        });
+      }
+
+      if (el.btnClearHistory) {
+        el.btnClearHistory.addEventListener('click', () => {
+          state.exportHistory = [];
+          state.lastRows = [];
+          state.lastFileName = '';
+          saveExportHistory();
+          saveLastRows();
+          el.resultBanner.classList.add('hidden');
+          updateHistoryFolderUI();
+          showToast('Đã dọn sạch thư mục File đã xuất.', 'info');
         });
       }
 
@@ -3860,8 +4441,9 @@ QUY TẮC BẮT BUỘC:
         const fileName = buildExportFileName(el.filePrefixInput.value);
         state.lastFileName = fileName;
         exportRowsToStyledExcel(state.lastRows, fileName);
-        updateResultBanner(true);
-        showToast(`Đã tải ${rows.length} dòng (đầu số ${state.phonePrefixMode}).`, 'success');
+        addExportToHistory({ fileName, rows: state.lastRows });
+        el.resultBanner.classList.add('hidden');
+        showToast(`Đã tải ${rows.length} dòng và cất vào thư mục "File đã xuất".`, 'success');
       });
 
       el.btnCopyTsv.addEventListener('click', async () => {
@@ -3895,7 +4477,8 @@ QUY TẮC BẮT BUỘC:
         } catch {}
         updateDefaultLocUI();
         updateMergeQueueUI();
-        if (state.lastRows.length > 0) updateResultBanner(false);
+        updateHistoryFolderUI();
+        if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       }
 
       if (el.chkDefaultLocEnabled) el.chkDefaultLocEnabled.addEventListener('change', persistDefaultLocation);
@@ -3903,7 +4486,55 @@ QUY TẮC BẮT BUỘC:
         if (inp) inp.addEventListener('input', persistDefaultLocation);
       });
 
-      el.accSettingsPanel.addEventListener('click', (e) => {
+      // Khóa bảo vệ Key AI & Sao chép dự phòng Key 1 chạm
+      if (el.btnToggleKeyLock) {
+        el.btnToggleKeyLock.addEventListener('click', () => {
+          setKeysUnlocked(!state.keysUnlocked);
+          if (state.keysUnlocked) {
+            showToast('Đã mở khóa khu vực Key — nhớ bấm "Lưu & Khóa bảo vệ" sau khi chỉnh xong!', 'info');
+          } else {
+            showToast('Đã khóa bảo vệ khu vực Key AI.', 'success');
+          }
+        });
+      }
+
+      if (el.btnBackupKeys) {
+        el.btnBackupKeys.addEventListener('click', async () => {
+          const text = buildKeysBackupText(getConfiguredKeys());
+          if (!text) {
+            showToast('Chưa có API Key nào được lưu để sao chép.', 'warn');
+            return;
+          }
+          try {
+            await copyTextToClipboard(text);
+            showToast('Đã sao chép toàn bộ API Key! Hãy dán cất vào Ghi chú hoặc Zalo Cloud để dự phòng.', 'success');
+          } catch {
+            showToast('Trình duyệt chặn sao chép — hãy mở khóa để copy thủ công.', 'warn');
+          }
+        });
+      }
+
+      el.accSettingsPanel.addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-copy-provider]');
+        if (copyBtn) {
+          const p = copyBtn.dataset.copyProvider;
+          let raw = '';
+          let label = '';
+          if (p === 'gemini') { raw = parseKeyList(el.geminiKeysInput.value).join('\n'); label = 'Google Gemini'; }
+          else if (p === 'groq') { raw = el.groqKeyInput.value.trim(); label = 'Groq'; }
+          else if (p === 'openrouter') { raw = el.openrouterKeyInput.value.trim(); label = 'OpenRouter'; }
+          if (!raw) {
+            showToast(`Chưa có Key ${label} để sao chép.`, 'warn');
+            return;
+          }
+          try {
+            await copyTextToClipboard(raw);
+            showToast(`Đã sao chép Key ${label}!`, 'success');
+          } catch {
+            showToast('Không thể sao chép tự động.', 'warn');
+          }
+          return;
+        }
         const guideBtn = e.target.closest('[data-toggle-guide]');
         if (guideBtn) {
           const box = document.getElementById(guideBtn.dataset.toggleGuide);
@@ -3958,26 +4589,34 @@ QUY TẮC BẮT BUỘC:
           showToast('Vui lòng dán ít nhất 1 API Key trước khi lưu.', 'warn');
           return;
         }
+        setKeysUnlocked(false);
         setActiveTab('scan');
         clearError();
-        showToast('Đã lưu danh sách API Key dự phòng!', 'success');
+        showToast('Đã lưu & khóa bảo vệ bộ API Key!', 'success');
       });
 
       el.btnCheckAllKeys.addEventListener('click', async () => {
         if (state.isCheckingKeys) return;
-        const res = saveKeysFromInputs();
-        if (!res.saved) {
-          showToast('Vui lòng dán ít nhất 1 API Key trước khi kiểm tra.', 'warn');
+        let keysToCheck = getConfiguredKeys();
+        if (state.keysUnlocked) {
+          const res = saveKeysFromInputs();
+          if (!res.saved) {
+            showToast('Vui lòng dán ít nhất 1 API Key trước khi kiểm tra.', 'warn');
+            return;
+          }
+          keysToCheck = res.keys;
+        } else if (!keysToCheck.gemini.length && !keysToCheck.groq && !keysToCheck.openrouter) {
+          showToast('Chưa có API Key nào để kiểm tra.', 'warn');
           return;
         }
-        const check = await checkAllProviderKeys({ keys: res.keys });
+        const check = await checkAllProviderKeys({ keys: keysToCheck });
         const vals = Object.values(check.results || {});
         const hasInvalid = vals.some((v) => v.state === 'invalid');
         const hasQuota = vals.some((v) => v.state === 'quota');
         const allOk = vals.length > 0 && vals.every((v) => v.state === 'ok');
 
         if (hasInvalid) {
-          showToast('Có AI bị lỗi/hết hạn Key — hãy cập nhật mục màu đỏ!', 'warn');
+          showToast('Có AI bị lỗi/hết hạn Key — hãy mở khóa cập nhật mục màu đỏ!', 'warn');
         } else if (allOk) {
           showToast(`Cả ${vals.length} hãng AI đều hợp lệ và sẵn sàng!`, 'success');
         } else if (hasQuota) {
@@ -3987,7 +4626,18 @@ QUY TẮC BẮT BUỘC:
         }
       });
 
+      // Xóa hết Key yêu cầu bấm xác nhận 2 lần (trong 5 giây) để chống xóa nhầm tuyệt đối
       el.btnDeleteAllKeys.addEventListener('click', () => {
+        if (!state.deleteKeysArmed) {
+          state.deleteKeysArmed = true;
+          el.btnDeleteAllKeys.textContent = 'Bấm lần nữa để xóa?';
+          el.btnDeleteAllKeys.classList.add('confirming');
+          showToast('Bấm thêm 1 lần nữa trong 5 giây để xác nhận xóa (nên Sao chép dự phòng trước!).', 'warn');
+          if (state.deleteKeysTimer) clearTimeout(state.deleteKeysTimer);
+          state.deleteKeysTimer = setTimeout(() => resetDeleteKeysArm(), 5000);
+          return;
+        }
+        resetDeleteKeysArm();
         try {
           localStorage.removeItem(STORAGE_KEYS.GEMINI_KEYS);
           localStorage.removeItem(STORAGE_KEYS.GROQ_KEY);
@@ -3998,6 +4648,7 @@ QUY TẮC BẮT BUỘC:
         el.geminiKeysInput.value = '';
         el.groqKeyInput.value = '';
         el.openrouterKeyInput.value = '';
+        setKeysUnlocked(true);
         updateSettingsUI();
         showToast('Đã xóa toàn bộ API Key.', 'info');
       });
@@ -4019,19 +4670,22 @@ QUY TẮC BẮT BUỘC:
       el.chkSkipNoPhone.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.SKIP_NO_PHONE, el.chkSkipNoPhone.checked ? '1' : '0'); } catch {}
         updateMergeQueueUI();
-        if (state.lastRows.length > 0) updateResultBanner(false);
+        updateHistoryFolderUI();
+        if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       });
       if (el.chkNormalizeCrops) {
         el.chkNormalizeCrops.addEventListener('change', () => {
           try { localStorage.setItem(STORAGE_KEYS.NORMALIZE_CROPS, el.chkNormalizeCrops.checked ? '1' : '0'); } catch {}
           updateMergeQueueUI();
-          if (state.lastRows.length > 0) updateResultBanner(false);
+          updateHistoryFolderUI();
+          if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
         });
       }
       el.chkIncludeNoteCol.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.INCLUDE_NOTE_COL, el.chkIncludeNoteCol.checked ? '1' : '0'); } catch {}
         updateMergeQueueUI();
-        if (state.lastRows.length > 0) updateResultBanner(false);
+        updateHistoryFolderUI();
+        if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       });
 
       const closeModal = () => {
@@ -4053,8 +4707,9 @@ QUY TẮC BẮT BUỘC:
           const fileName = state.lastFileName || buildExportFileName(el.filePrefixInput.value);
           try {
             exportRowsToStyledExcel(state.lastRows, fileName);
-            updateResultBanner(true);
-            showToast('Đã quét xong khi chạy nền — đang tải file Excel!', 'success');
+            addExportToHistory({ fileName, rows: state.lastRows });
+            el.resultBanner.classList.add('hidden');
+            showToast('Đã quét xong khi chạy nền — đang tải file Excel và cất vào "File đã xuất"!', 'success');
           } catch {
             updateResultBanner(false);
           }
@@ -4124,16 +4779,33 @@ QUY TẮC BẮT BUỘC:
 
           state.lastRows = loadLastRows();
           state.lastFileName = localStorage.getItem(STORAGE_KEYS.LAST_FILENAME) || '';
+
+          state.exportHistory = loadExportHistory();
+          // Tự động cất gọn kết quả cũ từ bản v4.1 trở về trước vào thư mục "File đã xuất" để trang chính luôn sạch thoáng
+          if (state.exportHistory.length === 0 && state.lastRows.length > 0) {
+            state.exportHistory = [{
+              id: generateId(),
+              fileName: state.lastFileName || buildExportFileName(el.filePrefixInput.value),
+              exportedAt: Date.now(),
+              prefixMode: state.phonePrefixMode,
+              usedProviders: [],
+              rows: state.lastRows.slice(),
+            }];
+            saveExportHistory();
+          }
         } catch {
           setPhonePrefixMode('0', false);
           setMergeMode(false, false);
         }
 
+        const hasAnyKey = keys.gemini.length > 0 || Boolean(keys.groq) || Boolean(keys.openrouter);
+        // Nếu đã cài Key -> mặc định KHÓA bảo vệ chống bấm nhầm; chưa có Key -> mở sẵn để dán lần đầu
+        setKeysUnlocked(!hasAnyKey);
         setActiveTab('scan');
         updateSettingsUI();
         updateMergeQueueUI();
+        updateHistoryFolderUI();
         updateActionButtons();
-        if (state.lastRows.length > 0) updateResultBanner(false);
 
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
@@ -4142,9 +4814,10 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      window.__FarmerOcrV40 = {
+      window.__AgriSheetAI = {
         state,
         MAX_IMAGES_PER_BATCH,
+        MAX_EXPORT_HISTORY,
         parseKeyList,
         buildExecutionChain,
         callMultiAIWithFailover,
@@ -4153,6 +4826,11 @@ QUY TẮC BẮT BUỘC:
         setProviderStatus,
         setActiveTab,
         setMergeMode,
+        setHistoryFolderOpen,
+        addExportToHistory,
+        updateHistoryFolderUI,
+        setKeysUnlocked,
+        buildKeysBackupText,
         getMergedQueueRows,
         updateMergeQueueUI,
         updateDefaultLocUI,
@@ -4185,6 +4863,7 @@ QUY TẮC BẮT BUỘC:
         buildStyledWorkbook,
         copyRowsAsTsv,
       };
+      window.__FarmerOcrV40 = window.__AgriSheetAI;
 
       initApp();
     })();
