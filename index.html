@@ -1197,6 +1197,105 @@
       padding: 6px 10px;
       border-radius: 8px;
     }
+
+    /* Danh sách tổng (IndexedDB) & Modal chuyển đợt */
+    .master-folder-icon {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+    }
+    .master-count-pill {
+      background: #1D4ED8;
+    }
+    .master-top-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .master-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .master-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .master-status-pill.pending {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+    .master-status-pill.verified {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+    .batch-code-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1E40AF;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 4px;
+    }
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dialog-backdrop.hidden { display: none !important; }
+    .dialog-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dialog-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .dialog-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+    .dialog-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: #FFE4E6; }
   </style>
 </head>
 <body>
@@ -1217,7 +1316,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge">v4.2</span>
+            <span class="version-badge">v4.3</span>
           </div>
           <p class="brand-sub">Số hóa danh sách nông dân</p>
         </div>
@@ -1431,13 +1530,54 @@
 
         <div id="historyFolderPanel" class="history-folder-panel hidden">
           <p class="excel-legend">
-            Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán, trùng hoặc thiếu/thừa số; <strong>dòng vàng nhạt</strong> = dòng chữ mờ cần đối chiếu.
+            Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán hoặc thiếu/thừa số; <strong>chữ đỏ (Duplicate Values)</strong> = SĐT trùng (sửa/xóa trong Excel tự trở về màu gốc); <strong>dòng vàng nhạt</strong> = dòng chữ mờ.
           </p>
           <div class="history-panel-bar">
-            <span>Lưu tối đa 10 đợt gần nhất trên máy</span>
+            <span>Lưu tối đa 10 đợt gần nhất (quá 10 tự chuyển vào Tổng)</span>
             <button id="btnClearHistory" type="button" class="link-danger">Dọn thư mục</button>
           </div>
           <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- Danh sách tổng (IndexedDB): lưu dài hạn, nhập .xlsx đã sửa, sao lưu & khôi phục -->
+      <section id="masterFolderBox" class="history-folder-card">
+        <button id="btnToggleMasterFolder" type="button" class="history-folder-btn" aria-expanded="false" aria-controls="masterFolderPanel">
+          <div class="history-folder-left">
+            <span class="history-folder-icon master-folder-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+                <path d="M3 12a9 3 0 0 0 18 0" />
+              </svg>
+            </span>
+            <div style="min-width:0;flex:1;">
+              <div class="history-folder-title-row">
+                <span class="history-folder-title">Danh sách tổng</span>
+                <span id="masterCountBadge" class="history-count-pill master-count-pill">0</span>
+              </div>
+              <p id="masterFolderSub" class="history-folder-sub">Chưa có đợt nào — lưu an toàn dài hạn trên máy</p>
+            </div>
+          </div>
+          <span id="masterFolderChevron" class="history-folder-chevron">Mở ▾</span>
+        </button>
+
+        <div id="masterFolderPanel" class="history-folder-panel hidden">
+          <div class="master-top-actions">
+            <button id="btnExportMasterExcel" type="button" class="btn btn-primary btn-sm" disabled>
+              Xuất Excel tổng (0 dòng)
+            </button>
+            <div class="master-sub-actions">
+              <button id="btnBackupMasterJson" type="button" class="btn btn-outline btn-xs" disabled>Sao lưu (.json)</button>
+              <button id="btnRestoreMasterJson" type="button" class="btn btn-outline btn-xs">Khôi phục (.json)</button>
+            </div>
+          </div>
+          <p class="excel-legend" style="margin:0;">
+            Đợt quá 10 trong <strong>File đã xuất</strong> tự động lưu vào đây ở trạng thái <strong>Chưa đối chiếu</strong>. Bạn có thể bấm <strong>Nhập .xlsx đã sửa</strong> để cập nhật đúng đợt đó thành <strong>Đã đối chiếu</strong>.
+          </p>
+          <div id="masterBatchList" class="history-list"></div>
+          <input id="importMasterXlsxInput" type="file" accept=".xlsx,.xls" class="hidden" />
+          <input id="restoreMasterJsonInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
       </section>
     </div>
@@ -1526,8 +1666,19 @@
 
             <label class="toggle-row">
               <span class="toggle-text">
+                Xuất thêm địa chỉ mới (NQ 1663)
+                <span class="toggle-sub">Thêm 2 cột "Xã mới", "Tỉnh mới" ngay sau cột Tỉnh (giữ nguyên cột cũ)</span>
+              </span>
+              <span class="switch">
+                <input id="chkExportNewAddr" type="checkbox" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-text">
                 Xuất kèm cột "Kiểm tra / Ghi chú SĐT"
-                <span class="toggle-sub">Ghi rõ lý do tô vàng, đổi đầu số, số bị trùng</span>
+                <span class="toggle-sub">Ghi rõ lý do tô vàng, đổi đầu số, trùng dòng/đợt &amp; địa chỉ</span>
               </span>
               <span class="switch">
                 <input id="chkIncludeNoteCol" type="checkbox" checked />
@@ -1713,7 +1864,7 @@
     </div>
 
     <p class="footer-note">
-      AgriSheet AI v4.2 · Thư mục File đã xuất · Khóa bảo vệ Key AI · Gộp nhiều đợt → 1 file Excel.
+      AgriSheet AI v4.3 · Chuẩn hóa địa chỉ NQ 1663 · Danh sách tổng IndexedDB · Cảnh báo SĐT trùng Excel gốc.
     </p>
   </main>
 
@@ -1724,6 +1875,19 @@
       <button id="btnCloseImageModal" type="button" class="modal-close" aria-label="Đóng">✕</button>
     </div>
     <img id="modalImagePreview" src="" alt="Ảnh phóng to" class="modal-img" />
+  </div>
+
+  <!-- Modal xác nhận chuyển vào Danh sách tổng khi xóa lẻ hoặc Dọn thư mục -->
+  <div id="transferModal" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+    <div class="dialog-card">
+      <h3 id="transferModalTitle" class="dialog-title">Chuyển vào Danh sách tổng?</h3>
+      <p id="transferModalDesc" class="dialog-desc">Bạn có muốn lưu đợt này vào Danh sách tổng (lưu dài hạn trên máy) trước khi xóa khỏi "File đã xuất" không?</p>
+      <div class="dialog-actions">
+        <button id="btnTransferAndDelete" type="button" class="btn btn-primary btn-sm">Chuyển vào Danh sách tổng</button>
+        <button id="btnDeleteWithoutTransfer" type="button" class="btn btn-danger-soft btn-sm">Xóa hẳn (không lưu vào tổng)</button>
+        <button id="btnCancelTransfer" type="button" class="btn btn-outline btn-sm">Hủy</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast -->
@@ -1746,6 +1910,7 @@
         PHONE_PREFIX: 'farmer_ocr_phone_prefix_mode', // '0' | '84'
         SKIP_NO_PHONE: 'farmer_ocr_skip_no_phone',
         NORMALIZE_CROPS: 'farmer_ocr_normalize_crops',
+        EXPORT_NEW_ADDR: 'farmer_ocr_export_new_addr_v43',
         INCLUDE_NOTE_COL: 'farmer_ocr_include_note_col',
         DEFAULT_LOC_ENABLED: 'farmer_ocr_default_loc_enabled',
         DEFAULT_LOC_DATA: 'farmer_ocr_default_loc_data',
@@ -1756,6 +1921,10 @@
         LAST_FILENAME: 'farmer_ocr_last_filename_v35',
         KEY_STATUS: 'farmer_ocr_key_status_v34',
       };
+
+      const MASTER_DB_NAME = 'AgriSheetAI_DB';
+      const MASTER_DB_VERSION = 1;
+      const MASTER_STORE_NAME = 'master_batches';
 
       const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
       const GEMINI_FALLBACK_MODELS = [
@@ -1832,8 +2001,12 @@ QUY TẮC BẮT BUỘC:
         phonePrefixMode: '0',
         mergeMode: false,
         mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
-        exportHistory: [], // [{ id, fileName, exportedAt, prefixMode, usedProviders, rows }]
+        exportHistory: [], // [{ id, batchId, fileName, exportedAt, prefixMode, usedProviders, rows }]
         historyOpen: false,
+        masterBatches: [], // [{ batchId, fileName, exportedAt, transferredAt, updatedAt, status, prefixMode, usedProviders, rows }]
+        masterOpen: false,
+        pendingTransferAction: null, // { type: 'single'|'clear', entryId?: string }
+        pendingImportBatchId: '',
         keysUnlocked: false,
         deleteKeysArmed: false,
         deleteKeysTimer: null,
@@ -1899,6 +2072,24 @@ QUY TẮC BẮT BUỘC:
         historyFolderPanel: document.getElementById('historyFolderPanel'),
         btnClearHistory: document.getElementById('btnClearHistory'),
         historyList: document.getElementById('historyList'),
+        masterFolderBox: document.getElementById('masterFolderBox'),
+        btnToggleMasterFolder: document.getElementById('btnToggleMasterFolder'),
+        masterCountBadge: document.getElementById('masterCountBadge'),
+        masterFolderSub: document.getElementById('masterFolderSub'),
+        masterFolderChevron: document.getElementById('masterFolderChevron'),
+        masterFolderPanel: document.getElementById('masterFolderPanel'),
+        btnExportMasterExcel: document.getElementById('btnExportMasterExcel'),
+        btnBackupMasterJson: document.getElementById('btnBackupMasterJson'),
+        btnRestoreMasterJson: document.getElementById('btnRestoreMasterJson'),
+        masterBatchList: document.getElementById('masterBatchList'),
+        importMasterXlsxInput: document.getElementById('importMasterXlsxInput'),
+        restoreMasterJsonInput: document.getElementById('restoreMasterJsonInput'),
+        transferModal: document.getElementById('transferModal'),
+        transferModalTitle: document.getElementById('transferModalTitle'),
+        transferModalDesc: document.getElementById('transferModalDesc'),
+        btnTransferAndDelete: document.getElementById('btnTransferAndDelete'),
+        btnDeleteWithoutTransfer: document.getElementById('btnDeleteWithoutTransfer'),
+        btnCancelTransfer: document.getElementById('btnCancelTransfer'),
         errorBanner: document.getElementById('errorBanner'),
         errorTitle: document.getElementById('errorTitle'),
         errorMessage: document.getElementById('errorMessage'),
@@ -1940,6 +2131,7 @@ QUY TẮC BẮT BUỘC:
         fileNamePreview: document.getElementById('fileNamePreview'),
         chkSkipNoPhone: document.getElementById('chkSkipNoPhone'),
         chkNormalizeCrops: document.getElementById('chkNormalizeCrops'),
+        chkExportNewAddr: document.getElementById('chkExportNewAddr'),
         chkIncludeNoteCol: document.getElementById('chkIncludeNoteCol'),
         imageModal: document.getElementById('imageModal'),
         modalImageTitle: document.getElementById('modalImageTitle'),
@@ -2264,30 +2456,69 @@ QUY TẮC BẮT BUỘC:
         return p;
       }
 
+      /** Chuyển mọi SĐT (0, 84, +84, 11 số cũ, có dấu cách/chấm) về 1 khóa chuẩn duy nhất để so trùng chính xác */
+      function canonicalPhoneKey(rawPhone) {
+        const res = normalizeVietnamPhone(rawPhone);
+        return String(res.so_dien_thoai || '').trim();
+      }
+
+      /** Phát hiện SĐT trùng theo khóa chuẩn hóa (0 và 84 là một). KHÔNG tự xóa, ghi rõ trùng dòng nào / đợt nào. */
       function annotateDuplicatePhones(rows) {
-        const firstSeen = new Map();
+        const groups = new Map();
         rows.forEach((r, idx) => {
           r.trung_voi_dong = 0;
-          const p = String(r.so_dien_thoai || '').trim();
-          if (p.length >= 9) {
-            if (firstSeen.has(p)) {
-              r.trung_voi_dong = firstSeen.get(p);
-              // Khi phát hiện trùng SĐT -> tự chuyển sang trạng thái suy đoán/cần kiểm tra (tô vàng)
-              r.sdt_can_kiem_tra = true;
-            } else {
-              firstSeen.set(p, idx + 1);
-            }
+          r.trung_voi_dot = '';
+          r.trung_ghi_chu = '';
+          r.is_duplicate = false;
+          const key = canonicalPhoneKey(r.so_dien_thoai);
+          if (key.length >= 9) {
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push({ rowNum: idx + 1, batchCode: String(r._batchId || '').trim(), row: r });
           }
+        });
+
+        groups.forEach((entries) => {
+          if (entries.length < 2) return;
+          const first = entries[0];
+          entries.forEach((entry, i) => {
+            const others = entries.filter((_, j) => j !== i);
+            const firstOther = others[0];
+            entry.row.is_duplicate = true;
+            // Giữ tương thích: dòng lặp từ lần 2 trở đi trỏ về dòng xuất hiện đầu tiên
+            entry.row.trung_voi_dong = i > 0 ? first.rowNum : 0;
+            entry.row.trung_voi_dot = i > 0 ? first.batchCode : (firstOther?.batchCode || '');
+            const refList = others.slice(0, 4).map((o) =>
+              o.batchCode ? `dòng #${o.rowNum} (Đợt ${o.batchCode})` : `dòng #${o.rowNum}`
+            );
+            const extra = others.length > 4 ? ` +${others.length - 4} dòng khác` : '';
+            entry.row.trung_ghi_chu = `SĐT trùng ${refList.join(', ')}${extra}`;
+          });
         });
       }
 
       function buildRowWarningNotes(row) {
         const notes = [];
         if (row.da_chuyen_dau_so) notes.push(row.so_cu ? `Đổi từ ${row.so_cu}` : 'Đã đổi đầu số cũ');
-        if (row.sdt_can_kiem_tra || row.trung_voi_dong > 0) notes.push('SĐT chữ mờ/suy đoán');
-        if (row.trung_voi_dong > 0) notes.push(`Số bị trùng dòng #${row.trung_voi_dong}`);
+        if (row.sdt_can_kiem_tra) notes.push('SĐT chữ mờ/suy đoán');
+        if (row.trung_ghi_chu) {
+          notes.push(row.trung_ghi_chu);
+        } else if (row.trung_voi_dong > 0) {
+          notes.push(
+            row.trung_voi_dot
+              ? `SĐT trùng dòng #${row.trung_voi_dong} (Đợt ${row.trung_voi_dot})`
+              : `SĐT trùng dòng #${row.trung_voi_dong}`
+          );
+        }
         if (row.sdt_sai_dinh_dang && row.ly_do_sai_dinh_dang) notes.push(row.ly_do_sai_dinh_dang);
         if (row.do_tin_cay === 'thap') notes.push('Dòng chữ mờ');
+        if (Array.isArray(row.dia_chi_ghi_chu) && row.dia_chi_ghi_chu.length > 0) {
+          row.dia_chi_ghi_chu.forEach((n) => {
+            if (n && !notes.includes(n)) notes.push(n);
+          });
+        }
+        if (row.nq1663_ghi_chu && !notes.includes(row.nq1663_ghi_chu)) {
+          notes.push(row.nq1663_ghi_chu);
+        }
         return notes;
       }
 
@@ -2311,19 +2542,719 @@ QUY TẮC BẮT BUỘC:
           .trim();
       }
 
+      /* =====================================================================
+         3B. CHUẨN HÓA ĐỊA CHỈ CỤC BỘ & BẢNG TRA CỨU NQ 1663/NQ-UBTVQH15 (102 XÃ/PHƯỜNG)
+         - 100% tra cứu cục bộ, KHÔNG gọi AI thêm, KHÔNG suy đoán.
+         - Không khớp hoặc mơ hồ -> giữ nguyên chữ gốc + ghi chú rõ ràng.
+      ===================================================================== */
+      const VN_PROVINCE_CANONICAL = {
+        'an giang': 'An Giang', 'ba ria - vung tau': 'Bà Rịa - Vũng Tàu', 'ba ria vung tau': 'Bà Rịa - Vũng Tàu',
+        'bac giang': 'Bắc Giang', 'bac kan': 'Bắc Kạn', 'bac lieu': 'Bạc Liêu', 'bac ninh': 'Bắc Ninh',
+        'ben tre': 'Bến Tre', 'binh dinh': 'Bình Định', 'binh duong': 'Bình Dương', 'binh phuoc': 'Bình Phước',
+        'binh thuan': 'Bình Thuận', 'ca mau': 'Cà Mau', 'can tho': 'Cần Thơ', 'cao bang': 'Cao Bằng',
+        'da nang': 'Đà Nẵng', 'dak lak': 'Đắk Lắk', 'daklak': 'Đắk Lắk', 'dac lac': 'Đắk Lắk',
+        'dak nong': 'Đắk Nông', 'daknong': 'Đắk Nông', 'dien bien': 'Điện Biên', 'dong nai': 'Đồng Nai',
+        'dong thap': 'Đồng Tháp', 'gia lai': 'Gia Lai', 'ha giang': 'Hà Giang', 'ha nam': 'Hà Nam',
+        'ha noi': 'Hà Nội', 'ha tinh': 'Hà Tĩnh', 'hai duong': 'Hải Dương', 'hai phong': 'Hải Phòng',
+        'hau giang': 'Hậu Giang', 'hoa binh': 'Hòa Bình', 'hung yen': 'Hưng Yên', 'khanh hoa': 'Khánh Hòa',
+        'kien giang': 'Kiên Giang', 'kon tum': 'Kon Tum', 'lai chau': 'Lai Châu', 'lam dong': 'Lâm Đồng',
+        'lang son': 'Lạng Sơn', 'lao cai': 'Lào Cai', 'long an': 'Long An', 'nam dinh': 'Nam Định',
+        'nghe an': 'Nghệ An', 'ninh binh': 'Ninh Bình', 'ninh thuan': 'Ninh Thuận', 'phu tho': 'Phú Thọ',
+        'phu yen': 'Phú Yên', 'quang binh': 'Quảng Bình', 'quang nam': 'Quảng Nam', 'quang ngai': 'Quảng Ngãi',
+        'quang ninh': 'Quảng Ninh', 'quang tri': 'Quảng Trị', 'soc trang': 'Sóc Trăng', 'son la': 'Sơn La',
+        'tay ninh': 'Tây Ninh', 'thai binh': 'Thái Bình', 'thai nguyen': 'Thái Nguyên', 'thanh hoa': 'Thanh Hóa',
+        'thua thien hue': 'Thừa Thiên Huế', 'hue': 'Huế', 'tien giang': 'Tiền Giang',
+        'ho chi minh': 'TP. Hồ Chí Minh', 'tp ho chi minh': 'TP. Hồ Chí Minh', 'tra vinh': 'Trà Vinh',
+        'tuyen quang': 'Tuyên Quang', 'vinh long': 'Vĩnh Long', 'vinh phuc': 'Vĩnh Phúc', 'yen bai': 'Yên Bái',
+      };
+
+      const VN_PROVINCE_ABBR_UNAMBIGUOUS = {
+        'dt': 'Đồng Tháp', 'd.t': 'Đồng Tháp', 'dthap': 'Đồng Tháp',
+        'tg': 'Tiền Giang', 't.g': 'Tiền Giang', 'tgiang': 'Tiền Giang',
+        'la': 'Long An', 'l.a': 'Long An',
+        'ag': 'An Giang', 'a.g': 'An Giang',
+        'vl': 'Vĩnh Long', 'v.l': 'Vĩnh Long',
+        'btre': 'Bến Tre', 'b.tre': 'Bến Tre',
+        'tv': 'Trà Vinh', 't.v': 'Trà Vinh',
+        'ct': 'Cần Thơ', 'tp ct': 'Cần Thơ', 'tp.ct': 'Cần Thơ',
+        'hgiang': 'Hậu Giang', 'h.giang': 'Hậu Giang',
+        'st': 'Sóc Trăng', 's.t': 'Sóc Trăng',
+        'bl': 'Bạc Liêu', 'b.l': 'Bạc Liêu',
+        'cm': 'Cà Mau', 'c.m': 'Cà Mau',
+        'kg': 'Kiên Giang', 'k.g': 'Kiên Giang',
+        'hcm': 'TP. Hồ Chí Minh', 'tphcm': 'TP. Hồ Chí Minh', 'tp.hcm': 'TP. Hồ Chí Minh', 'tp hcm': 'TP. Hồ Chí Minh', 'sg': 'TP. Hồ Chí Minh',
+        'brvt': 'Bà Rịa - Vũng Tàu', 'br-vt': 'Bà Rịa - Vũng Tàu',
+        'dnai': 'Đồng Nai', 'd.nai': 'Đồng Nai',
+        'bduong': 'Bình Dương', 'b.duong': 'Bình Dương',
+        'bp': 'Bình Phước', 'tninh': 'Tây Ninh', 't.ninh': 'Tây Ninh',
+        'ld': 'Lâm Đồng', 'dl': 'Đắk Lắk', 'gl': 'Gia Lai', 'kt': 'Kon Tum',
+        'hn': 'Hà Nội', 'tp hn': 'Hà Nội', 'tp.hn': 'Hà Nội', 'hp': 'Hải Phòng',
+      };
+
+      const VN_PROVINCE_ABBR_AMBIGUOUS = {
+        'bt': 'Bến Tre / Bình Thuận',
+        'hg': 'Hậu Giang / Hà Giang',
+        'dn': 'Đồng Nai / Đà Nẵng / Đắk Nông',
+        'bd': 'Bình Dương / Bình Định',
+        'tn': 'Tây Ninh / Thái Nguyên',
+        'qn': 'Quảng Nam / Quảng Ngãi / Quảng Ninh',
+        'qb': 'Quảng Bình',
+      };
+
       const VN_PROVINCE_SET = new Set([
-        'an giang', 'ba ria - vung tau', 'ba ria vung tau', 'brvt', 'bac giang', 'bac kan',
-        'bac lieu', 'bac ninh', 'ben tre', 'binh dinh', 'binh duong', 'binh phuoc', 'binh thuan',
-        'ca mau', 'can tho', 'tp can tho', 'cao bang', 'da nang', 'tp da nang', 'dak lak', 'daklak',
-        'dak nong', 'daknong', 'dien bien', 'dong nai', 'dong thap', 'gia lai', 'ha giang', 'ha nam',
-        'ha noi', 'tp ha noi', 'ha tinh', 'hai duong', 'hai phong', 'tp hai phong', 'hau giang',
-        'hoa binh', 'hung yen', 'khanh hoa', 'kien giang', 'kon tum', 'lai chau', 'lam dong',
-        'lang son', 'lao cai', 'long an', 'nam dinh', 'nghe an', 'ninh binh', 'ninh thuan',
-        'phu tho', 'phu yen', 'quang binh', 'quang nam', 'quang ngai', 'quang ninh', 'quang tri',
-        'soc trang', 'son la', 'tay ninh', 'thai binh', 'thai nguyen', 'thanh hoa',
-        'thua thien hue', 'hue', 'tp hue', 'tien giang', 'tp hcm', 'tphcm', 'ho chi minh',
-        'tp ho chi minh', 'hcm', 'tra vinh', 'tuyen quang', 'vinh long', 'vinh phuc', 'yen bai',
+        ...Object.keys(VN_PROVINCE_CANONICAL),
+        ...Object.keys(VN_PROVINCE_ABBR_UNAMBIGUOUS),
+        'tp can tho', 'tp da nang', 'tp ha noi', 'tp hai phong', 'tp hue',
       ]);
+
+      // Toàn bộ 102 xã/phường tỉnh Đồng Tháp mới theo Nghị quyết 1663/NQ-UBTVQH15 (16/06/2025)
+      // Mỗi phần tử: [Tên ĐVHC mới, [[Tên ĐVHC cũ, Huyện/TX/TP cũ, Tỉnh cũ ('dt'|'tg')], ...]]
+      const NQ1663_UNITS = [
+        // --- ĐỒNG THÁP CŨ (Khoản 1–38 & 92–98: 45 đơn vị) ---
+        ['Xã Tân Hồng', [['Thị trấn Sa Rài', 'Tân Hồng', 'dt'], ['Bình Phú', 'Tân Hồng', 'dt'], ['Tân Công Chí', 'Tân Hồng', 'dt']]],
+        ['Xã Tân Thành', [['Thông Bình', 'Tân Hồng', 'dt'], ['Tân Thành A', 'Tân Hồng', 'dt']]],
+        ['Xã Tân Hộ Cơ', [['Tân Thành B', 'Tân Hồng', 'dt'], ['Tân Hộ Cơ', 'Tân Hồng', 'dt']]],
+        ['Xã An Phước', [['Tân Phước', 'Tân Hồng', 'dt'], ['An Phước', 'Tân Hồng', 'dt']]],
+        ['Xã Thường Phước', [['Thị trấn Thường Thới Tiền', 'Hồng Ngự', 'dt'], ['Thường Phước 1', 'Hồng Ngự', 'dt'], ['Thường Phước 2', 'Hồng Ngự', 'dt']]],
+        ['Xã Long Khánh', [['Long Khánh A', 'Hồng Ngự', 'dt'], ['Long Khánh B', 'Hồng Ngự', 'dt']]],
+        ['Xã Long Phú Thuận', [['Long Thuận', 'Hồng Ngự', 'dt'], ['Phú Thuận A', 'Hồng Ngự', 'dt']]],
+        ['Xã An Hòa', [['Phú Thành B', 'Tam Nông', 'dt'], ['An Hòa', 'Tam Nông', 'dt']]],
+        ['Xã Tam Nông', [['Phú Đức', 'Tam Nông', 'dt'], ['Phú Hiệp', 'Tam Nông', 'dt']]],
+        ['Xã Phú Thọ', [['Phú Thành A', 'Tam Nông', 'dt'], ['Phú Thọ', 'Tam Nông', 'dt']]],
+        ['Xã Tràm Chim', [['Thị trấn Tràm Chim', 'Tam Nông', 'dt'], ['Tân Công Sính', 'Tam Nông', 'dt']]],
+        ['Xã Phú Cường', [['Phú Cường', 'Tam Nông', 'dt'], ['Hòa Bình', 'Tam Nông', 'dt']]],
+        ['Xã An Long', [['An Phong', 'Thanh Bình', 'dt'], ['Phú Ninh', 'Tam Nông', 'dt'], ['An Long', 'Tam Nông', 'dt']]],
+        ['Xã Thanh Bình', [['Tân Mỹ', 'Thanh Bình', 'dt'], ['Tân Phú', 'Thanh Bình', 'dt'], ['Thị trấn Thanh Bình', 'Thanh Bình', 'dt']]],
+        ['Xã Tân Thạnh', [['Phú Lợi', 'Thanh Bình', 'dt']]],
+        ['Xã Bình Thành', [['Bình Thành', 'Thanh Bình', 'dt'], ['Bình Tấn', 'Thanh Bình', 'dt']]],
+        ['Xã Tân Long', [['Tân Bình', 'Thanh Bình', 'dt'], ['Tân Hòa', 'Thanh Bình', 'dt'], ['Tân Quới', 'Thanh Bình', 'dt'], ['Tân Huề', 'Thanh Bình', 'dt'], ['Tân Long', 'Thanh Bình', 'dt']]],
+        ['Xã Tháp Mười', [['Thị trấn Mỹ An', 'Tháp Mười', 'dt'], ['Mỹ An', 'Tháp Mười', 'dt'], ['Mỹ Hòa', 'Tháp Mười', 'dt']]],
+        ['Xã Thanh Mỹ', [['Phú Điền', 'Tháp Mười', 'dt'], ['Thanh Mỹ', 'Tháp Mười', 'dt']]],
+        ['Xã Mỹ Quí', [['Láng Biển', 'Tháp Mười', 'dt'], ['Mỹ Đông', 'Tháp Mười', 'dt'], ['Mỹ Quí', 'Tháp Mười', 'dt'], ['Mỹ Quý', 'Tháp Mười', 'dt']]],
+        ['Xã Đốc Binh Kiều', [['Tân Kiều', 'Tháp Mười', 'dt'], ['Đốc Binh Kiều', 'Tháp Mười', 'dt']]],
+        ['Xã Trường Xuân', [['Thạnh Lợi', 'Tháp Mười', 'dt'], ['Trường Xuân', 'Tháp Mười', 'dt']]],
+        ['Xã Phương Thịnh', [['Hưng Thạnh', 'Tháp Mười', 'dt'], ['Phương Thịnh', 'Cao Lãnh', 'dt']]],
+        ['Xã Phong Mỹ', [['Phong Mỹ', 'Cao Lãnh', 'dt']]],
+        ['Xã Ba Sao', [['Phương Trà', 'Cao Lãnh', 'dt'], ['Ba Sao', 'Cao Lãnh', 'dt']]],
+        ['Xã Mỹ Thọ', [['Thị trấn Mỹ Thọ', 'Cao Lãnh', 'dt'], ['Mỹ Hội', 'Cao Lãnh', 'dt'], ['Mỹ Xương', 'Cao Lãnh', 'dt'], ['Mỹ Thọ', 'Cao Lãnh', 'dt']]],
+        ['Xã Bình Hàng Trung', [['Tân Hội Trung', 'Cao Lãnh', 'dt'], ['Bình Hàng Tây', 'Cao Lãnh', 'dt'], ['Bình Hàng Trung', 'Cao Lãnh', 'dt']]],
+        ['Xã Mỹ Hiệp', [['Mỹ Long', 'Cao Lãnh', 'dt'], ['Bình Thạnh', 'Cao Lãnh', 'dt'], ['Mỹ Hiệp', 'Cao Lãnh', 'dt']]],
+        ['Xã Mỹ An Hưng', [['Tân Mỹ', 'Lấp Vò', 'dt'], ['Hội An Đông', 'Lấp Vò', 'dt'], ['Mỹ An Hưng A', 'Lấp Vò', 'dt'], ['Mỹ An Hưng B', 'Lấp Vò', 'dt']]],
+        ['Xã Tân Khánh Trung', [['Long Hưng A', 'Lấp Vò', 'dt'], ['Long Hưng B', 'Lấp Vò', 'dt'], ['Tân Khánh Trung', 'Lấp Vò', 'dt']]],
+        ['Xã Lấp Vò', [['Thị trấn Lấp Vò', 'Lấp Vò', 'dt'], ['Bình Thành', 'Lấp Vò', 'dt'], ['Vĩnh Thạnh', 'Lấp Vò', 'dt'], ['Bình Thạnh Trung', 'Lấp Vò', 'dt']]],
+        ['Xã Lai Vung', [['Tân Thành', 'Lai Vung', 'dt'], ['Tân Phước', 'Lai Vung', 'dt'], ['Định An', 'Lai Vung', 'dt'], ['Định Yên', 'Lai Vung', 'dt']]],
+        ['Xã Hòa Long', [['Thị trấn Lai Vung', 'Lai Vung', 'dt'], ['Long Hậu', 'Lai Vung', 'dt'], ['Long Thắng', 'Lai Vung', 'dt'], ['Hòa Long', 'Lai Vung', 'dt']]],
+        ['Xã Phong Hòa', [['Tân Hòa', 'Lai Vung', 'dt'], ['Định Hòa', 'Lai Vung', 'dt'], ['Vĩnh Thới', 'Lai Vung', 'dt'], ['Phong Hòa', 'Lai Vung', 'dt']]],
+        ['Xã Tân Dương', [['Tân Phú Đông', 'TP. Sa Đéc', 'dt'], ['Hòa Thành', 'Lai Vung', 'dt'], ['Tân Dương', 'Lai Vung', 'dt']]],
+        ['Xã Phú Hựu', [['Thị trấn Cái Tàu Hạ', 'Châu Thành', 'dt'], ['An Phú Thuận', 'Châu Thành', 'dt'], ['An Hiệp', 'Châu Thành', 'dt'], ['An Nhơn', 'Châu Thành', 'dt'], ['Phú Hựu', 'Châu Thành', 'dt']]],
+        ['Xã Tân Nhuận Đông', [['Hòa Tân', 'Châu Thành', 'dt'], ['An Khánh', 'Châu Thành', 'dt'], ['Tân Nhuận Đông', 'Châu Thành', 'dt']]],
+        ['Xã Tân Phú Trung', [['Tân Bình', 'Châu Thành', 'dt'], ['Tân Phú', 'Châu Thành', 'dt'], ['Phú Long', 'Châu Thành', 'dt'], ['Tân Phú Trung', 'Châu Thành', 'dt']]],
+        // --- TIỀN GIANG CŨ (Khoản 39–91: 53 xã) ---
+        ['Xã Tân Phú', [['Tân Hội', 'TX. Cai Lậy', 'tg'], ['Tân Phú', 'TX. Cai Lậy', 'tg'], ['Mỹ Hạnh Đông', 'TX. Cai Lậy', 'tg']]],
+        ['Xã Thanh Hưng', [['Tân Thanh', 'Cái Bè', 'tg'], ['Tân Hưng', 'Cái Bè', 'tg'], ['An Thái Trung', 'Cái Bè', 'tg']]],
+        ['Xã An Hữu', [['Hòa Hưng', 'Cái Bè', 'tg'], ['Mỹ Lương', 'Cái Bè', 'tg'], ['An Hữu', 'Cái Bè', 'tg']]],
+        ['Xã Mỹ Lợi', [['An Thái Đông', 'Cái Bè', 'tg'], ['Mỹ Lợi A', 'Cái Bè', 'tg'], ['Mỹ Lợi B', 'Cái Bè', 'tg']]],
+        ['Xã Mỹ Đức Tây', [['Thiện Trí', 'Cái Bè', 'tg'], ['Mỹ Đức Đông', 'Cái Bè', 'tg'], ['Mỹ Đức Tây', 'Cái Bè', 'tg']]],
+        ['Xã Mỹ Thiện', [['Mỹ Tân', 'Cái Bè', 'tg'], ['Mỹ Trung', 'Cái Bè', 'tg'], ['Thiện Trung', 'Cái Bè', 'tg']]],
+        ['Xã Hậu Mỹ', [['Hậu Mỹ Bắc A', 'Cái Bè', 'tg'], ['Hậu Mỹ Bắc B', 'Cái Bè', 'tg'], ['Hậu Mỹ Trinh', 'Cái Bè', 'tg']]],
+        ['Xã Hội Cư', [['Mỹ Hội', 'Cái Bè', 'tg'], ['An Cư', 'Cái Bè', 'tg'], ['Hậu Thành', 'Cái Bè', 'tg'], ['Hậu Mỹ Phú', 'Cái Bè', 'tg']]],
+        ['Xã Cái Bè', [['Thị trấn Cái Bè', 'Cái Bè', 'tg'], ['Đông Hòa Hiệp', 'Cái Bè', 'tg'], ['Hòa Khánh', 'Cái Bè', 'tg']]],
+        ['Xã Mỹ Thành', [['Phú Nhuận', 'Cai Lậy', 'tg'], ['Mỹ Thành Bắc', 'Cai Lậy', 'tg'], ['Mỹ Thành Nam', 'Cai Lậy', 'tg']]],
+        ['Xã Thạnh Phú', [['Phú Cường', 'Cai Lậy', 'tg'], ['Thạnh Lộc', 'Cai Lậy', 'tg']]],
+        ['Xã Bình Phú', [['Thị trấn Bình Phú', 'Cai Lậy', 'tg'], ['Phú An', 'Cai Lậy', 'tg'], ['Cẩm Sơn', 'Cai Lậy', 'tg']]],
+        ['Xã Hiệp Đức', [['Tân Phong', 'Cai Lậy', 'tg'], ['Hội Xuân', 'Cai Lậy', 'tg'], ['Hiệp Đức', 'Cai Lậy', 'tg']]],
+        ['Xã Long Tiên', [['Mỹ Long', 'Cai Lậy', 'tg'], ['Long Trung', 'Cai Lậy', 'tg'], ['Long Tiên', 'Cai Lậy', 'tg']]],
+        ['Xã Ngũ Hiệp', [['Tam Bình', 'Cai Lậy', 'tg'], ['Ngũ Hiệp', 'Cai Lậy', 'tg']]],
+        ['Xã Tân Phước 1', [['Thị trấn Mỹ Phước', 'Tân Phước', 'tg'], ['Thạnh Mỹ', 'Tân Phước', 'tg'], ['Tân Hòa Đông', 'Tân Phước', 'tg']]],
+        ['Xã Tân Phước 2', [['Thạnh Tân', 'Tân Phước', 'tg'], ['Thạnh Hòa', 'Tân Phước', 'tg'], ['Tân Hòa Tây', 'Tân Phước', 'tg']]],
+        ['Xã Tân Phước 3', [['Phước Lập', 'Tân Phước', 'tg'], ['Tân Lập 1', 'Tân Phước', 'tg'], ['Tân Lập 2', 'Tân Phước', 'tg']]],
+        ['Xã Hưng Thạnh', [['Hưng Thạnh', 'Tân Phước', 'tg'], ['Phú Mỹ', 'Tân Phước', 'tg'], ['Tân Hòa Thành', 'Tân Phước', 'tg']]],
+        ['Xã Tân Hương', [['Tân Lý Đông', 'Châu Thành', 'tg'], ['Tân Hội Đông', 'Châu Thành', 'tg'], ['Tân Hương', 'Châu Thành', 'tg']]],
+        ['Xã Châu Thành', [['Thị trấn Tân Hiệp', 'Châu Thành', 'tg'], ['Thân Cửu Nghĩa', 'Châu Thành', 'tg'], ['Long An', 'Châu Thành', 'tg']]],
+        ['Xã Long Hưng', [['Tam Hiệp', 'Châu Thành', 'tg'], ['Thạnh Phú', 'Châu Thành', 'tg'], ['Long Hưng', 'Châu Thành', 'tg']]],
+        ['Xã Long Định', [['Nhị Bình', 'Châu Thành', 'tg'], ['Đông Hòa', 'Châu Thành', 'tg'], ['Long Định', 'Châu Thành', 'tg']]],
+        ['Xã Bình Trưng', [['Điềm Hy', 'Châu Thành', 'tg'], ['Bình Trưng', 'Châu Thành', 'tg']]],
+        ['Xã Vĩnh Kim', [['Phú Phong', 'Châu Thành', 'tg'], ['Bàn Long', 'Châu Thành', 'tg'], ['Vĩnh Kim', 'Châu Thành', 'tg']]],
+        ['Xã Kim Sơn', [['Song Thuận', 'Châu Thành', 'tg'], ['Bình Đức', 'Châu Thành', 'tg'], ['Kim Sơn', 'Châu Thành', 'tg']]],
+        ['Xã Mỹ Tịnh An', [['Trung Hòa', 'Chợ Gạo', 'tg'], ['Hòa Tịnh', 'Chợ Gạo', 'tg'], ['Tân Bình Thạnh', 'Chợ Gạo', 'tg'], ['Mỹ Tịnh An', 'Chợ Gạo', 'tg']]],
+        ['Xã Lương Hòa Lạc', [['Thanh Bình', 'Chợ Gạo', 'tg'], ['Phú Kiết', 'Chợ Gạo', 'tg'], ['Lương Hòa Lạc', 'Chợ Gạo', 'tg']]],
+        ['Xã Tân Thuận Bình', [['Đăng Hưng Phước', 'Chợ Gạo', 'tg'], ['Quơn Long', 'Chợ Gạo', 'tg'], ['Tân Thuận Bình', 'Chợ Gạo', 'tg']]],
+        ['Xã Chợ Gạo', [['Thị trấn Chợ Gạo', 'Chợ Gạo', 'tg'], ['Long Bình Điền', 'Chợ Gạo', 'tg'], ['Song Bình', 'Chợ Gạo', 'tg']]],
+        ['Xã An Thạnh Thủy', [['Bình Phan', 'Chợ Gạo', 'tg'], ['Bình Phục Nhứt', 'Chợ Gạo', 'tg'], ['An Thạnh Thủy', 'Chợ Gạo', 'tg']]],
+        ['Xã Bình Ninh', [['Xuân Đông', 'Chợ Gạo', 'tg'], ['Hòa Định', 'Chợ Gạo', 'tg'], ['Bình Ninh', 'Chợ Gạo', 'tg']]],
+        ['Xã Vĩnh Bình', [['Thị trấn Vĩnh Bình', 'Gò Công Tây', 'tg'], ['Thạnh Nhựt', 'Gò Công Tây', 'tg'], ['Thạnh Trị', 'Gò Công Tây', 'tg']]],
+        ['Xã Đồng Sơn', [['Bình Nhì', 'Gò Công Tây', 'tg'], ['Đồng Thạnh', 'Gò Công Tây', 'tg'], ['Đồng Sơn', 'Gò Công Tây', 'tg']]],
+        ['Xã Phú Thành', [['Bình Phú', 'Gò Công Tây', 'tg'], ['Thành Công', 'Gò Công Tây', 'tg'], ['Yên Luông', 'Gò Công Tây', 'tg']]],
+        ['Xã Long Bình', [['Bình Tân', 'Gò Công Tây', 'tg'], ['Long Bình', 'Gò Công Tây', 'tg']]],
+        ['Xã Vĩnh Hựu', [['Long Vĩnh', 'Gò Công Tây', 'tg'], ['Vĩnh Hựu', 'Gò Công Tây', 'tg']]],
+        ['Xã Gò Công Đông', [['Tân Thành', 'Gò Công Đông', 'tg'], ['Tăng Hòa', 'Gò Công Đông', 'tg']]],
+        ['Xã Tân Điền', [['Bình Ân', 'Gò Công Đông', 'tg'], ['Tân Điền', 'Gò Công Đông', 'tg']]],
+        ['Xã Tân Hòa', [['Thị trấn Tân Hòa', 'Gò Công Đông', 'tg'], ['Phước Trung', 'Gò Công Đông', 'tg'], ['Bình Nghị', 'Gò Công Đông', 'tg']]],
+        ['Xã Tân Đông', [['Tân Phước', 'Gò Công Đông', 'tg'], ['Tân Tây', 'Gò Công Đông', 'tg'], ['Tân Đông', 'Gò Công Đông', 'tg']]],
+        ['Xã Gia Thuận', [['Thị trấn Vàm Láng', 'Gò Công Đông', 'tg'], ['Kiểng Phước', 'Gò Công Đông', 'tg'], ['Gia Thuận', 'Gò Công Đông', 'tg']]],
+        ['Xã Tân Thới', [['Tân Phú', 'Tân Phú Đông', 'tg'], ['Tân Thạnh', 'Tân Phú Đông', 'tg'], ['Tân Thới', 'Tân Phú Đông', 'tg']]],
+        ['Xã Tân Phú Đông', [['Phú Thạnh', 'Tân Phú Đông', 'tg'], ['Phú Đông', 'Tân Phú Đông', 'tg'], ['Phú Tân', 'Tân Phú Đông', 'tg']]],
+        // --- PHƯỜNG (Khoản 83–102: 20 phường) ---
+        ['Phường Mỹ Tho', [['Phường 1', 'TP. Mỹ Tho', 'tg'], ['Phường 2', 'TP. Mỹ Tho', 'tg'], ['Phường Tân Long', 'TP. Mỹ Tho', 'tg']]],
+        ['Phường Đạo Thạnh', [['Phường 4', 'TP. Mỹ Tho', 'tg'], ['Phường 5', 'TP. Mỹ Tho', 'tg'], ['Đạo Thạnh', 'TP. Mỹ Tho', 'tg']]],
+        ['Phường Mỹ Phong', [['Phường 9', 'TP. Mỹ Tho', 'tg'], ['Tân Mỹ Chánh', 'TP. Mỹ Tho', 'tg'], ['Mỹ Phong', 'TP. Mỹ Tho', 'tg']]],
+        ['Phường Thới Sơn', [['Phường 6', 'TP. Mỹ Tho', 'tg'], ['Thới Sơn', 'TP. Mỹ Tho', 'tg']]],
+        ['Phường Trung An', [['Phường 10', 'TP. Mỹ Tho', 'tg'], ['Phước Thạnh', 'TP. Mỹ Tho', 'tg'], ['Trung An', 'TP. Mỹ Tho', 'tg']]],
+        ['Phường Gò Công', [['Phường 1', 'TP. Gò Công', 'tg'], ['Phường 5', 'TP. Gò Công', 'tg'], ['Phường Long Hòa', 'TP. Gò Công', 'tg']]],
+        ['Phường Long Thuận', [['Phường 2', 'TP. Gò Công', 'tg'], ['Phường Long Thuận', 'TP. Gò Công', 'tg']]],
+        ['Phường Bình Xuân', [['Phường Long Chánh', 'TP. Gò Công', 'tg'], ['Bình Xuân', 'TP. Gò Công', 'tg']]],
+        ['Phường Sơn Qui', [['Phường Long Hưng', 'TP. Gò Công', 'tg'], ['Tân Trung', 'TP. Gò Công', 'tg'], ['Bình Đông', 'TP. Gò Công', 'tg']]],
+        ['Phường An Bình', [['Phường An Lộc', 'TP. Hồng Ngự', 'dt'], ['Phường An Bình A', 'TP. Hồng Ngự', 'dt'], ['Phường An Bình B', 'TP. Hồng Ngự', 'dt']]],
+        ['Phường Hồng Ngự', [['Phường An Thạnh', 'TP. Hồng Ngự', 'dt'], ['Bình Thạnh', 'TP. Hồng Ngự', 'dt'], ['Tân Hội', 'TP. Hồng Ngự', 'dt']]],
+        ['Phường Thường Lạc', [['Phường An Lạc', 'TP. Hồng Ngự', 'dt'], ['Thường Thới Hậu A', 'Hồng Ngự', 'dt'], ['Thường Lạc', 'Hồng Ngự', 'dt']]],
+        ['Phường Cao Lãnh', [['Phường 1', 'TP. Cao Lãnh', 'dt'], ['Phường 3', 'TP. Cao Lãnh', 'dt'], ['Phường 4', 'TP. Cao Lãnh', 'dt'], ['Phường 6', 'TP. Cao Lãnh', 'dt'], ['Phường Hòa Thuận', 'TP. Cao Lãnh', 'dt'], ['Hòa An', 'TP. Cao Lãnh', 'dt'], ['Tịnh Thới', 'TP. Cao Lãnh', 'dt'], ['Tân Thuận Tây', 'TP. Cao Lãnh', 'dt'], ['Tân Thuận Đông', 'TP. Cao Lãnh', 'dt']]],
+        ['Phường Mỹ Ngãi', [['Phường Mỹ Ngãi', 'TP. Cao Lãnh', 'dt'], ['Mỹ Tân', 'TP. Cao Lãnh', 'dt'], ['Tân Nghĩa', 'Cao Lãnh', 'dt']]],
+        ['Phường Mỹ Trà', [['Phường Mỹ Phú', 'TP. Cao Lãnh', 'dt'], ['Mỹ Trà', 'TP. Cao Lãnh', 'dt'], ['Nhị Mỹ', 'Cao Lãnh', 'dt'], ['An Bình', 'Cao Lãnh', 'dt']]],
+        ['Phường Sa Đéc', [['Phường 1', 'TP. Sa Đéc', 'dt'], ['Phường 2', 'TP. Sa Đéc', 'dt'], ['Phường 3', 'TP. Sa Đéc', 'dt'], ['Phường 4', 'TP. Sa Đéc', 'dt'], ['Phường An Hòa', 'TP. Sa Đéc', 'dt'], ['Phường Tân Quy Đông', 'TP. Sa Đéc', 'dt'], ['Tân Khánh Đông', 'TP. Sa Đéc', 'dt'], ['Tân Quy Tây', 'TP. Sa Đéc', 'dt']]],
+        ['Phường Mỹ Phước Tây', [['Phường 1', 'TX. Cai Lậy', 'tg'], ['Phường 3', 'TX. Cai Lậy', 'tg'], ['Mỹ Hạnh Trung', 'TX. Cai Lậy', 'tg'], ['Mỹ Phước Tây', 'TX. Cai Lậy', 'tg']]],
+        ['Phường Thanh Hòa', [['Phường 2', 'TX. Cai Lậy', 'tg'], ['Tân Bình', 'TX. Cai Lậy', 'tg'], ['Thanh Hòa', 'TX. Cai Lậy', 'tg']]],
+        ['Phường Cai Lậy', [['Phường 4', 'TX. Cai Lậy', 'tg'], ['Phường 5', 'TX. Cai Lậy', 'tg'], ['Long Khánh', 'TX. Cai Lậy', 'tg']]],
+        ['Phường Nhị Quý', [['Phường Nhị Mỹ', 'TX. Cai Lậy', 'tg'], ['Phú Quý', 'TX. Cai Lậy', 'tg'], ['Nhị Quý', 'TX. Cai Lậy', 'tg']]],
+      ];
+
+      // 3 xã bị tách trong toàn bộ Nghị quyết 1663/NQ-UBTVQH15 (xét theo ấp, không khớp thì ghi chú, tuyệt đối không đoán)
+      const NQ1663_SPLIT_COMMUNES = [
+        {
+          xaKey: 'phu thuan b',
+          xaName: 'Phú Thuận B',
+          huyenKey: 'hong ngu',
+          huyenName: 'Hồng Ngự',
+          prov: 'dt',
+          apMap: {
+            'phu loi a': 'Xã Long Phú Thuận',
+            'ap phu loi a': 'Xã Long Phú Thuận',
+            'phu loi b': 'Xã Long Phú Thuận',
+            'ap phu loi b': 'Xã Long Phú Thuận',
+            'phu trung': 'Xã Tân Long',
+            'ap phu trung': 'Xã Tân Long',
+          },
+          note: 'Xã bị tách (Phú Thuận B: Phú Lợi A/B → Xã Long Phú Thuận; Phú Trung → Xã Tân Long) — cần kiểm tra theo ấp',
+        },
+        {
+          xaKey: 'gao giong',
+          xaName: 'Gáo Giồng',
+          huyenKey: 'cao lanh',
+          huyenName: 'Cao Lãnh',
+          prov: 'dt',
+          apMap: {
+            '1': 'Xã Phú Cường', 'ap 1': 'Xã Phú Cường',
+            '2': 'Xã Phong Mỹ', 'ap 2': 'Xã Phong Mỹ',
+            '3': 'Xã Phong Mỹ', 'ap 3': 'Xã Phong Mỹ',
+            '4': 'Xã Phong Mỹ', 'ap 4': 'Xã Phong Mỹ',
+            '5': 'Xã Phong Mỹ', 'ap 5': 'Xã Phong Mỹ',
+            '6': 'Xã Phong Mỹ', 'ap 6': 'Xã Phong Mỹ',
+          },
+          note: 'Xã bị tách (Gáo Giồng: Ấp 1 → Xã Phú Cường; Ấp 2–6 → Xã Phong Mỹ) — cần kiểm tra theo ấp',
+        },
+        {
+          xaKey: 'tan thanh',
+          xaName: 'Tân Thạnh',
+          huyenKey: 'thanh binh',
+          huyenName: 'Thanh Bình',
+          prov: 'dt',
+          // Cổng TTĐT tỉnh Đồng Tháp: một phần ấp Nam thuộc Xã Thanh Bình, phần còn lại (gồm ấp Trung...) thuộc Xã Tân Thạnh
+          apMap: {
+            'trung': 'Xã Tân Thạnh',
+            'ap trung': 'Xã Tân Thạnh',
+          },
+          note: 'Xã bị tách (Tân Thạnh - Thanh Bình: một phần Ấp Nam → Xã Thanh Bình, phần còn lại → Xã Tân Thạnh) — cần kiểm tra theo ấp',
+        },
+      ];
+
+      // Danh sách huyện/TX/TP cũ của Đồng Tháp & Tiền Giang (phục vụ chuẩn hóa Huyện & viết tắt)
+      const NQ1663_DISTRICTS_CANONICAL = {
+        'tan hong': { name: 'Tân Hồng', prov: 'dt' },
+        'hong ngu': { name: 'Hồng Ngự', prov: 'dt' },
+        'tp hong ngu': { name: 'TP. Hồng Ngự', prov: 'dt' },
+        'tam nong': { name: 'Tam Nông', prov: 'dt' },
+        'thanh binh': { name: 'Thanh Bình', prov: 'dt' },
+        'thap muoi': { name: 'Tháp Mười', prov: 'dt' },
+        'cao lanh': { name: 'Cao Lãnh', prov: 'dt' },
+        'tp cao lanh': { name: 'TP. Cao Lãnh', prov: 'dt' },
+        'lap vo': { name: 'Lấp Vò', prov: 'dt' },
+        'lai vung': { name: 'Lai Vung', prov: 'dt' },
+        'tp sa dec': { name: 'TP. Sa Đéc', prov: 'dt' },
+        'sa dec': { name: 'TP. Sa Đéc', prov: 'dt' },
+        'chau thanh': { name: 'Châu Thành', prov: 'both' },
+        'cai be': { name: 'Cái Bè', prov: 'tg' },
+        'cai lay': { name: 'Cai Lậy', prov: 'tg' },
+        'tx cai lay': { name: 'TX. Cai Lậy', prov: 'tg' },
+        'tan phuoc': { name: 'Tân Phước', prov: 'tg' },
+        'cho gao': { name: 'Chợ Gạo', prov: 'tg' },
+        'go cong tay': { name: 'Gò Công Tây', prov: 'tg' },
+        'go cong dong': { name: 'Gò Công Đông', prov: 'tg' },
+        'tan phu dong': { name: 'Tân Phú Đông', prov: 'tg' },
+        'tp my tho': { name: 'TP. Mỹ Tho', prov: 'tg' },
+        'my tho': { name: 'TP. Mỹ Tho', prov: 'tg' },
+        'tp go cong': { name: 'TP. Gò Công', prov: 'tg' },
+        'go cong': { name: 'TP. Gò Công', prov: 'tg' },
+      };
+
+      const NQ1663_DISTRICT_ABBR = {
+        'th': 'Tân Hồng', 't.hong': 'Tân Hồng',
+        'h.hn': 'Hồng Ngự', 'h hn': 'Hồng Ngự',
+        'tp.hn': 'TP. Hồng Ngự', 'tp hn': 'TP. Hồng Ngự',
+        'tnong': 'Tam Nông', 't.nong': 'Tam Nông',
+        'tb': 'Thanh Bình', 't.binh': 'Thanh Bình',
+        'tm': 'Tháp Mười', 't.muoi': 'Tháp Mười',
+        'h.cl': 'Cao Lãnh', 'tp.cl': 'TP. Cao Lãnh', 'tp cl': 'TP. Cao Lãnh',
+        'lvo': 'Lấp Vò', 'l.vo': 'Lấp Vò',
+        'lvung': 'Lai Vung', 'l.vung': 'Lai Vung',
+        'sd': 'TP. Sa Đéc', 'tp.sd': 'TP. Sa Đéc', 'tp sd': 'TP. Sa Đéc',
+        'ct': 'Châu Thành', 'c.thanh': 'Châu Thành',
+        'cb': 'Cái Bè', 'c.be': 'Cái Bè',
+        'tx.cl': 'TX. Cai Lậy', 'tx cl': 'TX. Cai Lậy',
+        'tph': 'Tân Phước', 't.phuoc': 'Tân Phước',
+        'cg': 'Chợ Gạo', 'c.gao': 'Chợ Gạo',
+        'gct': 'Gò Công Tây', 'gc tay': 'Gò Công Tây',
+        'gcd': 'Gò Công Đông', 'gc dong': 'Gò Công Đông',
+        'tpd': 'Tân Phú Đông',
+        'mt': 'TP. Mỹ Tho', 'tp.mt': 'TP. Mỹ Tho', 'tp mt': 'TP. Mỹ Tho',
+        'tp.gc': 'TP. Gò Công', 'tp gc': 'TP. Gò Công',
+      };
+
+      const NQ1663_DISTRICT_AMBIGUOUS = {
+        'lv': 'Lấp Vò / Lai Vung',
+        'hn': 'Hồng Ngự / TP. Hồng Ngự',
+        'gc': 'TP. Gò Công / Gò Công Tây / Gò Công Đông',
+        'tn': 'Tam Nông (hoặc địa bàn ngoài Đồng Tháp)',
+      };
+
+      // Xây dựng chỉ mục tra cứu nhanh 1 lần khi khởi động (0 tốn bộ nhớ/CPU lúc chạy)
+      function stripAdminPrefixForKey(raw, level) {
+        let k = stripAccentsLower(raw).replace(/[.,;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (level === 'huyen') {
+          k = k.replace(/^(?:huyen|h)\s+/i, '').trim();
+          k = k.replace(/^(?:thanh pho|tp)\s+/i, 'tp ').trim();
+          k = k.replace(/^(?:thi xa|tx)\s+/i, 'tx ').trim();
+        } else if (level === 'xa') {
+          k = k.replace(/^(?:xa|x)\s+/i, '').trim();
+          k = k.replace(/^(?:thi tran|tt)\s+/i, 'thi tran ').trim();
+          k = k.replace(/^(?:phuong|p)\s+/i, 'phuong ').trim();
+        } else if (level === 'tinh') {
+          k = k.replace(/^(?:tinh|t)\s+/i, '').trim();
+          k = k.replace(/^(?:thanh pho|tp)\s+/i, 'tp ').trim();
+        }
+        return k;
+      }
+
+      function computeInitials(name) {
+        const core = stripAccentsLower(name)
+          .replace(/^(?:xa|phuong|thi tran|huyen|thi xa|tp\.?|thanh pho)\s+/i, '')
+          .replace(/[.,;:/-]+/g, ' ')
+          .trim();
+        if (!core) return '';
+        return core.split(/\s+/).map((w) => (/^\d+$/.test(w) ? w : w[0])).join('');
+      }
+
+      const NQ1663_INDEX = (() => {
+        const byDistAndXa = new Map(); // `${huyenKey}|${xaCoreKey}` -> Array<{ newUnit, oldXa, oldHuyen, prov }>
+        const byXaOnly = new Map(); // `${xaCoreKey}` -> Array<...>
+        const xaCanonicalByDist = new Map(); // `${huyenKey}|${xaKey}` -> canonical oldXa
+        const xaCanonicalGlobal = new Map(); // `${xaKey}` -> Set<canonical oldXa>
+        const xaInitialsByDist = new Map(); // `${huyenKey}|${abbr}` -> Set<canonical oldXa>
+        const xaInitialsGlobal = new Map(); // `${abbr}` -> Set<canonical oldXa>
+
+        function registerOldUnit(newUnit, oldXa, oldHuyen, prov) {
+          const hKey = stripAdminPrefixForKey(oldHuyen, 'huyen');
+          const hBare = hKey.replace(/^(?:tp|tx)\s+/, '');
+          const xFull = stripAdminPrefixForKey(oldXa, 'xa');
+          const xBare = xFull.replace(/^(?:thi tran|phuong)\s+/, '');
+          const entry = { newUnit, oldXa, oldHuyen, prov };
+
+          const hKeys = hKey === hBare ? [hKey] : [hKey, hBare];
+          const xKeys = xFull === xBare ? [xFull] : [xFull, xBare];
+
+          hKeys.forEach((hk) => {
+            xKeys.forEach((xk) => {
+              const pair = `${hk}|${xk}`;
+              if (!byDistAndXa.has(pair)) byDistAndXa.set(pair, []);
+              const arr = byDistAndXa.get(pair);
+              if (!arr.some((e) => e.newUnit === newUnit && e.oldHuyen === oldHuyen && e.oldXa === oldXa)) {
+                arr.push(entry);
+              }
+              if (!xaCanonicalByDist.has(pair)) xaCanonicalByDist.set(pair, oldXa);
+            });
+          });
+
+          xKeys.forEach((xk) => {
+            if (!byXaOnly.has(xk)) byXaOnly.set(xk, []);
+            const arr = byXaOnly.get(xk);
+            if (!arr.some((e) => e.newUnit === newUnit && e.oldHuyen === oldHuyen && e.oldXa === oldXa)) {
+              arr.push(entry);
+            }
+            if (!xaCanonicalGlobal.has(xk)) xaCanonicalGlobal.set(xk, new Set());
+            xaCanonicalGlobal.get(xk).add(oldXa);
+          });
+
+          // Chỉ mục viết tắt theo chữ cái đầu (ví dụ: Tân Hội Trung -> tht, Mỹ Xương -> mx)
+          const abbr = computeInitials(oldXa);
+          if (abbr.length >= 2) {
+            hKeys.forEach((hk) => {
+              const dk = `${hk}|${abbr}`;
+              if (!xaInitialsByDist.has(dk)) xaInitialsByDist.set(dk, new Set());
+              xaInitialsByDist.get(dk).add(oldXa);
+            });
+            if (!xaInitialsGlobal.has(abbr)) xaInitialsGlobal.set(abbr, new Set());
+            xaInitialsGlobal.get(abbr).add(oldXa);
+          }
+        }
+
+        NQ1663_UNITS.forEach(([newUnit, members]) => {
+          members.forEach(([oldXa, oldHuyen, prov]) => {
+            registerOldUnit(newUnit, oldXa, oldHuyen, prov);
+          });
+        });
+
+        // Đăng ký cả 3 xã bị tách vào chỉ mục chuẩn hóa tên xã (không gán trực tiếp 1 xã mới cố định)
+        NQ1663_SPLIT_COMMUNES.forEach((sp) => {
+          const hk = sp.huyenKey;
+          const xk = sp.xaKey;
+          xaCanonicalByDist.set(`${hk}|${xk}`, sp.xaName);
+          if (!xaCanonicalGlobal.has(xk)) xaCanonicalGlobal.set(xk, new Set());
+          xaCanonicalGlobal.get(xk).add(sp.xaName);
+          const abbr = computeInitials(sp.xaName);
+          if (abbr.length >= 2) {
+            const dk = `${hk}|${abbr}`;
+            if (!xaInitialsByDist.has(dk)) xaInitialsByDist.set(dk, new Set());
+            xaInitialsByDist.get(dk).add(sp.xaName);
+            if (!xaInitialsGlobal.has(abbr)) xaInitialsGlobal.set(abbr, new Set());
+            xaInitialsGlobal.get(abbr).add(sp.xaName);
+          }
+        });
+
+        return {
+          byDistAndXa,
+          byXaOnly,
+          xaCanonicalByDist,
+          xaCanonicalGlobal,
+          xaInitialsByDist,
+          xaInitialsGlobal,
+        };
+      })();
+
+      /** Nhận diện chuỗi viết tắt ngắn (vd: "MT", "BHT", "X.AB", "CL") để báo ghi chú khi không khớp hoặc mơ hồ */
+      function looksLikeAdminAbbreviation(raw) {
+        const s = String(raw || '').trim();
+        if (!s || s.length > 8) return false;
+        const stripped = s.replace(/^(?:x|p|tt|h|tx|tp|t)\.?\s*/i, '').trim();
+        if (!stripped) return false;
+        // Toàn chữ hoa viết liền 2-4 ký tự (MT, BHT, CL, LV) hoặc có dấu chấm ngăn cách (M.T, B.H.T)
+        if (/^[A-ZĐ]{2,4}$/.test(stripped)) return true;
+        if (/^[A-Za-zĐđ]\.[A-Za-zĐđ](?:\.[A-Za-zĐđ])*\.?$/.test(stripped)) return true;
+        return false;
+      }
+
+      /** Chuẩn hóa trường Ấp (vd: "3", "03", "Ap 3", "A.3" -> "Ấp 3"; "3A" -> "Ấp 3A") */
+      function normalizeApField(rawAp) {
+        const s = String(rawAp ?? '').replace(/\s+/g, ' ').trim();
+        if (!s || isDittoMarker(s)) return { value: s, note: '' };
+
+        // Chỉ ghi số hoặc số+chữ cái (vd: "3", "03", "3A", "10b") -> "Ấp 3", "Ấp 3A", "Ấp 10B"
+        const bareNum = s.match(/^0*(\d{1,2})([A-Za-z])?$/);
+        if (bareNum) {
+          return { value: `Ấp ${bareNum[1]}${bareNum[2] ? bareNum[2].toUpperCase() : ''}`, note: '' };
+        }
+
+        // Tiền tố viết tắt "A.", "Ap", "Ấp" đi kèm số (vd: "A.3", "Ap 3A", "ấp 04")
+        const apNum = s.match(/^(?:ấp|ap|a\.?)\s*0*(\d{1,2})([A-Za-z])?$/i);
+        if (apNum) {
+          return { value: `Ấp ${apNum[1]}${apNum[2] ? apNum[2].toUpperCase() : ''}`, note: '' };
+        }
+
+        // Tiền tố viết tắt "A." / "Ap" đi kèm tên chữ (vd: "A. Phú Lợi A" -> "Ấp Phú Lợi A")
+        const apAbbrName = s.match(/^(?:a\.|ap)\s+(.+)$/i);
+        if (apAbbrName) {
+          return { value: `Ấp ${apAbbrName[1].trim()}`, note: '' };
+        }
+
+        // Khóm / Khu phố / Thôn viết tắt
+        const khomMatch = s.match(/^(?:khóm|khom|k\.)\s*0*(\d{1,2}[A-Za-z]?|.+)$/i);
+        if (khomMatch) {
+          const rest = khomMatch[1].trim();
+          return { value: `Khóm ${/^\d/.test(rest) ? rest.toUpperCase() : rest}`, note: '' };
+        }
+        const kpMatch = s.match(/^(?:khu\s*phố|khu\s*pho|kp\.?)\s*0*(\d{1,2}[A-Za-z]?|.+)$/i);
+        if (kpMatch) {
+          const rest = kpMatch[1].trim();
+          return { value: `Khu phố ${/^\d/.test(rest) ? rest.toUpperCase() : rest}`, note: '' };
+        }
+        const thonMatch = s.match(/^(?:thôn|thon|t\.)\s*0*(\d{1,2}[A-Za-z]?)$/i);
+        if (thonMatch) {
+          return { value: `Thôn ${thonMatch[1].toUpperCase()}`, note: '' };
+        }
+
+        return { value: s, note: '' };
+      }
+
+      /** Chuẩn hóa trường Tỉnh bằng bảng 63 tỉnh + viết tắt rõ nghĩa (mơ hồ -> giữ nguyên + ghi chú) */
+      function normalizeTinhField(rawTinh) {
+        const s = String(rawTinh ?? '').replace(/\s+/g, ' ').trim();
+        if (!s || isDittoMarker(s)) return { value: s, note: '' };
+
+        const cleaned = s.replace(/^(?:tỉnh|tinh|t\.)\s+/i, '').trim();
+        const key = stripAccentsLower(cleaned);
+        const compactKey = key.replace(/\s+/g, '');
+
+        if (VN_PROVINCE_CANONICAL[key]) return { value: VN_PROVINCE_CANONICAL[key], note: '' };
+        if (VN_PROVINCE_ABBR_UNAMBIGUOUS[key]) return { value: VN_PROVINCE_ABBR_UNAMBIGUOUS[key], note: '' };
+        if (VN_PROVINCE_ABBR_UNAMBIGUOUS[compactKey]) return { value: VN_PROVINCE_ABBR_UNAMBIGUOUS[compactKey], note: '' };
+
+        if (VN_PROVINCE_ABBR_AMBIGUOUS[key]) {
+          return {
+            value: s,
+            note: `Tỉnh viết tắt mơ hồ ("${s}": ${VN_PROVINCE_ABBR_AMBIGUOUS[key]}) — giữ nguyên`,
+          };
+        }
+        if (looksLikeAdminAbbreviation(s)) {
+          return { value: s, note: `Tỉnh viết tắt không khớp ("${s}") — giữ nguyên` };
+        }
+        return { value: cleaned || s, note: '' };
+      }
+
+      /** Chuẩn hóa trường Huyện theo bảng hành chính thật (xét kèm Tỉnh nếu có để phân biệt CL: Cao Lãnh / Cai Lậy) */
+      function normalizeHuyenField(rawHuyen, normalizedTinh) {
+        const s = String(rawHuyen ?? '').replace(/\s+/g, ' ').trim();
+        if (!s || isDittoMarker(s)) return { value: s, note: '' };
+
+        const key = stripAdminPrefixForKey(s, 'huyen');
+        const rawLower = stripAccentsLower(s);
+        const compact = rawLower.replace(/\s+/g, '');
+        const tinhKey = stripAccentsLower(normalizedTinh || '');
+
+        if (NQ1663_DISTRICTS_CANONICAL[key]) {
+          return { value: NQ1663_DISTRICTS_CANONICAL[key].name, note: '' };
+        }
+
+        // Trường hợp "CL": rõ ràng khi biết Tỉnh (Đồng Tháp -> Cao Lãnh, Tiền Giang -> Cai Lậy); không rõ -> giữ nguyên + ghi chú
+        if (rawLower === 'cl' || rawLower === 'c.l') {
+          if (tinhKey === 'dong thap') return { value: 'Cao Lãnh', note: '' };
+          if (tinhKey === 'tien giang') return { value: 'Cai Lậy', note: '' };
+          return { value: s, note: `Huyện viết tắt mơ hồ ("${s}": Cao Lãnh / Cai Lậy) — giữ nguyên` };
+        }
+
+        if (NQ1663_DISTRICT_ABBR[rawLower]) return { value: NQ1663_DISTRICT_ABBR[rawLower], note: '' };
+        if (NQ1663_DISTRICT_ABBR[compact]) return { value: NQ1663_DISTRICT_ABBR[compact], note: '' };
+
+        if (rawLower === 'tn' && tinhKey === 'dong thap') {
+          return { value: 'Tam Nông', note: '' };
+        }
+
+        if (NQ1663_DISTRICT_AMBIGUOUS[rawLower]) {
+          return {
+            value: s,
+            note: `Huyện viết tắt mơ hồ ("${s}": ${NQ1663_DISTRICT_AMBIGUOUS[rawLower]}) — giữ nguyên`,
+          };
+        }
+        if (looksLikeAdminAbbreviation(s)) {
+          return { value: s, note: `Huyện viết tắt không khớp ("${s}") — giữ nguyên` };
+        }
+        return { value: s, note: '' };
+      }
+
+      /** Chuẩn hóa trường Xã/Phường/Thị trấn theo bảng tra cứu cục bộ (không đoán khi mơ hồ) */
+      function normalizeXaField(rawXa, normalizedHuyen) {
+        const s = String(rawXa ?? '').replace(/\s+/g, ' ').trim();
+        if (!s || isDittoMarker(s)) return { value: s, note: '' };
+
+        // Chuẩn hóa Phường số viết tắt ("P.1", "P1", "P 4") -> "Phường 1", "Phường 4"
+        const wardNum = s.match(/^(?:phường|phuong|p\.?)\s*0*(\d{1,2})$/i);
+        if (wardNum) {
+          return { value: `Phường ${wardNum[1]}`, note: '' };
+        }
+
+        // Chuẩn hóa Thị trấn viết tắt ("TT Mỹ An", "TT. Cái Bè")
+        const ttMatch = s.match(/^(?:thị\s*trấn|thi\s*tran|tt\.?)\s+(.+)$/i);
+        const huyenKey = stripAdminPrefixForKey(normalizedHuyen || '', 'huyen');
+        const huyenBare = huyenKey.replace(/^(?:tp|tx)\s+/, '');
+        const xaKey = stripAdminPrefixForKey(s, 'xa');
+
+        // 1. Khớp tên đầy đủ theo Huyện cũ
+        if (huyenKey) {
+          const exactByDist = NQ1663_INDEX.xaCanonicalByDist.get(`${huyenKey}|${xaKey}`) ||
+            NQ1663_INDEX.xaCanonicalByDist.get(`${huyenBare}|${xaKey}`);
+          if (exactByDist) return { value: exactByDist, note: '' };
+        }
+
+        // 2. Khớp tên đầy đủ toàn bảng (chỉ dùng khi duy nhất 1 tên chính tả chuẩn)
+        const globalSet = NQ1663_INDEX.xaCanonicalGlobal.get(xaKey);
+        if (globalSet && globalSet.size === 1) {
+          return { value: Array.from(globalSet)[0], note: '' };
+        }
+
+        // 3. Nếu người dùng viết "TT. ..." nhưng ngoài bảng Đồng Tháp/Tiền Giang -> chuẩn hóa tiền tố "Thị trấn ..."
+        if (ttMatch && !looksLikeAdminAbbreviation(ttMatch[1])) {
+          return { value: `Thị trấn ${ttMatch[1].trim()}`, note: '' };
+        }
+
+        // 4. Tra cứu viết tắt theo chữ cái đầu (VD: "THT" tại Cao Lãnh -> "Tân Hội Trung"; "MT" -> mơ hồ, giữ nguyên + ghi chú)
+        const abbrRaw = stripAccentsLower(s)
+          .replace(/^(?:xa|x|phuong|p|thi tran|tt)\.?\s*/i, '')
+          .replace(/[.\s/-]+/g, '');
+        if (looksLikeAdminAbbreviation(s) && abbrRaw.length >= 2) {
+          if (huyenKey) {
+            const cands = NQ1663_INDEX.xaInitialsByDist.get(`${huyenKey}|${abbrRaw}`) ||
+              NQ1663_INDEX.xaInitialsByDist.get(`${huyenBare}|${abbrRaw}`);
+            if (cands && cands.size === 1) {
+              return { value: Array.from(cands)[0], note: '' };
+            }
+            if (cands && cands.size > 1) {
+              return {
+                value: s,
+                note: `Xã viết tắt mơ hồ ("${s}": ${Array.from(cands).slice(0, 4).join(' / ')}) — giữ nguyên`,
+              };
+            }
+          }
+          const gCands = NQ1663_INDEX.xaInitialsGlobal.get(abbrRaw);
+          if (gCands && gCands.size === 1) {
+            return { value: Array.from(gCands)[0], note: '' };
+          }
+          if (gCands && gCands.size > 1) {
+            return {
+              value: s,
+              note: `Xã viết tắt mơ hồ ("${s}": ${Array.from(gCands).slice(0, 4).join(' / ')}) — giữ nguyên`,
+            };
+          }
+          return { value: s, note: `Xã viết tắt không khớp ("${s}") — giữ nguyên` };
+        }
+
+        return { value: s, note: '' };
+      }
+
+      /** Chuẩn hóa đầy đủ 4 cột địa chỉ (Ấp, Xã, Huyện, Tỉnh) không gọi AI, không đoán */
+      function normalizeAddressFields(row) {
+        const notes = [];
+        const tinhRes = normalizeTinhField(row.tinh || '');
+        if (tinhRes.note) notes.push(tinhRes.note);
+
+        const huyenRes = normalizeHuyenField(row.huyen || '', tinhRes.value);
+        if (huyenRes.note) notes.push(huyenRes.note);
+
+        const xaRes = normalizeXaField(row.xa || '', huyenRes.value);
+        if (xaRes.note) notes.push(xaRes.note);
+
+        const apRes = normalizeApField(row.ap || '');
+        if (apRes.note) notes.push(apRes.note);
+
+        return {
+          ap: apRes.value,
+          xa: xaRes.value,
+          huyen: huyenRes.value,
+          tinh: tinhRes.value,
+          notes,
+        };
+      }
+
+      /** Tra cứu Xã mới & Tỉnh mới theo Nghị quyết 1663/NQ-UBTVQH15 (tỉnh Đồng Tháp mới). Không đoán nếu mơ hồ/thiếu ấp. */
+      function resolveNewAdminAddress(row) {
+        const ap = String(row.ap || '').trim();
+        const xa = String(row.xa || '').trim();
+        const huyen = String(row.huyen || '').trim();
+        const tinh = String(row.tinh || '').trim();
+
+        if (!xa) {
+          return { xa_moi: '', tinh_moi: '', note: '' };
+        }
+
+        const tinhKey = stripAdminPrefixForKey(tinh, 'tinh');
+        if (tinhKey && tinhKey !== 'dong thap' && tinhKey !== 'tien giang') {
+          return { xa_moi: '', tinh_moi: '', note: 'Ngoài phạm vi NQ 1663' };
+        }
+
+        const provFilter = tinhKey === 'dong thap' ? 'dt' : (tinhKey === 'tien giang' ? 'tg' : '');
+        const huyenKey = stripAdminPrefixForKey(huyen, 'huyen');
+        const huyenBare = huyenKey.replace(/^(?:tp|tx)\s+/, '');
+        const xaFull = stripAdminPrefixForKey(xa, 'xa');
+        const xaBare = xaFull.replace(/^(?:thi tran|phuong)\s+/, '');
+
+        // 1. Kiểm tra 3 xã bị tách trước tiên (Phú Thuận B, Gáo Giồng, Tân Thạnh - Thanh Bình)
+        const splitMatch = NQ1663_SPLIT_COMMUNES.find((sp) => {
+          const xaMatches = xaBare === sp.xaKey || xaFull === sp.xaKey;
+          if (!xaMatches) return false;
+          if (provFilter && sp.prov !== provFilter) return false;
+          if (huyenKey) {
+            return huyenKey === sp.huyenKey || huyenBare === sp.huyenKey;
+          }
+          // Riêng Tân Thạnh còn tồn tại ở huyện Tân Phú Đông (Tiền Giang cũ) -> nếu thiếu huyện thì không tự gán là xã bị tách
+          if (sp.xaKey === 'tan thanh') return false;
+          return true;
+        });
+
+        if (splitMatch) {
+          const apNorm = stripAccentsLower(ap).replace(/[.,;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const apBare = apNorm.replace(/^(?:ap|a)\s+/, '').trim();
+          const mapped = (apNorm && splitMatch.apMap[apNorm]) || (apBare && splitMatch.apMap[apBare]);
+          if (mapped) {
+            return { xa_moi: mapped, tinh_moi: 'Đồng Tháp', note: '' };
+          }
+          return { xa_moi: '', tinh_moi: '', note: splitMatch.note };
+        }
+
+        // 2. Tra theo cặp (Huyện cũ, Xã cũ) để tránh trùng tên xã khác huyện (vd: Mỹ Hội Cao Lãnh vs Mỹ Hội Cái Bè)
+        if (huyenKey) {
+          let matches = NQ1663_INDEX.byDistAndXa.get(`${huyenKey}|${xaFull}`) ||
+            NQ1663_INDEX.byDistAndXa.get(`${huyenKey}|${xaBare}`) ||
+            NQ1663_INDEX.byDistAndXa.get(`${huyenBare}|${xaFull}`) ||
+            NQ1663_INDEX.byDistAndXa.get(`${huyenBare}|${xaBare}`) || [];
+
+          if (provFilter) {
+            const byProv = matches.filter((m) => m.prov === provFilter);
+            if (byProv.length) matches = byProv;
+          }
+          // Ưu tiên khớp chính xác tiền tố Phường/Thị trấn nếu người dùng ghi rõ
+          if (matches.length > 1) {
+            const exactPrefix = matches.filter((m) => stripAdminPrefixForKey(m.oldXa, 'xa') === xaFull);
+            if (exactPrefix.length) matches = exactPrefix;
+          }
+          const uniqueTargets = Array.from(new Set(matches.map((m) => m.newUnit)));
+          if (uniqueTargets.length === 1) {
+            return { xa_moi: uniqueTargets[0], tinh_moi: 'Đồng Tháp', note: '' };
+          }
+          if (uniqueTargets.length > 1) {
+            return {
+              xa_moi: '',
+              tinh_moi: '',
+              note: `Mơ hồ NQ 1663 (${uniqueTargets.join(' / ')}) — cần kiểm tra`,
+            };
+          }
+          return {
+            xa_moi: '',
+            tinh_moi: '',
+            note: `Không khớp NQ 1663 ("${xa}", "${huyen}")`,
+          };
+        }
+
+        // 3. Khi thiếu Huyện cũ: chỉ tra nếu tên Xã là DUY NHẤT trên toàn 102 xã/phường (tránh đoán khi trùng tên!)
+        let globalMatches = NQ1663_INDEX.byXaOnly.get(xaFull) || NQ1663_INDEX.byXaOnly.get(xaBare) || [];
+        if (provFilter) {
+          const byProv = globalMatches.filter((m) => m.prov === provFilter);
+          if (byProv.length) globalMatches = byProv;
+        }
+        // Kiểm tra xem có trùng với xã bị tách (vd "Tân Thạnh" thiếu huyện) không
+        const alsoSplit = NQ1663_SPLIT_COMMUNES.some(
+          (sp) => (xaBare === sp.xaKey || xaFull === sp.xaKey) && (!provFilter || sp.prov === provFilter)
+        );
+        const uniqueGlobal = Array.from(new Set(globalMatches.map((m) => m.newUnit)));
+        if (uniqueGlobal.length === 1 && !alsoSplit) {
+          return { xa_moi: uniqueGlobal[0], tinh_moi: 'Đồng Tháp', note: '' };
+        }
+        if (uniqueGlobal.length > 1 || alsoSplit) {
+          const distNames = Array.from(new Set(globalMatches.map((m) => m.oldHuyen)));
+          if (alsoSplit && !distNames.includes('Thanh Bình')) distNames.push('Thanh Bình');
+          return {
+            xa_moi: '',
+            tinh_moi: '',
+            note: `Trùng tên xã nhiều huyện (${distNames.slice(0, 3).join(', ')}) — cần ghi rõ Huyện cũ`,
+          };
+        }
+
+        return { xa_moi: '', tinh_moi: '', note: `Không khớp NQ 1663 ("${xa}")` };
+      }
 
       /** Nhận diện ký hiệu lặp lại dòng trên: 2 dấu gạch ngang (--, - -, =, —), dấu nháy (", 〃, '') hoặc nt / như trên */
       function isDittoMarker(raw) {
@@ -2354,8 +3285,10 @@ QUY TẮC BẮT BUỘC:
         if (!s || isDittoMarker(s)) return s;
 
         if (level === 'ap') {
-          const m = s.match(/^(?:ấp|ap)\s+(.+)$/i);
-          if (m && !/^\d/.test(m[1].trim())) s = m[1].trim();
+          const apNorm = normalizeApField(s).value;
+          const m = apNorm.match(/^(?:ấp|ap)\s+(.+)$/i);
+          if (m && !/^\d/.test(m[1].trim())) return m[1].trim();
+          return apNorm;
         } else if (level === 'xa') {
           const m = s.match(/^(?:xã|xa|x\.)\s+(.+)$/i);
           if (m && !/^\d/.test(m[1].trim())) s = m[1].trim();
@@ -2689,6 +3622,338 @@ QUY TẮC BẮT BUỘC:
         return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
       }
 
+      function generateBatchCode(ts = Date.now()) {
+        const d = new Date(ts);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const rand = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+        return `DOT-${yyyy}${mm}${dd}-${rand}`;
+      }
+
+      function ensureEntryBatchId(entry) {
+        if (!entry || typeof entry !== 'object') return '';
+        if (entry.batchId && typeof entry.batchId === 'string') return entry.batchId;
+        const suffix = String(entry.id || generateId()).replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase() || 'LEGACY';
+        const d = new Date(entry.exportedAt || Date.now());
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        entry.batchId = `DOT-${yyyy}${mm}${dd}-${suffix}`;
+        return entry.batchId;
+      }
+
+      /* =====================================================================
+         3C. DANH SÁCH TỔNG (INDEXEDDB) — GHI XONG MỚI XÓA, CHỐNG GỘP TRÙNG ĐỢT,
+             NHẬP .XLSX ĐÃ SỬA, SAO LƯU & KHÔI PHỤC JSON
+      ===================================================================== */
+      function openMasterDB() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === 'undefined' || !indexedDB) {
+            reject(new Error('Trình duyệt không hỗ trợ IndexedDB.'));
+            return;
+          }
+          try {
+            const req = indexedDB.open(MASTER_DB_NAME, MASTER_DB_VERSION);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains(MASTER_STORE_NAME)) {
+                db.createObjectStore(MASTER_STORE_NAME, { keyPath: 'batchId' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error('Không mở được cơ sở dữ liệu Danh sách tổng.'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function idbGetAllMasterBatches() {
+        const db = await openMasterDB();
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(MASTER_STORE_NAME, 'readonly');
+            const store = tx.objectStore(MASTER_STORE_NAME);
+            const req = store.getAll();
+            req.onsuccess = () => {
+              const list = Array.isArray(req.result) ? req.result : [];
+              list.sort((a, b) => (b.exportedAt || b.transferredAt || 0) - (a.exportedAt || a.transferredAt || 0));
+              resolve(list);
+            };
+            req.onerror = () => reject(req.error || new Error('Lỗi đọc Danh sách tổng.'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function idbGetMasterBatch(batchId) {
+        const db = await openMasterDB();
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(MASTER_STORE_NAME, 'readonly');
+            const store = tx.objectStore(MASTER_STORE_NAME);
+            const req = store.get(batchId);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error || new Error('Lỗi tra cứu đợt trong Danh sách tổng.'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function idbPutMasterBatch(record) {
+        const db = await openMasterDB();
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(MASTER_STORE_NAME, 'readwrite');
+            const store = tx.objectStore(MASTER_STORE_NAME);
+            let done = false;
+            const finish = () => { if (!done) { done = true; resolve(record); } };
+            const fail = (e) => { if (!done) { done = true; reject(e || new Error('Lỗi ghi vào Danh sách tổng.')); } };
+            tx.oncomplete = finish;
+            tx.onerror = () => fail(tx.error);
+            tx.onabort = () => fail(tx.error || new Error('Giao dịch IndexedDB bị hủy.'));
+            const req = store.put(record);
+            req.onerror = () => fail(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function idbDeleteMasterBatch(batchId) {
+        const db = await openMasterDB();
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(MASTER_STORE_NAME, 'readwrite');
+            const store = tx.objectStore(MASTER_STORE_NAME);
+            let done = false;
+            const finish = () => { if (!done) { done = true; resolve(true); } };
+            const fail = (e) => { if (!done) { done = true; reject(e || new Error('Lỗi xóa đợt khỏi Danh sách tổng.')); } };
+            tx.oncomplete = finish;
+            tx.onerror = () => fail(tx.error);
+            tx.onabort = () => fail(tx.error);
+            const req = store.delete(batchId);
+            req.onerror = () => fail(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function loadMasterBatchesFromDB() {
+        try {
+          state.masterBatches = await idbGetAllMasterBatches();
+        } catch {
+          state.masterBatches = [];
+        }
+        updateMasterFolderUI();
+        return state.masterBatches;
+      }
+
+      /** Chuyển 1 đợt vào Danh sách tổng (IndexedDB). Không bao giờ gộp trùng mã batchId. */
+      async function transferBatchToMaster(entry, options = {}) {
+        if (!entry || !Array.isArray(entry.rows) || !entry.rows.length) {
+          throw new Error('Đợt dữ liệu trống, không thể chuyển vào Danh sách tổng.');
+        }
+        const batchId = ensureEntryBatchId(entry);
+        const overwrite = Boolean(options.overwrite);
+        const status = options.status || 'Chưa đối chiếu';
+
+        const existing = await idbGetMasterBatch(batchId);
+        if (existing && !overwrite) {
+          // Đợt này đã nằm trong Danh sách tổng -> tuyệt đối không gộp hai lần
+          await loadMasterBatchesFromDB();
+          return { ok: true, skippedDuplicate: true, record: existing };
+        }
+
+        const now = Date.now();
+        const record = {
+          batchId,
+          fileName: entry.fileName || buildExportFileName(el.filePrefixInput?.value || DEFAULT_FILE_PREFIX),
+          exportedAt: entry.exportedAt || now,
+          transferredAt: existing?.transferredAt || now,
+          updatedAt: now,
+          status,
+          prefixMode: entry.prefixMode || state.phonePrefixMode,
+          usedProviders: Array.isArray(entry.usedProviders) ? entry.usedProviders.slice() : [],
+          rows: entry.rows.map((r) => ({ ...r, _batchId: batchId })),
+        };
+
+        await idbPutMasterBatch(record);
+        await loadMasterBatchesFromDB();
+        return { ok: true, skippedDuplicate: false, record };
+      }
+
+      function getMasterCombinedRows() {
+        const ordered = state.masterBatches.slice().sort((a, b) => (a.exportedAt || 0) - (b.exportedAt || 0));
+        const out = [];
+        ordered.forEach((batch) => {
+          if (batch && Array.isArray(batch.rows)) {
+            batch.rows.forEach((r) => {
+              out.push({ ...r, _batchId: batch.batchId });
+            });
+          }
+        });
+        return out;
+      }
+
+      /** Đọc file .xlsx người dùng đã chỉnh sửa và chuyển lại thành mảng dòng chuẩn để thay đúng đợt */
+      function parseEditedExcelArrayBuffer(arrayBuffer) {
+        if (typeof XLSX === 'undefined' || typeof XLSX.read !== 'function') {
+          throw new Error('Thư viện đọc Excel (XLSX.read) chưa sẵn sàng.');
+        }
+        const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+        const firstSheetName = wb.SheetNames && wb.SheetNames[0];
+        if (!firstSheetName || !wb.Sheets[firstSheetName]) {
+          throw new Error('File Excel không có trang dữ liệu hợp lệ.');
+        }
+        const ws = wb.Sheets[firstSheetName];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        if (!Array.isArray(aoa) || aoa.length < 2) {
+          throw new Error('File Excel chưa có dòng dữ liệu nào.');
+        }
+
+        const headerRow = aoa[0].map((h) => stripAccentsLower(h));
+        const findCol = (matchers) => headerRow.findIndex((h) => matchers.some((m) => m.test(h)));
+
+        const colIdx = {
+          ho_ten: findCol([/^ho\s*(va\s*)?ten$/, /ho\s*ten/]),
+          so_dien_thoai: findCol([/^so\s*dien\s*thoai$/, /^sdt$/, /dien\s*thoai/]),
+          ap: findCol([/^ap$/, /^ap\s*\//, /thon/]),
+          xa: findCol([/^xa$/, /^xa\s*\//, /^xa\s*cu$/]),
+          huyen: findCol([/^huyen$/, /^huyen\s*\//, /^huyen\s*cu$/]),
+          tinh: findCol([/^tinh$/, /^tinh\s*\//, /^tinh\s*cu$/]),
+          cay_trong: findCol([/cay\s*trong/]),
+          dien_tich: findCol([/dien\s*tich/]),
+        };
+
+        if (colIdx.ho_ten === -1 && colIdx.so_dien_thoai === -1) {
+          throw new Error('Không tìm thấy cột "Họ và tên" hoặc "Số điện thoại" trong file Excel đã chọn.');
+        }
+
+        const rows = [];
+        for (let i = 1; i < aoa.length; i++) {
+          const line = aoa[i];
+          if (!Array.isArray(line)) continue;
+          const getVal = (idx) => (idx >= 0 && idx < line.length ? String(line[idx] ?? '').trim() : '');
+          const rawName = getVal(colIdx.ho_ten);
+          const rawPhone = getVal(colIdx.so_dien_thoai);
+          const rawAp = getVal(colIdx.ap);
+          const rawXa = getVal(colIdx.xa);
+          const rawHuyen = getVal(colIdx.huyen);
+          const rawTinh = getVal(colIdx.tinh);
+          const rawCrop = getVal(colIdx.cay_trong);
+          const rawArea = getVal(colIdx.dien_tich);
+          if (!rawName && !rawPhone && !rawAp && !rawXa) continue;
+
+          const phone = normalizeVietnamPhone(rawPhone);
+          rows.push({
+            ho_ten: formatVietnameseName(rawName),
+            so_dien_thoai: phone.so_dien_thoai,
+            da_chuyen_dau_so: phone.da_chuyen_dau_so,
+            so_cu: phone.so_cu,
+            sdt_can_kiem_tra: false,
+            sdt_sai_dinh_dang: phone.sdt_sai_dinh_dang,
+            ly_do_sai_dinh_dang: phone.ly_do_sai_dinh_dang,
+            trung_voi_dong: 0,
+            ap: cleanAdminUnit(rawAp, 'ap'),
+            xa: cleanAdminUnit(rawXa, 'xa'),
+            huyen: cleanAdminUnit(rawHuyen, 'huyen'),
+            tinh: cleanAdminUnit(rawTinh, 'tinh'),
+            cay_trong: normalizeCropName(rawCrop),
+            dien_tich: normalizeAreaValue(rawArea),
+            do_tin_cay: 'cao',
+          });
+        }
+
+        if (!rows.length) {
+          throw new Error('Không đọc được dòng nông dân nào từ file Excel này.');
+        }
+        return rows;
+      }
+
+      /** Nhập file .xlsx đã sửa để thay đúng đợt theo batchId và đổi trạng thái sang "Đã đối chiếu" */
+      async function importEditedXlsxForBatch(batchId, arrayBuffer, importedFileName = '') {
+        const existing = await idbGetMasterBatch(batchId);
+        if (!existing) {
+          throw new Error(`Không tìm thấy đợt ${batchId} trong Danh sách tổng.`);
+        }
+        const parsedRows = parseEditedExcelArrayBuffer(arrayBuffer);
+        const updatedRecord = {
+          ...existing,
+          fileName: importedFileName || existing.fileName,
+          status: 'Đã đối chiếu',
+          updatedAt: Date.now(),
+          rows: parsedRows.map((r) => ({ ...r, _batchId: batchId })),
+        };
+        await idbPutMasterBatch(updatedRecord);
+        await loadMasterBatchesFromDB();
+        return updatedRecord;
+      }
+
+      function buildMasterBackupPayload() {
+        return {
+          app: 'AgriSheet AI',
+          version: '4.3',
+          exportedAt: new Date().toISOString(),
+          batchCount: state.masterBatches.length,
+          batches: state.masterBatches,
+        };
+      }
+
+      async function restoreMasterFromJsonText(jsonText) {
+        let parsed;
+        try {
+          parsed = JSON.parse(String(jsonText || ''));
+        } catch {
+          throw new Error('File sao lưu không đúng định dạng JSON.');
+        }
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.batches) ? parsed.batches : null);
+        if (!list) {
+          throw new Error('File sao lưu không có danh sách các đợt hợp lệ.');
+        }
+        let added = 0;
+        let updated = 0;
+        for (const item of list) {
+          if (!item || !Array.isArray(item.rows) || !item.rows.length) continue;
+          const batchId = ensureEntryBatchId(item);
+          const existing = await idbGetMasterBatch(batchId);
+          const record = {
+            batchId,
+            fileName: item.fileName || `Dot_${batchId}.xlsx`,
+            exportedAt: item.exportedAt || Date.now(),
+            transferredAt: item.transferredAt || Date.now(),
+            updatedAt: item.updatedAt || Date.now(),
+            status: item.status === 'Đã đối chiếu' ? 'Đã đối chiếu' : 'Chưa đối chiếu',
+            prefixMode: item.prefixMode || state.phonePrefixMode,
+            usedProviders: Array.isArray(item.usedProviders) ? item.usedProviders : [],
+            rows: item.rows.map((r) => ({ ...r, _batchId: batchId })),
+          };
+          await idbPutMasterBatch(record);
+          if (existing) updated++;
+          else added++;
+        }
+        await loadMasterBatchesFromDB();
+        return { added, updated, total: state.masterBatches.length };
+      }
+
+      function triggerBlobDownload(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { URL.revokeObjectURL(url); } catch {}
+          try { a.remove(); } catch {}
+        }, 1500);
+      }
+
       function saveLastRows() {
         try {
           localStorage.setItem(STORAGE_KEYS.LAST_ROWS, JSON.stringify(state.lastRows));
@@ -2727,17 +3992,20 @@ QUY TẮC BẮT BUỘC:
 
       function getMergedQueueRows() {
         const out = [];
-        state.mergeQueue.forEach((batch) => {
-          if (batch && Array.isArray(batch.rows)) out.push(...batch.rows);
+        state.mergeQueue.forEach((batch, idx) => {
+          const code = batch?.batchId || `G${batch?.batchNum || idx + 1}`;
+          if (batch && Array.isArray(batch.rows)) {
+            batch.rows.forEach((r) => out.push({ ...r, _batchId: r._batchId || code }));
+          }
         });
         return out;
       }
 
       function saveExportHistory() {
         try {
-          localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(state.exportHistory.slice(0, MAX_EXPORT_HISTORY)));
+          localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(state.exportHistory));
         } catch {
-          // Nếu vượt dung lượng localStorage, tự cắt giảm số bản lưu cũ để luôn giữ được file mới nhất
+          // Nếu vượt dung lượng localStorage, ưu tiên giữ lại các đợt mới nhất (không tự xóa mất đợt chưa lưu nếu tránh được)
           try {
             const trimmed = state.exportHistory.slice(0, 3);
             state.exportHistory = trimmed;
@@ -2752,7 +4020,20 @@ QUY TẮC BẮT BUỘC:
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
-          return parsed.filter((h) => h && Array.isArray(h.rows) && h.rows.length > 0).slice(0, MAX_EXPORT_HISTORY);
+          let needsSave = false;
+          const cleaned = parsed
+            .filter((h) => h && Array.isArray(h.rows) && h.rows.length > 0)
+            .map((h) => {
+              if (!h.batchId) {
+                ensureEntryBatchId(h);
+                needsSave = true;
+              }
+              return h;
+            });
+          if (needsSave) {
+            try { localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(cleaned)); } catch {}
+          }
+          return cleaned;
         } catch {
           return [];
         }
@@ -2771,20 +4052,38 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      function addExportToHistory({ fileName, rows, usedProviders = [] }) {
+      /**
+       * Lưu đợt mới vào "File đã xuất".
+       * Khi vượt quá 10 đợt: PHẢI ghi đợt cũ nhất vào Danh sách tổng (IndexedDB, trạng thái "Chưa đối chiếu")
+       * thành công rồi mới xóa khỏi File đã xuất. Nếu ghi lỗi -> giữ nguyên đợt cũ, tuyệt đối không làm mất dữ liệu!
+       */
+      async function addExportToHistory({ fileName, rows, usedProviders = [], batchId = '' }) {
         if (!Array.isArray(rows) || !rows.length) return null;
+        const now = Date.now();
+        const code = batchId || generateBatchCode(now);
         const entry = {
           id: generateId(),
+          batchId: code,
           fileName: fileName || buildExportFileName(el.filePrefixInput.value),
-          exportedAt: Date.now(),
+          exportedAt: now,
           prefixMode: state.phonePrefixMode,
           usedProviders: Array.from(new Set(usedProviders || [])),
-          rows: rows.slice(),
+          rows: rows.map((r) => ({ ...r, _batchId: code })),
         };
         state.exportHistory.unshift(entry);
-        if (state.exportHistory.length > MAX_EXPORT_HISTORY) {
-          state.exportHistory = state.exportHistory.slice(0, MAX_EXPORT_HISTORY);
+
+        // Xử lý tràn quá 10 đợt: ghi vào IndexedDB thành công rồi mới xóa đợt cũ nhất
+        while (state.exportHistory.length > MAX_EXPORT_HISTORY) {
+          const oldest = state.exportHistory[state.exportHistory.length - 1];
+          try {
+            await transferBatchToMaster(oldest, { overwrite: false, status: 'Chưa đối chiếu' });
+            state.exportHistory.pop();
+          } catch (err) {
+            showToast('Không thể chuyển đợt cũ vào Danh sách tổng — tạm giữ nguyên trong File đã xuất để tránh mất dữ liệu.', 'warn');
+            break;
+          }
         }
+
         saveExportHistory();
         updateHistoryFolderUI();
         return entry;
@@ -2880,6 +4179,38 @@ QUY TẮC BẮT BUỘC:
         if (el.historyFolderChevron) el.historyFolderChevron.textContent = state.historyOpen ? 'Thu gọn ▴' : 'Mở ▾';
       }
 
+      function setMasterFolderOpen(open) {
+        state.masterOpen = Boolean(open);
+        if (el.masterFolderPanel) el.masterFolderPanel.classList.toggle('hidden', !state.masterOpen);
+        if (el.btnToggleMasterFolder) el.btnToggleMasterFolder.setAttribute('aria-expanded', state.masterOpen ? 'true' : 'false');
+        if (el.masterFolderChevron) el.masterFolderChevron.textContent = state.masterOpen ? 'Thu gọn ▴' : 'Mở ▾';
+      }
+
+      function openTransferModal(action) {
+        state.pendingTransferAction = action;
+        if (!el.transferModal) return;
+        if (action.type === 'clear') {
+          const count = state.exportHistory.length;
+          if (el.transferModalTitle) el.transferModalTitle.textContent = `Dọn ${count} đợt trong File đã xuất?`;
+          if (el.transferModalDesc) {
+            el.transferModalDesc.textContent = `Bạn có muốn chuyển toàn bộ ${count} đợt này vào "Danh sách tổng" (lưu dài hạn trên máy, không gộp trùng đợt cũ) trước khi dọn thư mục không?`;
+          }
+        } else {
+          const entry = state.exportHistory.find((h) => h.id === action.entryId);
+          const name = entry ? entry.fileName : 'đợt này';
+          if (el.transferModalTitle) el.transferModalTitle.textContent = 'Chuyển vào Danh sách tổng?';
+          if (el.transferModalDesc) {
+            el.transferModalDesc.textContent = `Bạn có muốn lưu "${name}" vào "Danh sách tổng" (trạng thái Chưa đối chiếu) trước khi xóa khỏi "File đã xuất" không?`;
+          }
+        }
+        el.transferModal.classList.remove('hidden');
+      }
+
+      function closeTransferModal() {
+        state.pendingTransferAction = null;
+        if (el.transferModal) el.transferModal.classList.add('hidden');
+      }
+
       function escapeHtml(str) {
         return String(str ?? '')
           .replace(/&/g, '&amp;')
@@ -2908,8 +4239,9 @@ QUY TẮC BẮT BUỘC:
         if (el.historyList) {
           el.historyList.innerHTML = state.exportHistory
             .map((entry) => {
+              const code = ensureEntryBatchId(entry);
               const { rows, skippedNoPhone } = prepareExportRows(entry.rows);
-              const dupCount = rows.filter((r) => r.trung_voi_dong > 0).length;
+              const dupCount = rows.filter((r) => r.is_duplicate).length;
               const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
               const metaParts = [formatShortTime(entry.exportedAt), `${rows.length} dòng`, `đầu ${state.phonePrefixMode}`];
               if (skippedNoPhone > 0) metaParts.push(`bỏ ${skippedNoPhone} trống SĐT`);
@@ -2919,7 +4251,7 @@ QUY TẮC BẮT BUỘC:
                 <div class="history-item">
                   <div class="history-item-top">
                     <div style="min-width:0;flex:1;">
-                      <p class="history-item-name">${escapeHtml(entry.fileName)}</p>
+                      <p class="history-item-name"><span class="batch-code-tag">${escapeHtml(code)}</span>${escapeHtml(entry.fileName)}</p>
                       <p class="history-item-meta">${escapeHtml(metaParts.join(' · '))}</p>
                     </div>
                     <button type="button" class="history-item-del" data-del-history="${entry.id}" aria-label="Xóa khỏi thư mục">✕</button>
@@ -2933,6 +4265,66 @@ QUY TẮC BẮT BUỘC:
             .join('');
         }
         setHistoryFolderOpen(state.historyOpen);
+      }
+
+      function updateMasterFolderUI() {
+        if (!el.masterFolderBox) return;
+        const batches = state.masterBatches || [];
+        const batchCount = batches.length;
+        const combinedRows = getMasterCombinedRows();
+        const totalRows = prepareExportRows(combinedRows).rows.length;
+        const verifiedCount = batches.filter((b) => b.status === 'Đã đối chiếu').length;
+        const pendingCount = batchCount - verifiedCount;
+
+        if (el.masterCountBadge) el.masterCountBadge.textContent = String(batchCount);
+        if (el.masterFolderSub) {
+          if (batchCount === 0) {
+            el.masterFolderSub.textContent = 'Chưa có đợt nào — lưu an toàn dài hạn trên máy';
+          } else {
+            el.masterFolderSub.textContent = `${batchCount} đợt (${totalRows} dòng) · ${verifiedCount} đã đối chiếu · ${pendingCount} chưa đối chiếu`;
+          }
+        }
+        if (el.btnExportMasterExcel) {
+          el.btnExportMasterExcel.disabled = totalRows === 0;
+          el.btnExportMasterExcel.textContent = `Xuất Excel tổng (${totalRows} dòng · ${batchCount} đợt)`;
+        }
+        if (el.btnBackupMasterJson) {
+          el.btnBackupMasterJson.disabled = batchCount === 0;
+        }
+
+        if (el.masterBatchList) {
+          if (batchCount === 0) {
+            el.masterBatchList.innerHTML = '<p class="field-hint" style="text-align:center;padding:8px 0;">Chưa có đợt nào trong Danh sách tổng. Đợt cũ quá 10 hoặc khi xóa chọn "Chuyển vào Danh sách tổng" sẽ hiện tại đây.</p>';
+          } else {
+            el.masterBatchList.innerHTML = batches
+              .map((batch) => {
+                const isVerified = batch.status === 'Đã đối chiếu';
+                const { rows } = prepareExportRows(batch.rows || []);
+                const metaParts = [formatShortTime(batch.updatedAt || batch.exportedAt), `${rows.length} dòng`];
+                return `
+                  <div class="history-item">
+                    <div class="history-item-top">
+                      <div style="min-width:0;flex:1;">
+                        <p class="history-item-name">
+                          <span class="batch-code-tag">${escapeHtml(batch.batchId)}</span>${escapeHtml(batch.fileName || '')}
+                        </p>
+                        <p class="history-item-meta">${escapeHtml(metaParts.join(' · '))}</p>
+                      </div>
+                      <span class="master-status-pill ${isVerified ? 'verified' : 'pending'}">${isVerified ? 'Đã đối chiếu' : 'Chưa đối chiếu'}</span>
+                    </div>
+                    <div class="history-item-actions">
+                      <button type="button" class="btn btn-primary btn-xs" data-import-master="${escapeHtml(batch.batchId)}">Nhập .xlsx đã sửa</button>
+                      <button type="button" class="btn btn-outline btn-xs" data-dl-master="${escapeHtml(batch.batchId)}">Tải đợt này</button>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;">
+                      <button type="button" class="link-danger" data-del-master="${escapeHtml(batch.batchId)}">Xóa đợt khỏi tổng</button>
+                    </div>
+                  </div>`;
+              })
+              .join('');
+          }
+        }
+        setMasterFolderOpen(state.masterOpen);
       }
 
       function resetDeleteKeysArm() {
@@ -3247,13 +4639,35 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
-      /** Chuẩn hóa đầy đủ (địa bàn mặc định + cây trồng + diện tích + lọc dòng trống SĐT + phát hiện trùng) dùng chung cho Excel, TSV và Banner */
-      function prepareExportRows(allRows) {
-        const enriched = applyDefaultLocation(allRows).map((r) => ({
-          ...r,
-          cay_trong: normalizeCropName(r.cay_trong || ''),
-          dien_tich: normalizeAreaValue(r.dien_tich || ''),
-        }));
+      /** Chuẩn hóa đầy đủ (địa bàn mặc định + chuẩn hóa địa chỉ + NQ 1663 + cây trồng + diện tích + lọc dòng trống SĐT + phát hiện trùng) dùng chung cho Excel, TSV và Banner */
+      function prepareExportRows(allRows, options = {}) {
+        const exportNewAddr = options.exportNewAddr !== undefined
+          ? Boolean(options.exportNewAddr)
+          : (el.chkExportNewAddr ? Boolean(el.chkExportNewAddr.checked) : false);
+
+        const enriched = applyDefaultLocation(allRows).map((r) => {
+          const addr = normalizeAddressFields(r);
+          const next = {
+            ...r,
+            ap: addr.ap,
+            xa: addr.xa,
+            huyen: addr.huyen,
+            tinh: addr.tinh,
+            dia_chi_ghi_chu: addr.notes,
+            xa_moi: '',
+            tinh_moi: '',
+            nq1663_ghi_chu: '',
+            cay_trong: normalizeCropName(r.cay_trong || ''),
+            dien_tich: normalizeAreaValue(r.dien_tich || ''),
+          };
+          if (exportNewAddr) {
+            const mapped = resolveNewAdminAddress(next);
+            next.xa_moi = mapped.xa_moi;
+            next.tinh_moi = mapped.tinh_moi;
+            next.nq1663_ghi_chu = mapped.note;
+          }
+          return next;
+        });
         const res = getExportRows(enriched);
         annotateDuplicatePhones(res.rows);
         return res;
@@ -3268,7 +4682,7 @@ QUY TẮC BẮT BUỘC:
         const converted = rows.filter((r) => r.da_chuyen_dau_so).length;
         const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
         const invalidFmt = rows.filter((r) => r.sdt_sai_dinh_dang).length;
-        const dupCount = rows.filter((r) => r.trung_voi_dong > 0).length;
+        const dupCount = rows.filter((r) => r.is_duplicate).length;
 
         const parts = [`${rows.length} dòng`, `đầu số ${state.phonePrefixMode}`];
         if (skippedNoPhone > 0) parts.push(`đã bỏ ${skippedNoPhone} dòng trống SĐT`);
@@ -3827,20 +5241,29 @@ QUY TẮC BẮT BUỘC:
       }
 
       /* =====================================================================
-         8. XUẤT THẲNG EXCEL (.XLSX) TÔ VÀNG + ĐẦU SỐ 0 HOẶC 84
+         8. XUẤT THẲNG EXCEL (.XLSX) TÔ VÀNG + ĐẦU SỐ 0/84 + DUPLICATE VALUES GỐC EXCEL
       ===================================================================== */
-      function buildStyledWorkbook(allRows) {
+      function buildStyledWorkbook(allRows, options = {}) {
         if (typeof XLSX === 'undefined') {
           throw new Error('Chưa tải được thư viện xuất Excel. Vui lòng kiểm tra mạng và tải lại trang.');
         }
 
-        const { rows } = prepareExportRows(allRows);
-        const includeNoteCol = el.chkIncludeNoteCol.checked;
-        const prefixMode = state.phonePrefixMode;
+        const exportNewAddr = options.exportNewAddr !== undefined
+          ? Boolean(options.exportNewAddr)
+          : (el.chkExportNewAddr ? Boolean(el.chkExportNewAddr.checked) : false);
+        const includeNoteCol = options.includeNoteCol !== undefined
+          ? Boolean(options.includeNoteCol)
+          : (el.chkIncludeNoteCol ? Boolean(el.chkIncludeNoteCol.checked) : true);
+        const prefixMode = options.prefixMode || state.phonePrefixMode;
 
-        const headers = includeNoteCol
-          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)', 'Kiểm tra / Ghi chú SĐT']
-          : ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)'];
+        const { rows } = prepareExportRows(allRows, { exportNewAddr });
+
+        const headers = ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh'];
+        if (exportNewAddr) headers.push('Xã mới', 'Tỉnh mới');
+        headers.push('Cây trồng', 'Diện tích (ha)');
+        if (includeNoteCol) headers.push('Kiểm tra / Ghi chú SĐT');
+
+        const areaColIdx = exportNewAddr ? 10 : 8;
 
         const aoa = [headers];
         rows.forEach((r, idx) => {
@@ -3857,9 +5280,9 @@ QUY TẮC BẮT BUỘC:
             r.xa || '',
             r.huyen || '',
             r.tinh || '',
-            r.cay_trong || '',
-            areaVal,
           ];
+          if (exportNewAddr) line.push(r.xa_moi || '', r.tinh_moi || '');
+          line.push(r.cay_trong || '', areaVal);
           if (includeNoteCol) line.push(buildRowWarningNotes(r).join(' · '));
           aoa.push(line);
         });
@@ -3892,7 +5315,9 @@ QUY TẮC BẮT BUỘC:
 
         rows.forEach((row, idx) => {
           const r = idx + 1;
-          const isPhoneWarn = Boolean(row.da_chuyen_dau_so || row.sdt_can_kiem_tra || row.sdt_sai_dinh_dang || row.trung_voi_dong > 0);
+          // Ô vàng tĩnh chỉ dành cho SĐT đổi đầu số / chữ mờ suy đoán / sai định dạng;
+          // SĐT trùng được tô chữ đỏ ĐỘNG bởi công cụ Duplicate Values gốc của Excel (sửa/xóa trong Excel tự về màu gốc!)
+          const isPhoneWarn = Boolean(row.da_chuyen_dau_so || row.sdt_can_kiem_tra || row.sdt_sai_dinh_dang);
           const isLowRow = row.do_tin_cay === 'thap';
           const exportedPhone = formatPhoneForExport(row.so_dien_thoai, prefixMode);
 
@@ -3910,7 +5335,7 @@ QUY TẮC BẮT BUỘC:
               font: { name: 'Arial', sz: 10.5, color: { rgb: '111827' } },
               alignment: {
                 vertical: 'center',
-                horizontal: c === 0 || c === 8 ? 'center' : 'left',
+                horizontal: c === 0 || c === areaColIdx ? 'center' : 'left',
                 wrapText: true,
               },
               border: thinBorder,
@@ -3936,8 +5361,13 @@ QUY TẮC BẮT BUỘC:
           rowHeights.push({ hpt: Math.min(68, Math.max(22, wrapLines * 17 + 6)) });
         });
 
-        const minWidths = [6, 18, 15, 14, 14, 14, 13, 14, 14, 18];
-        const maxWidths = [8, 28, 17, 24, 24, 24, 22, 24, 20, 34];
+        const minWidths = exportNewAddr
+          ? [6, 18, 15, 14, 14, 14, 13, 18, 14, 14, 14, 22]
+          : [6, 18, 15, 14, 14, 14, 13, 14, 14, 20];
+        const maxWidths = exportNewAddr
+          ? [8, 28, 17, 24, 24, 24, 22, 26, 20, 24, 20, 42]
+          : [8, 28, 17, 24, 24, 24, 22, 24, 20, 40];
+
         ws['!cols'] = headers.map((h, colIdx) => {
           let maxLen = h.length;
           for (let r = 1; r < aoa.length; r++) {
@@ -3959,25 +5389,326 @@ QUY TẮC BẮT BUỘC:
 
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Danh sach nong dan');
+        wb._lastDataRow = rows.length + 1;
         return wb;
       }
 
-      function exportRowsToStyledExcel(allRows, fileName) {
-        const wb = buildStyledWorkbook(allRows);
+      /* ---------------------------------------------------------------------
+         8B. CHÈN CÔNG CỤ DUPLICATE VALUES GỐC CỦA EXCEL (OOXML CONDITIONAL FORMATTING)
+         - Chèn <dxf><font><b/><color rgb="FFDC2626"/></font></dxf> vào xl/styles.xml (chuẩn ECMA-376)
+         - Chèn <conditionalFormatting sqref="C2:C{lastRow}"><cfRule type="duplicateValues" dxfId="..." priority="1"/></conditionalFormatting>
+           vào xl/worksheets/sheet1.xml (chuẩn ECMA-376)
+         - Khi người dùng sửa hoặc xóa SĐT trùng trong Excel -> Excel tự động trả ô về màu chữ gốc!
+      --------------------------------------------------------------------- */
+      const CRC32_TABLE = (() => {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32Bytes(u8) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < u8.length; i++) {
+          crc = CRC32_TABLE[(crc ^ u8[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function parseZipEntries(u8) {
+        const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        let eocdOffset = -1;
+        const minEocd = Math.max(0, u8.length - 65557);
+        for (let i = u8.length - 22; i >= minEocd; i--) {
+          if (view.getUint32(i, true) === 0x06054b50) {
+            eocdOffset = i;
+            break;
+          }
+        }
+        if (eocdOffset === -1) throw new Error('Invalid ZIP: EOCD not found');
+
+        const entryCount = view.getUint16(eocdOffset + 10, true);
+        const cdOffset = view.getUint32(eocdOffset + 16, true);
+        const decoder = new TextDecoder('utf-8');
+        const entries = [];
+        let pos = cdOffset;
+
+        for (let i = 0; i < entryCount; i++) {
+          if (view.getUint32(pos, true) !== 0x02014b50) throw new Error('Invalid ZIP central directory');
+          const verMade = view.getUint16(pos + 4, true);
+          const verNeed = view.getUint16(pos + 6, true);
+          const flags = view.getUint16(pos + 8, true);
+          const method = view.getUint16(pos + 10, true);
+          const modTime = view.getUint16(pos + 12, true);
+          const modDate = view.getUint16(pos + 14, true);
+          const crc32 = view.getUint32(pos + 16, true);
+          const compSize = view.getUint32(pos + 20, true);
+          const uncompSize = view.getUint32(pos + 24, true);
+          const nameLen = view.getUint16(pos + 28, true);
+          const extraLen = view.getUint16(pos + 30, true);
+          const commentLen = view.getUint16(pos + 32, true);
+          const intAttr = view.getUint16(pos + 36, true);
+          const extAttr = view.getUint32(pos + 38, true);
+          const localOffset = view.getUint32(pos + 42, true);
+
+          const nameBytes = u8.slice(pos + 46, pos + 46 + nameLen);
+          const name = decoder.decode(nameBytes);
+          const cdExtra = u8.slice(pos + 46 + nameLen, pos + 46 + nameLen + extraLen);
+          const comment = u8.slice(pos + 46 + nameLen + extraLen, pos + 46 + nameLen + extraLen + commentLen);
+
+          if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error('Invalid ZIP local header');
+          const localNameLen = view.getUint16(localOffset + 26, true);
+          const localExtraLen = view.getUint16(localOffset + 28, true);
+          const localExtra = u8.slice(localOffset + 30 + localNameLen, localOffset + 30 + localNameLen + localExtraLen);
+          const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+          const data = u8.slice(dataStart, dataStart + compSize);
+
+          entries.push({
+            name,
+            nameBytes,
+            verMade,
+            verNeed,
+            flags,
+            method,
+            modTime,
+            modDate,
+            crc32,
+            compSize,
+            uncompSize,
+            intAttr,
+            extAttr,
+            cdExtra,
+            localExtra,
+            comment,
+            data,
+          });
+          pos += 46 + nameLen + extraLen + commentLen;
+        }
+        return entries;
+      }
+
+      function buildZipFromEntries(entries) {
+        const localParts = [];
+        const cdParts = [];
+        let offset = 0;
+
+        for (const e of entries) {
+          const lh = new Uint8Array(30 + e.nameBytes.length + e.localExtra.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, e.verNeed || 20, true);
+          lv.setUint16(6, e.flags & ~0x0008, true);
+          lv.setUint16(8, e.method, true);
+          lv.setUint16(10, e.modTime, true);
+          lv.setUint16(12, e.modDate, true);
+          lv.setUint32(14, e.crc32 >>> 0, true);
+          lv.setUint32(18, e.compSize >>> 0, true);
+          lv.setUint32(22, e.uncompSize >>> 0, true);
+          lv.setUint16(26, e.nameBytes.length, true);
+          lv.setUint16(28, e.localExtra.length, true);
+          lh.set(e.nameBytes, 30);
+          if (e.localExtra.length) lh.set(e.localExtra, 30 + e.nameBytes.length);
+
+          localParts.push(lh, e.data);
+
+          const ch = new Uint8Array(46 + e.nameBytes.length + e.cdExtra.length + e.comment.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, e.verMade || 20, true);
+          cv.setUint16(6, e.verNeed || 20, true);
+          cv.setUint16(8, e.flags & ~0x0008, true);
+          cv.setUint16(10, e.method, true);
+          cv.setUint16(12, e.modTime, true);
+          cv.setUint16(14, e.modDate, true);
+          cv.setUint32(16, e.crc32 >>> 0, true);
+          cv.setUint32(20, e.compSize >>> 0, true);
+          cv.setUint32(24, e.uncompSize >>> 0, true);
+          cv.setUint16(28, e.nameBytes.length, true);
+          cv.setUint16(30, e.cdExtra.length, true);
+          cv.setUint16(32, e.comment.length, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, e.intAttr || 0, true);
+          cv.setUint32(38, e.extAttr || 0, true);
+          cv.setUint32(42, offset >>> 0, true);
+          ch.set(e.nameBytes, 46);
+          if (e.cdExtra.length) ch.set(e.cdExtra, 46 + e.nameBytes.length);
+          if (e.comment.length) ch.set(e.comment, 46 + e.nameBytes.length + e.cdExtra.length);
+          cdParts.push(ch);
+
+          offset += lh.length + e.data.length;
+        }
+
+        const cdOffset = offset;
+        let cdSize = 0;
+        for (const p of cdParts) cdSize += p.length;
+
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, cdSize >>> 0, true);
+        ev.setUint32(16, cdOffset >>> 0, true);
+        ev.setUint16(20, 0, true);
+
+        const totalLen = cdOffset + cdSize + 22;
+        const out = new Uint8Array(totalLen);
+        let cursor = 0;
+        for (const p of localParts) { out.set(p, cursor); cursor += p.length; }
+        for (const p of cdParts) { out.set(p, cursor); cursor += p.length; }
+        out.set(eocd, cursor);
+        return out;
+      }
+
+      function patchStylesXmlForRedDuplicate(stylesXml) {
+        const dxfNode = '<dxf><font><b/><color rgb="FFDC2626"/></font></dxf>';
+
+        // Trường hợp 1: có sẵn <dxfs count="0"/> tự đóng
+        if (/<dxfs\b[^>]*\/>/.test(stylesXml)) {
+          return {
+            xml: stylesXml.replace(/<dxfs\b[^>]*\/>/, `<dxfs count="1">${dxfNode}</dxfs>`),
+            dxfId: 0,
+          };
+        }
+
+        // Trường hợp 2: có sẵn <dxfs ...>...</dxfs>
+        const openMatch = stylesXml.match(/<dxfs\b([^>]*)>/);
+        if (openMatch && stylesXml.includes('</dxfs>')) {
+          const countMatch = openMatch[1].match(/count="(\d+)"/);
+          const existingCount = countMatch
+            ? parseInt(countMatch[1], 10)
+            : (stylesXml.match(/<dxf\b/g) || []).length;
+          const updatedOpen = countMatch
+            ? openMatch[0].replace(/count="\d+"/, `count="${existingCount + 1}"`)
+            : `<dxfs count="${existingCount + 1}"${openMatch[1]}>`;
+          const xml = stylesXml
+            .replace(openMatch[0], updatedOpen)
+            .replace('</dxfs>', `${dxfNode}</dxfs>`);
+          return { xml, dxfId: existingCount };
+        }
+
+        // Trường hợp 3: chưa có <dxfs> -> chèn đúng thứ tự ECMA-376 §18.8.39 (sau cellStyles/cellXfs, trước tableStyles/colors/extLst)
+        const dxfsBlock = `<dxfs count="1">${dxfNode}</dxfs>`;
+        const anchors = ['<tableStyles', '<colors', '<extLst', '</styleSheet>'];
+        for (const anchor of anchors) {
+          const idx = stylesXml.indexOf(anchor);
+          if (idx !== -1) {
+            return {
+              xml: stylesXml.slice(0, idx) + dxfsBlock + stylesXml.slice(idx),
+              dxfId: 0,
+            };
+          }
+        }
+        return { xml: stylesXml, dxfId: 0 };
+      }
+
+      function patchWorksheetXmlForDuplicateValues(sheetXml, lastDataRow, dxfId = 0, colLetter = 'C') {
+        const endRow = Math.max(2, Number(lastDataRow) || 2);
+        const cfBlock = `<conditionalFormatting sqref="${colLetter}2:${colLetter}${endRow}"><cfRule type="duplicateValues" dxfId="${dxfId}" priority="1"/></conditionalFormatting>`;
+        // Thứ tự ECMA-376 §18.3.1.99: conditionalFormatting đứng SAU sheetData/autoFilter/mergeCells và TRƯỚC dataValidations/pageMargins/extLst
+        const anchors = [
+          '<dataValidations', '<hyperlinks', '<printOptions', '<pageMargins',
+          '<pageSetup', '<headerFooter', '<rowBreaks', '<colBreaks',
+          '<customProperties', '<cellWatches', '<ignoredErrors', '<smartTags',
+          '<drawing', '<legacyDrawing', '<picture', '<oleObjects',
+          '<controls', '<tableParts', '<extLst', '</worksheet>',
+        ];
+        for (const anchor of anchors) {
+          const idx = sheetXml.indexOf(anchor);
+          if (idx !== -1) {
+            return sheetXml.slice(0, idx) + cfBlock + sheetXml.slice(idx);
+          }
+        }
+        return sheetXml;
+      }
+
+      /** Chèn công cụ Duplicate Values (tô chữ đỏ tự động hoàn nguyên khi sửa/xóa) vào file .xlsx Uint8Array */
+      function injectExcelDuplicateFormatting(xlsxBytes, lastDataRow, colLetter = 'C') {
+        const u8 = xlsxBytes instanceof Uint8Array ? xlsxBytes : new Uint8Array(xlsxBytes);
+        const entries = parseZipEntries(u8);
+        const stylesEntry = entries.find((e) => e.name === 'xl/styles.xml');
+        const sheetEntry = entries.find((e) => e.name === 'xl/worksheets/sheet1.xml');
+        if (!stylesEntry || !sheetEntry) return u8;
+        // Chỉ patch trực tiếp các entry STORE (method === 0); SheetJS compression:false luôn xuất method 0
+        if (stylesEntry.method !== 0 || sheetEntry.method !== 0) return u8;
+
+        const decoder = new TextDecoder('utf-8');
+        const encoder = new TextEncoder();
+
+        const stylesRes = patchStylesXmlForRedDuplicate(decoder.decode(stylesEntry.data));
+        const newStylesBytes = encoder.encode(stylesRes.xml);
+        stylesEntry.data = newStylesBytes;
+        stylesEntry.method = 0;
+        stylesEntry.crc32 = crc32Bytes(newStylesBytes);
+        stylesEntry.compSize = newStylesBytes.length;
+        stylesEntry.uncompSize = newStylesBytes.length;
+        stylesEntry.localExtra = new Uint8Array(0);
+        stylesEntry.cdExtra = new Uint8Array(0);
+
+        const patchedSheetXml = patchWorksheetXmlForDuplicateValues(
+          decoder.decode(sheetEntry.data),
+          lastDataRow,
+          stylesRes.dxfId,
+          colLetter
+        );
+        const newSheetBytes = encoder.encode(patchedSheetXml);
+        sheetEntry.data = newSheetBytes;
+        sheetEntry.method = 0;
+        sheetEntry.crc32 = crc32Bytes(newSheetBytes);
+        sheetEntry.compSize = newSheetBytes.length;
+        sheetEntry.uncompSize = newSheetBytes.length;
+        sheetEntry.localExtra = new Uint8Array(0);
+        sheetEntry.cdExtra = new Uint8Array(0);
+
+        return buildZipFromEntries(entries);
+      }
+
+      function exportRowsToStyledExcel(allRows, fileName, options = {}) {
+        const wb = buildStyledWorkbook(allRows, options);
+        const lastDataRow = wb._lastDataRow || 2;
+        if (
+          typeof XLSX.write === 'function' &&
+          typeof Blob !== 'undefined' &&
+          typeof URL !== 'undefined' &&
+          typeof URL.createObjectURL === 'function'
+        ) {
+          try {
+            const rawArr = XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: false });
+            const patched = injectExcelDuplicateFormatting(new Uint8Array(rawArr), lastDataRow, 'C');
+            const blob = new Blob([patched], {
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            });
+            triggerBlobDownload(blob, fileName);
+            return patched;
+          } catch {
+            // Dự phòng an toàn nếu môi trường giả lập không hỗ trợ Blob/ZIP
+          }
+        }
         XLSX.writeFile(wb, fileName);
+        return null;
       }
 
       async function copyRowsAsTsv(allRows) {
         if (!Array.isArray(allRows) || !allRows.length) return false;
-        const { rows } = prepareExportRows(allRows);
+        const exportNewAddr = el.chkExportNewAddr ? Boolean(el.chkExportNewAddr.checked) : false;
+        const { rows } = prepareExportRows(allRows, { exportNewAddr });
         if (!rows.length) {
           showToast('Không có dòng nào có SĐT để sao chép.', 'warn');
           return false;
         }
         const includeNoteCol = el.chkIncludeNoteCol.checked;
-        const headers = includeNoteCol
-          ? ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)', 'Kiểm tra / Ghi chú SĐT']
-          : ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh', 'Cây trồng', 'Diện tích (ha)'];
+        const headers = ['STT', 'Họ và tên', 'Số điện thoại', 'Ấp', 'Xã', 'Huyện', 'Tỉnh'];
+        if (exportNewAddr) headers.push('Xã mới', 'Tỉnh mới');
+        headers.push('Cây trồng', 'Diện tích (ha)');
+        if (includeNoteCol) headers.push('Kiểm tra / Ghi chú SĐT');
+
         const header = headers.join('\t');
         const body = rows.map((r, i) => {
           const cols = [
@@ -3988,9 +5719,9 @@ QUY TẮC BẮT BUỘC:
             r.xa || '',
             r.huyen || '',
             r.tinh || '',
-            r.cay_trong || '',
-            normalizeAreaValue(r.dien_tich || ''),
           ];
+          if (exportNewAddr) cols.push(r.xa_moi || '', r.tinh_moi || '');
+          cols.push(r.cay_trong || '', normalizeAreaValue(r.dien_tich || ''));
           if (includeNoteCol) cols.push(buildRowWarningNotes(r).join(' · '));
           return cols.map((v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t');
         });
@@ -4220,7 +5951,7 @@ QUY TẮC BẮT BUỘC:
                   updateResultBanner(false, usedProviders);
                 } else {
                   exportRowsToStyledExcel(batchRows, fileName);
-                  addExportToHistory({ fileName, rows: batchRows, usedProviders });
+                  await addExportToHistory({ fileName, rows: batchRows, usedProviders });
                   el.resultBanner.classList.add('hidden');
                   const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
                   showToast(`Đã tải ${exportableRows.length} dòng ra Excel${skipText} và cất gọn vào mục "File đã xuất"!`, 'success');
@@ -4341,7 +6072,7 @@ QUY TẮC BẮT BUỘC:
       }
 
       if (el.btnExportMergedExcel) {
-        el.btnExportMergedExcel.addEventListener('click', () => {
+        el.btnExportMergedExcel.addEventListener('click', async () => {
           const allMergedRows = getMergedQueueRows();
           if (!allMergedRows.length) return;
           const { rows, skippedNoPhone } = prepareExportRows(allMergedRows);
@@ -4354,10 +6085,10 @@ QUY TẮC BẮT BUỘC:
           state.lastFileName = fileName;
           saveLastRows();
           exportRowsToStyledExcel(allMergedRows, fileName);
-          addExportToHistory({ fileName, rows: allMergedRows });
+          await addExportToHistory({ fileName, rows: allMergedRows });
           el.resultBanner.classList.add('hidden');
           const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-          showToast(`Đã xuất 1 file Excel tổng (${state.mergeQueue.length} đợt · ${rows.length} dòng)${skipText} và cất vào "File đã xuất"!`, 'success');
+          showToast(`Đã xuất 1 file Excel gộp (${state.mergeQueue.length} đợt · ${rows.length} dòng)${skipText} và cất vào "File đã xuất"!`, 'success');
         });
       }
 
@@ -4400,12 +6131,9 @@ QUY TẮC BẮT BUỘC:
 
           const delBtn = e.target.closest('[data-del-history]');
           if (delBtn) {
-            const idx = state.exportHistory.findIndex((h) => h.id === delBtn.dataset.delHistory);
-            if (idx !== -1) {
-              state.exportHistory.splice(idx, 1);
-              saveExportHistory();
-              updateHistoryFolderUI();
-              showToast('Đã xóa file khỏi thư mục.', 'info');
+            const entryId = delBtn.dataset.delHistory;
+            if (state.exportHistory.some((h) => h.id === entryId)) {
+              openTransferModal({ type: 'single', entryId });
             }
           }
         });
@@ -4413,14 +6141,205 @@ QUY TẮC BẮT BUỘC:
 
       if (el.btnClearHistory) {
         el.btnClearHistory.addEventListener('click', () => {
-          state.exportHistory = [];
-          state.lastRows = [];
-          state.lastFileName = '';
-          saveExportHistory();
-          saveLastRows();
-          el.resultBanner.classList.add('hidden');
-          updateHistoryFolderUI();
-          showToast('Đã dọn sạch thư mục File đã xuất.', 'info');
+          if (!state.exportHistory.length) return;
+          openTransferModal({ type: 'clear' });
+        });
+      }
+
+      // Xử lý hộp thoại hỏi chuyển vào Danh sách tổng khi xóa lẻ hoặc Dọn thư mục
+      async function executePendingTransferAction(shouldTransfer) {
+        const action = state.pendingTransferAction;
+        closeTransferModal();
+        if (!action) return;
+
+        if (action.type === 'single') {
+          const idx = state.exportHistory.findIndex((h) => h.id === action.entryId);
+          if (idx === -1) return;
+          const entry = state.exportHistory[idx];
+          if (shouldTransfer) {
+            try {
+              const res = await transferBatchToMaster(entry, { overwrite: false, status: 'Chưa đối chiếu' });
+              state.exportHistory.splice(idx, 1);
+              saveExportHistory();
+              updateHistoryFolderUI();
+              showToast(
+                res.skippedDuplicate
+                  ? `Đợt ${entry.batchId} đã có sẵn trong Danh sách tổng (không gộp trùng) — đã gỡ khỏi File đã xuất.`
+                  : `Đã chuyển đợt ${entry.batchId} vào Danh sách tổng (Chưa đối chiếu)!`,
+                'success'
+              );
+            } catch (err) {
+              showToast(`Không ghi được vào Danh sách tổng (${err.message}) — vẫn giữ nguyên đợt này!`, 'warn');
+            }
+          } else {
+            state.exportHistory.splice(idx, 1);
+            saveExportHistory();
+            updateHistoryFolderUI();
+            showToast('Đã xóa đợt khỏi thư mục File đã xuất.', 'info');
+          }
+          return;
+        }
+
+        if (action.type === 'clear') {
+          if (shouldTransfer) {
+            let moved = 0;
+            let skippedDup = 0;
+            const remaining = [];
+            for (const entry of state.exportHistory) {
+              try {
+                const res = await transferBatchToMaster(entry, { overwrite: false, status: 'Chưa đối chiếu' });
+                if (res.skippedDuplicate) skippedDup++;
+                else moved++;
+              } catch {
+                remaining.push(entry);
+              }
+            }
+            state.exportHistory = remaining;
+            if (remaining.length === 0) {
+              state.lastRows = [];
+              state.lastFileName = '';
+              saveLastRows();
+              el.resultBanner.classList.add('hidden');
+            }
+            saveExportHistory();
+            updateHistoryFolderUI();
+            if (remaining.length > 0) {
+              showToast(`Đã chuyển ${moved} đợt vào tổng, còn ${remaining.length} đợt ghi lỗi nên vẫn giữ lại.`, 'warn');
+            } else {
+              const dupMsg = skippedDup > 0 ? ` (bỏ qua ${skippedDup} đợt đã có sẵn)` : '';
+              showToast(`Đã chuyển ${moved} đợt vào Danh sách tổng${dupMsg} và dọn thư mục!`, 'success');
+            }
+          } else {
+            state.exportHistory = [];
+            state.lastRows = [];
+            state.lastFileName = '';
+            saveExportHistory();
+            saveLastRows();
+            el.resultBanner.classList.add('hidden');
+            updateHistoryFolderUI();
+            showToast('Đã dọn sạch thư mục File đã xuất.', 'info');
+          }
+        }
+      }
+
+      if (el.btnTransferAndDelete) {
+        el.btnTransferAndDelete.addEventListener('click', () => executePendingTransferAction(true));
+      }
+      if (el.btnDeleteWithoutTransfer) {
+        el.btnDeleteWithoutTransfer.addEventListener('click', () => executePendingTransferAction(false));
+      }
+      if (el.btnCancelTransfer) {
+        el.btnCancelTransfer.addEventListener('click', closeTransferModal);
+      }
+      if (el.transferModal) {
+        el.transferModal.addEventListener('click', (e) => {
+          if (e.target === el.transferModal) closeTransferModal();
+        });
+      }
+
+      // Sự kiện Danh sách tổng (IndexedDB)
+      if (el.btnToggleMasterFolder) {
+        el.btnToggleMasterFolder.addEventListener('click', () => {
+          setMasterFolderOpen(!state.masterOpen);
+        });
+      }
+
+      if (el.btnExportMasterExcel) {
+        el.btnExportMasterExcel.addEventListener('click', () => {
+          const allMasterRows = getMasterCombinedRows();
+          if (!allMasterRows.length) {
+            showToast('Danh sách tổng đang trống.', 'warn');
+            return;
+          }
+          const { rows } = prepareExportRows(allMasterRows);
+          if (!rows.length) {
+            showToast('Không có dòng nào có SĐT để xuất.', 'warn');
+            return;
+          }
+          const prefix = `${sanitizeFilePrefix(el.filePrefixInput?.value || DEFAULT_FILE_PREFIX)}_TONG`;
+          const fileName = buildExportFileName(prefix);
+          exportRowsToStyledExcel(allMasterRows, fileName);
+          showToast(`Đã xuất Excel tổng (${rows.length} dòng · ${state.masterBatches.length} đợt, đầu ${state.phonePrefixMode})!`, 'success');
+        });
+      }
+
+      if (el.btnBackupMasterJson) {
+        el.btnBackupMasterJson.addEventListener('click', () => {
+          if (!state.masterBatches.length) {
+            showToast('Chưa có đợt nào trong Danh sách tổng để sao lưu.', 'warn');
+            return;
+          }
+          const payload = buildMasterBackupPayload();
+          const jsonText = JSON.stringify(payload, null, 2);
+          const now = new Date();
+          const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+          const fileName = `AgriSheet_AI_SaoLuu_${stamp}.json`;
+          triggerBlobDownload(new Blob([jsonText], { type: 'application/json;charset=utf-8' }), fileName);
+          showToast(`Đã tải file sao lưu ${fileName} (${state.masterBatches.length} đợt)!`, 'success');
+        });
+      }
+
+      if (el.btnRestoreMasterJson && el.restoreMasterJsonInput) {
+        el.btnRestoreMasterJson.addEventListener('click', () => el.restoreMasterJsonInput.click());
+        el.restoreMasterJsonInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const res = await restoreMasterFromJsonText(text);
+            showToast(`Khôi phục xong: +${res.added} đợt mới, cập nhật ${res.updated} đợt (tổng ${res.total} đợt)!`, 'success');
+          } catch (err) {
+            showToast(`Lỗi khôi phục: ${err.message}`, 'warn');
+          }
+        });
+      }
+
+      if (el.importMasterXlsxInput) {
+        el.importMasterXlsxInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          const batchId = state.pendingImportBatchId;
+          state.pendingImportBatchId = '';
+          e.target.value = '';
+          if (!file || !batchId) return;
+          try {
+            const buf = await file.arrayBuffer();
+            const updated = await importEditedXlsxForBatch(batchId, buf, file.name);
+            showToast(`Đã cập nhật đợt ${batchId} (${updated.rows.length} dòng) → Đã đối chiếu!`, 'success');
+          } catch (err) {
+            showToast(`Lỗi nhập file .xlsx: ${err.message}`, 'warn');
+          }
+        });
+      }
+
+      if (el.masterBatchList) {
+        el.masterBatchList.addEventListener('click', async (e) => {
+          const impBtn = e.target.closest('[data-import-master]');
+          if (impBtn && el.importMasterXlsxInput) {
+            state.pendingImportBatchId = impBtn.dataset.importMaster;
+            el.importMasterXlsxInput.click();
+            return;
+          }
+          const dlBtn = e.target.closest('[data-dl-master]');
+          if (dlBtn) {
+            const batch = state.masterBatches.find((b) => b.batchId === dlBtn.dataset.dlMaster);
+            if (!batch) return;
+            const fileName = batch.fileName || buildExportFileName(el.filePrefixInput.value);
+            exportRowsToStyledExcel(batch.rows || [], fileName);
+            showToast(`Đã tải đợt ${batch.batchId} (${(batch.rows || []).length} dòng).`, 'success');
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-master]');
+          if (delBtn) {
+            const batchId = delBtn.dataset.delMaster;
+            try {
+              await idbDeleteMasterBatch(batchId);
+              await loadMasterBatchesFromDB();
+              showToast(`Đã xóa đợt ${batchId} khỏi Danh sách tổng.`, 'info');
+            } catch (err) {
+              showToast(`Không xóa được đợt ${batchId}: ${err.message}`, 'warn');
+            }
+          }
         });
       }
 
@@ -4431,7 +6350,7 @@ QUY TẮC BẮT BUỘC:
       });
       el.btnCloseError.addEventListener('click', clearError);
 
-      el.btnDownloadAgain.addEventListener('click', () => {
+      el.btnDownloadAgain.addEventListener('click', async () => {
         if (!state.lastRows.length) return;
         const { rows } = prepareExportRows(state.lastRows);
         if (!rows.length) {
@@ -4441,7 +6360,7 @@ QUY TẮC BẮT BUỘC:
         const fileName = buildExportFileName(el.filePrefixInput.value);
         state.lastFileName = fileName;
         exportRowsToStyledExcel(state.lastRows, fileName);
-        addExportToHistory({ fileName, rows: state.lastRows });
+        await addExportToHistory({ fileName, rows: state.lastRows });
         el.resultBanner.classList.add('hidden');
         showToast(`Đã tải ${rows.length} dòng và cất vào thư mục "File đã xuất".`, 'success');
       });
@@ -4678,6 +6597,16 @@ QUY TẮC BẮT BUỘC:
           try { localStorage.setItem(STORAGE_KEYS.NORMALIZE_CROPS, el.chkNormalizeCrops.checked ? '1' : '0'); } catch {}
           updateMergeQueueUI();
           updateHistoryFolderUI();
+          updateMasterFolderUI();
+          if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
+        });
+      }
+      if (el.chkExportNewAddr) {
+        el.chkExportNewAddr.addEventListener('change', () => {
+          try { localStorage.setItem(STORAGE_KEYS.EXPORT_NEW_ADDR, el.chkExportNewAddr.checked ? '1' : '0'); } catch {}
+          updateMergeQueueUI();
+          updateHistoryFolderUI();
+          updateMasterFolderUI();
           if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
         });
       }
@@ -4685,6 +6614,7 @@ QUY TẮC BẮT BUỘC:
         try { localStorage.setItem(STORAGE_KEYS.INCLUDE_NOTE_COL, el.chkIncludeNoteCol.checked ? '1' : '0'); } catch {}
         updateMergeQueueUI();
         updateHistoryFolderUI();
+        updateMasterFolderUI();
         if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       });
 
@@ -4694,10 +6624,15 @@ QUY TẮC BẮT BUỘC:
       };
       el.btnCloseImageModal.addEventListener('click', closeModal);
       el.imageModal.addEventListener('click', (e) => { if (e.target === el.imageModal) closeModal(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closeTransferModal();
+        }
+      });
 
       // Khi người dùng mở lại màn hình / quay lại tab: tự bật lại giữ sáng màn hình nếu đang quét, và tự tải file nếu đã quét xong lúc chạy nền
-      document.addEventListener('visibilitychange', () => {
+      document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState !== 'visible') return;
         if (state.isExtracting) {
           acquireWakeLock();
@@ -4707,7 +6642,7 @@ QUY TẮC BẮT BUỘC:
           const fileName = state.lastFileName || buildExportFileName(el.filePrefixInput.value);
           try {
             exportRowsToStyledExcel(state.lastRows, fileName);
-            addExportToHistory({ fileName, rows: state.lastRows });
+            await addExportToHistory({ fileName, rows: state.lastRows });
             el.resultBanner.classList.add('hidden');
             showToast('Đã quét xong khi chạy nền — đang tải file Excel và cất vào "File đã xuất"!', 'success');
           } catch {
@@ -4753,6 +6688,12 @@ QUY TẮC BẮT BUỘC:
             el.chkNormalizeCrops.checked = normCrops === '1';
           }
 
+          const exportNewAddr = localStorage.getItem(STORAGE_KEYS.EXPORT_NEW_ADDR);
+          if (el.chkExportNewAddr) {
+            // Mặc định TẮT theo quy ước v4.3
+            el.chkExportNewAddr.checked = exportNewAddr === '1';
+          }
+
           const incNote = localStorage.getItem(STORAGE_KEYS.INCLUDE_NOTE_COL);
           if (incNote !== null) el.chkIncludeNoteCol.checked = incNote === '1';
 
@@ -4783,13 +6724,15 @@ QUY TẮC BẮT BUỘC:
           state.exportHistory = loadExportHistory();
           // Tự động cất gọn kết quả cũ từ bản v4.1 trở về trước vào thư mục "File đã xuất" để trang chính luôn sạch thoáng
           if (state.exportHistory.length === 0 && state.lastRows.length > 0) {
+            const migratedCode = generateBatchCode();
             state.exportHistory = [{
               id: generateId(),
+              batchId: migratedCode,
               fileName: state.lastFileName || buildExportFileName(el.filePrefixInput.value),
               exportedAt: Date.now(),
               prefixMode: state.phonePrefixMode,
               usedProviders: [],
-              rows: state.lastRows.slice(),
+              rows: state.lastRows.map((r) => ({ ...r, _batchId: migratedCode })),
             }];
             saveExportHistory();
           }
@@ -4805,7 +6748,9 @@ QUY TẮC BẮT BUỘC:
         updateSettingsUI();
         updateMergeQueueUI();
         updateHistoryFolderUI();
+        updateMasterFolderUI();
         updateActionButtons();
+        loadMasterBatchesFromDB();
 
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
@@ -4818,6 +6763,8 @@ QUY TẮC BẮT BUỘC:
         state,
         MAX_IMAGES_PER_BATCH,
         MAX_EXPORT_HISTORY,
+        NQ1663_UNITS,
+        NQ1663_SPLIT_COMMUNES,
         parseKeyList,
         buildExecutionChain,
         callMultiAIWithFailover,
@@ -4827,8 +6774,24 @@ QUY TẮC BẮT BUỘC:
         setActiveTab,
         setMergeMode,
         setHistoryFolderOpen,
+        setMasterFolderOpen,
         addExportToHistory,
         updateHistoryFolderUI,
+        updateMasterFolderUI,
+        openMasterDB,
+        idbGetAllMasterBatches,
+        idbGetMasterBatch,
+        idbPutMasterBatch,
+        idbDeleteMasterBatch,
+        loadMasterBatchesFromDB,
+        transferBatchToMaster,
+        getMasterCombinedRows,
+        parseEditedExcelArrayBuffer,
+        importEditedXlsxForBatch,
+        buildMasterBackupPayload,
+        restoreMasterFromJsonText,
+        openTransferModal,
+        closeTransferModal,
         setKeysUnlocked,
         buildKeysBackupText,
         getMergedQueueRows,
@@ -4843,9 +6806,16 @@ QUY TẮC BẮT BUỘC:
         handleSelectedFiles,
         runExtractAndExport,
         normalizeVietnamPhone,
+        canonicalPhoneKey,
         formatPhoneForExport,
         annotateDuplicatePhones,
         buildRowWarningNotes,
+        normalizeApField,
+        normalizeTinhField,
+        normalizeHuyenField,
+        normalizeXaField,
+        normalizeAddressFields,
+        resolveNewAdminAddress,
         parseJsonArraySafe,
         isDittoMarker,
         cleanAdminUnit,
@@ -4861,6 +6831,12 @@ QUY TẮC BẮT BUỘC:
         normalizeAndResolveRows,
         resolveDittoAcrossRows,
         buildStyledWorkbook,
+        exportRowsToStyledExcel,
+        injectExcelDuplicateFormatting,
+        patchStylesXmlForRedDuplicate,
+        patchWorksheetXmlForDuplicateValues,
+        parseZipEntries,
+        buildZipFromEntries,
         copyRowsAsTsv,
       };
       window.__FarmerOcrV40 = window.__AgriSheetAI;
