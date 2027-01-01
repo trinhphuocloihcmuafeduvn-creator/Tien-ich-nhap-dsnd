@@ -794,32 +794,17 @@
     .merge-mode-sub { display: block; font-size: 11px; color: var(--text-muted); margin-top: 1px; }
     .merge-mode-box.active .merge-mode-sub { color: #2563EB; }
 
-    /* Khung Hàng chờ gộp nhiều đợt (cộng dồn -> xuất 1 file Excel khi xong) */
-    .merge-queue-box {
-      padding: 13px;
-      border-radius: 13px;
-      background: #F0F7FF;
-      border: 1px solid #BFDBFE;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .merge-queue-head {
+    /* Nội dung bên trong thư mục Danh sách gộp hiện tại */
+    .merge-panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .merge-queue-title {
-      margin: 0;
-      font-size: 13.5px;
+    .merge-panel-label {
+      font-size: 12px;
       font-weight: 700;
       color: #1E3A8A;
-    }
-    .merge-queue-meta {
-      margin: 2px 0 0;
-      font-size: 11.5px;
-      color: #1D4ED8;
     }
     .merge-batch-list {
       display: flex;
@@ -857,10 +842,11 @@
       margin: 0;
       font-size: 12px;
       color: #1D4ED8;
-      background: rgba(255, 255, 255, 0.72);
+      background: #F0F7FF;
       border: 1px dashed #93C5FD;
-      border-radius: 9px;
-      padding: 9px 10px;
+      border-radius: 10px;
+      padding: 10px 11px;
+      line-height: 1.45;
     }
     .merge-queue-actions {
       display: flex;
@@ -1309,6 +1295,12 @@
       min-width: 22px;
       padding: 2px 7px;
     }
+    .modern-folder-pill.count-blue {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      min-width: 22px;
+      padding: 2px 7px;
+    }
     .modern-folder-pill.state-on {
       background: var(--primary-soft);
       color: var(--primary-hover);
@@ -1340,6 +1332,13 @@
       transform: rotate(180deg);
       background: var(--primary-soft);
       color: var(--primary);
+    }
+    .modern-folder-card.tone-blue-open.is-open {
+      border-color: #93C5FD;
+    }
+    .modern-folder-card.tone-blue-open .modern-folder-trigger[aria-expanded="true"] .modern-folder-chevron {
+      background: #EFF6FF;
+      color: #1D4ED8;
     }
     .modern-folder-panel {
       border-top: 1px solid #E8EFEA;
@@ -1521,7 +1520,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge">v4.4</span>
+            <span class="version-badge">v4.5</span>
           </div>
           <p class="brand-sub">Số hóa danh sách nông dân</p>
         </div>
@@ -1655,32 +1654,6 @@
             </p>
           </div>
 
-          <!-- Khung Hàng chờ gộp nhiều đợt (chỉ hiện khi bật Gộp hoặc đang có đợt lưu sẵn) -->
-          <div id="mergeQueueBox" class="merge-queue-box hidden">
-            <div class="merge-queue-head">
-              <div style="min-width:0;">
-                <p class="merge-queue-title">Danh sách đang gộp</p>
-                <p id="mergeQueueMeta" class="merge-queue-meta">0 đợt · 0 dòng</p>
-              </div>
-              <button id="btnClearMergeQueue" type="button" class="link-danger hidden">Xóa danh sách gộp</button>
-            </div>
-
-            <p id="mergeQueueEmpty" class="merge-queue-empty">
-              Chưa có đợt nào — hãy chọn ảnh (≤20 ảnh/đợt) rồi bấm <strong>"Quét &amp; Thêm vào danh sách gộp"</strong>. Khi quét xong hết các đợt thì bấm xuất 1 file Excel gộp bên dưới.
-            </p>
-
-            <div id="mergeBatchList" class="merge-batch-list hidden"></div>
-
-            <div id="mergeQueueActions" class="merge-queue-actions hidden">
-              <button id="btnExportMergedExcel" type="button" class="btn btn-primary btn-sm">
-                Xuất 1 file Excel gộp (0 dòng)
-              </button>
-              <button id="btnCopyMergedTsv" type="button" class="btn btn-outline btn-sm">
-                Sao chép Sheets (gộp)
-              </button>
-            </div>
-          </div>
-
           <!-- Thẻ kết quả tạm (chỉ hiện khi quét dở dang / chờ tải khi chạy nền) -->
           <div id="resultBanner" class="result-box hidden">
             <div class="result-head">
@@ -1710,6 +1683,55 @@
             <button id="btnCloseError" type="button" class="error-close" aria-label="Đóng lỗi">✕</button>
           </div>
 
+        </div>
+      </section>
+
+      <!-- Thư mục Danh sách gộp hiện tại (thu gọn mặc định để giữ màn hình quét chính gọn thoáng) -->
+      <section id="mergeQueueBox" class="modern-folder-card tone-blue-open hidden">
+        <button id="btnToggleMergeFolder" type="button" class="modern-folder-trigger" aria-expanded="false" aria-controls="mergeQueuePanel">
+          <div class="modern-folder-left">
+            <span class="modern-folder-icon tone-blue" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 12 12 17 22 12" />
+                <polyline points="2 17 12 22 22 17" />
+              </svg>
+            </span>
+            <div class="modern-folder-text">
+              <div class="modern-folder-title-row">
+                <span class="modern-folder-title">Danh sách gộp hiện tại</span>
+                <span id="mergeCountBadge" class="modern-folder-pill count-blue">0</span>
+              </div>
+              <p id="mergeQueueMeta" class="modern-folder-sub">0 đợt · 0 dòng — quét ảnh để thêm đợt</p>
+            </div>
+          </div>
+          <span class="modern-folder-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+
+        <div id="mergeQueuePanel" class="modern-folder-panel hidden">
+          <div id="mergePanelHead" class="merge-panel-head hidden">
+            <span class="merge-panel-label">Các đợt đã quét cộng dồn</span>
+            <button id="btnClearMergeQueue" type="button" class="link-danger hidden">Xóa danh sách gộp</button>
+          </div>
+
+          <p id="mergeQueueEmpty" class="merge-queue-empty">
+            Chưa có đợt nào — hãy chọn ảnh (≤20 ảnh/đợt) rồi bấm <strong>"Quét &amp; Thêm vào danh sách gộp"</strong>. Khi quét xong hết các đợt thì mở thư mục này để xuất 1 file Excel gộp.
+          </p>
+
+          <div id="mergeBatchList" class="merge-batch-list hidden"></div>
+
+          <div id="mergeQueueActions" class="merge-queue-actions hidden">
+            <button id="btnExportMergedExcel" type="button" class="btn btn-primary btn-sm">
+              Xuất 1 file Excel gộp (0 dòng)
+            </button>
+            <button id="btnCopyMergedTsv" type="button" class="btn btn-outline btn-sm">
+              Sao chép Sheets (gộp)
+            </button>
+          </div>
         </div>
       </section>
 
@@ -2115,7 +2137,7 @@
     </div>
 
     <p class="footer-note">
-      AgriSheet AI v4.4 · Cài đặt dạng thư mục · Kho file &amp; Danh sách tổng IndexedDB · NQ 1663 &amp; Duplicate Values gốc.
+      AgriSheet AI v4.5 · Giao diện thư mục hiện đại · Kho file &amp; Danh sách tổng IndexedDB · NQ 1663 &amp; Duplicate Values gốc.
     </p>
   </main>
 
@@ -2251,6 +2273,7 @@ QUY TẮC BẮT BUỘC:
         lastFileName: '',
         phonePrefixMode: '0',
         mergeMode: false,
+        mergeFolderOpen: false,
         mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
         exportHistory: [], // giữ tương thích tham chiếu (đồng bộ 10 đợt gần nhất từ masterBatches)
         masterBatches: [], // [{ batchId, fileName, exportedAt, transferredAt, updatedAt, status, prefixMode, usedProviders, rows }]
@@ -2282,7 +2305,11 @@ QUY TẮC BẮT BUỘC:
         mergeModeBox: document.getElementById('mergeModeBox'),
         chkMergeMode: document.getElementById('chkMergeMode'),
         mergeQueueBox: document.getElementById('mergeQueueBox'),
+        btnToggleMergeFolder: document.getElementById('btnToggleMergeFolder'),
+        mergeCountBadge: document.getElementById('mergeCountBadge'),
         mergeQueueMeta: document.getElementById('mergeQueueMeta'),
+        mergeQueuePanel: document.getElementById('mergeQueuePanel'),
+        mergePanelHead: document.getElementById('mergePanelHead'),
         btnClearMergeQueue: document.getElementById('btnClearMergeQueue'),
         mergeQueueEmpty: document.getElementById('mergeQueueEmpty'),
         mergeBatchList: document.getElementById('mergeBatchList'),
@@ -4159,7 +4186,7 @@ QUY TẮC BẮT BUỘC:
       function buildMasterBackupPayload() {
         return {
           app: 'AgriSheet AI',
-          version: '4.4',
+          version: '4.5',
           exportedAt: new Date().toISOString(),
           batchCount: state.masterBatches.length,
           batches: state.masterBatches,
@@ -4718,15 +4745,27 @@ QUY TẮC BẮT BUỘC:
         updateActionButtons();
       }
 
+      function setMergeFolderOpen(open) {
+        state.mergeFolderOpen = Boolean(open);
+        if (el.mergeQueuePanel) el.mergeQueuePanel.classList.toggle('hidden', !state.mergeFolderOpen);
+        if (el.btnToggleMergeFolder) el.btnToggleMergeFolder.setAttribute('aria-expanded', state.mergeFolderOpen ? 'true' : 'false');
+        if (el.mergeQueueBox) el.mergeQueueBox.classList.toggle('is-open', state.mergeFolderOpen);
+      }
+
       function updateMergeQueueUI() {
         if (!el.mergeQueueBox) return;
         const batchCount = state.mergeQueue.length;
         const shouldShow = state.mergeMode || batchCount > 0;
+        if (el.mergeCountBadge) el.mergeCountBadge.textContent = String(batchCount);
         el.mergeQueueBox.classList.toggle('hidden', !shouldShow);
-        if (!shouldShow) return;
+        if (!shouldShow) {
+          setMergeFolderOpen(false);
+          return;
+        }
 
         if (batchCount === 0) {
-          if (el.mergeQueueMeta) el.mergeQueueMeta.textContent = '0 đợt · 0 dòng';
+          if (el.mergeQueueMeta) el.mergeQueueMeta.textContent = '0 đợt · 0 dòng — quét ảnh để thêm đợt';
+          if (el.mergePanelHead) el.mergePanelHead.classList.add('hidden');
           if (el.btnClearMergeQueue) el.btnClearMergeQueue.classList.add('hidden');
           if (el.mergeQueueEmpty) el.mergeQueueEmpty.classList.remove('hidden');
           if (el.mergeBatchList) {
@@ -4747,6 +4786,7 @@ QUY TẮC BẮT BUỘC:
         if (dupCount > 0) metaParts.push(`${dupCount} số trùng`);
         if (el.mergeQueueMeta) el.mergeQueueMeta.textContent = metaParts.join(' · ');
 
+        if (el.mergePanelHead) el.mergePanelHead.classList.remove('hidden');
         if (el.btnClearMergeQueue) el.btnClearMergeQueue.classList.remove('hidden');
         if (el.mergeQueueEmpty) el.mergeQueueEmpty.classList.add('hidden');
 
@@ -6370,8 +6410,14 @@ QUY TẮC BẮT BUỘC:
         el.chkMergeMode.addEventListener('change', () => {
           setMergeMode(el.chkMergeMode.checked, true);
           if (state.mergeMode) {
-            showToast('Đã bật Gộp nhiều đợt — quét cộng dồn xong hết hãy bấm xuất 1 file Excel tổng!', 'info');
+            showToast('Đã bật Gộp nhiều đợt — quét cộng dồn xong hãy mở thư mục "Danh sách gộp hiện tại" để xuất 1 file Excel gộp!', 'info');
           }
+        });
+      }
+
+      if (el.btnToggleMergeFolder) {
+        el.btnToggleMergeFolder.addEventListener('click', () => {
+          setMergeFolderOpen(!state.mergeFolderOpen);
         });
       }
 
@@ -7017,6 +7063,7 @@ QUY TẮC BẮT BUỘC:
         setProviderStatus,
         setActiveTab,
         setMergeMode,
+        setMergeFolderOpen,
         setSettingsFolderOpen,
         setHistoryFolderOpen,
         setMasterFolderOpen,
