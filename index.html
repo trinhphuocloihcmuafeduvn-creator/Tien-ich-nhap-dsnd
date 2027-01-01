@@ -1198,15 +1198,160 @@
       border-radius: 8px;
     }
 
-    /* Danh sách tổng (IndexedDB) & Modal chuyển đợt */
-    .master-folder-icon {
+    /* =====================================================================
+       THƯ MỤC HIỆN ĐẠI (MODERN MOBILE ACCORDION) CHO CÀI ĐẶT & KHO TỔNG
+    ===================================================================== */
+    .modern-folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .modern-folder-card.is-open {
+      border-color: var(--primary-border);
+      box-shadow: 0 4px 18px -6px rgba(22, 128, 67, 0.14);
+    }
+    .modern-folder-trigger {
+      width: 100%;
+      border: none;
+      background: var(--surface);
+      padding: 13px 14px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+    .modern-folder-trigger:active { background: #F1F6F3; }
+    .modern-folder-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .modern-folder-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .modern-folder-icon.tone-green {
+      background: #E9F6EE;
+      color: #168043;
+      border-color: #C7E8D4;
+    }
+    .modern-folder-icon.tone-blue {
       background: #EFF6FF;
       color: #1D4ED8;
       border-color: #BFDBFE;
     }
-    .master-count-pill {
-      background: #1D4ED8;
+    .modern-folder-icon.tone-amber {
+      background: #FEF3C7;
+      color: #B45309;
+      border-color: #FDE68A;
     }
+    .modern-folder-icon.tone-teal {
+      background: #CCFBF1;
+      color: #0F766E;
+      border-color: #99F6E4;
+    }
+    .modern-folder-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .modern-folder-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+    .modern-folder-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modern-folder-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modern-folder-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .modern-folder-pill.count-solid {
+      background: var(--primary);
+      color: #FFFFFF;
+      min-width: 22px;
+      padding: 2px 7px;
+    }
+    .modern-folder-pill.state-on {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+    .modern-folder-pill.state-off {
+      background: #F1F5F9;
+      color: #64748B;
+      border: 1px solid #E2E8F0;
+    }
+    .modern-folder-pill.state-warn {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+    .modern-folder-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #F3F7F4;
+      color: #3F5547;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .modern-folder-trigger[aria-expanded="true"] .modern-folder-chevron {
+      transform: rotate(180deg);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .modern-folder-panel {
+      border-top: 1px solid #E8EFEA;
+      background: #FAFDFB;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modern-folder-panel.hidden { display: none !important; }
+
+    /* Kho file & Danh sách tổng (IndexedDB) + Bộ lọc pill + Mục lưu trữ gọn >10 */
     .master-top-actions {
       display: grid;
       grid-template-columns: 1fr;
@@ -1216,6 +1361,33 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+    .master-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #EAF2EC;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .master-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s ease;
+    }
+    .master-filter-btn.active {
+      background: #FFFFFF;
+      color: var(--primary-hover);
+      box-shadow: 0 1px 3px rgba(15, 45, 25, 0.08);
     }
     .master-status-pill {
       display: inline-flex;
@@ -1243,12 +1415,45 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10.5px;
       font-weight: 700;
-      color: #1E40AF;
-      background: #EFF6FF;
-      border: 1px solid #BFDBFE;
+      color: #0F766E;
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
       padding: 1px 6px;
       border-radius: 6px;
       margin-right: 4px;
+    }
+    .batch-actions-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .batch-actions-3 .btn-import-full {
+      grid-column: 1 / -1;
+    }
+    .archive-note-bar {
+      background: #F1F6F3;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .archive-toggle-btn {
+      border: 1px solid var(--primary-border);
+      background: #FFFFFF;
+      color: var(--primary-hover);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .dialog-backdrop {
       position: fixed;
@@ -1316,7 +1521,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge">v4.3</span>
+            <span class="version-badge">v4.4</span>
           </div>
           <p class="brand-sub">Số hóa danh sách nông dân</p>
         </div>
@@ -1461,17 +1666,17 @@
             </div>
 
             <p id="mergeQueueEmpty" class="merge-queue-empty">
-              Chưa có đợt nào — hãy chọn ảnh (≤20 ảnh/đợt) rồi bấm <strong>"Quét &amp; Thêm vào danh sách gộp"</strong>. Khi quét xong hết các đợt thì bấm xuất 1 file Excel tổng bên dưới.
+              Chưa có đợt nào — hãy chọn ảnh (≤20 ảnh/đợt) rồi bấm <strong>"Quét &amp; Thêm vào danh sách gộp"</strong>. Khi quét xong hết các đợt thì bấm xuất 1 file Excel gộp bên dưới.
             </p>
 
             <div id="mergeBatchList" class="merge-batch-list hidden"></div>
 
             <div id="mergeQueueActions" class="merge-queue-actions hidden">
               <button id="btnExportMergedExcel" type="button" class="btn btn-primary btn-sm">
-                Xuất 1 file Excel tổng (0 dòng)
+                Xuất 1 file Excel gộp (0 dòng)
               </button>
               <button id="btnCopyMergedTsv" type="button" class="btn btn-outline btn-sm">
-                Sao chép Sheets (tổng hợp)
+                Sao chép Sheets (gộp)
               </button>
             </div>
           </div>
@@ -1487,7 +1692,7 @@
             </div>
 
             <p class="excel-legend">
-              Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán, trùng hoặc thiếu/thừa số; <strong>dòng vàng nhạt</strong> = dòng chữ mờ cần đối chiếu.
+              Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán hoặc thiếu/thừa số; <strong>chữ đỏ (Duplicate Values)</strong> = SĐT trùng (sửa/xóa tự về màu gốc); <strong>dòng vàng nhạt</strong> = dòng chữ mờ.
             </p>
 
             <div class="result-actions">
@@ -1508,61 +1713,33 @@
         </div>
       </section>
 
-      <!-- Thư mục cất gọn các file Excel đã quét xong & đã tải (mặc định thu gọn 1 dòng) -->
-      <section id="historyFolderBox" class="history-folder-card hidden">
-        <button id="btnToggleHistoryFolder" type="button" class="history-folder-btn" aria-expanded="false" aria-controls="historyFolderPanel">
-          <div class="history-folder-left">
-            <span class="history-folder-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Kho file & Danh sách tổng hợp nhất (IndexedDB — hiện gọn 10 đợt gần nhất, đợt cũ hơn lưu gọn trong Tổng) -->
+      <section id="masterFolderBox" class="modern-folder-card">
+        <button id="btnToggleMasterFolder" type="button" class="modern-folder-trigger" aria-expanded="false" aria-controls="masterFolderPanel">
+          <div class="modern-folder-left">
+            <span class="modern-folder-icon tone-teal" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+                <path d="M8 13h8" />
+                <path d="M8 17h5" />
               </svg>
             </span>
-            <div style="min-width:0;flex:1;">
-              <div class="history-folder-title-row">
-                <span class="history-folder-title">File đã xuất</span>
-                <span id="historyCountBadge" class="history-count-pill">0</span>
+            <div class="modern-folder-text">
+              <div class="modern-folder-title-row">
+                <span class="modern-folder-title">Kho file &amp; Danh sách tổng</span>
+                <span id="masterCountBadge" class="modern-folder-pill count-solid">0</span>
               </div>
-              <p id="historyFolderSub" class="history-folder-sub">Chạm để mở tải lại hoặc sao chép Sheets</p>
+              <p id="masterFolderSub" class="modern-folder-sub">Chưa có đợt nào — lưu an toàn dài hạn trên máy</p>
             </div>
           </div>
-          <span id="historyFolderChevron" class="history-folder-chevron">Mở ▾</span>
+          <span class="modern-folder-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
         </button>
 
-        <div id="historyFolderPanel" class="history-folder-panel hidden">
-          <p class="excel-legend">
-            Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán hoặc thiếu/thừa số; <strong>chữ đỏ (Duplicate Values)</strong> = SĐT trùng (sửa/xóa trong Excel tự trở về màu gốc); <strong>dòng vàng nhạt</strong> = dòng chữ mờ.
-          </p>
-          <div class="history-panel-bar">
-            <span>Lưu tối đa 10 đợt gần nhất (quá 10 tự chuyển vào Tổng)</span>
-            <button id="btnClearHistory" type="button" class="link-danger">Dọn thư mục</button>
-          </div>
-          <div id="historyList" class="history-list"></div>
-        </div>
-      </section>
-
-      <!-- Danh sách tổng (IndexedDB): lưu dài hạn, nhập .xlsx đã sửa, sao lưu & khôi phục -->
-      <section id="masterFolderBox" class="history-folder-card">
-        <button id="btnToggleMasterFolder" type="button" class="history-folder-btn" aria-expanded="false" aria-controls="masterFolderPanel">
-          <div class="history-folder-left">
-            <span class="history-folder-icon master-folder-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <ellipse cx="12" cy="5" rx="9" ry="3" />
-                <path d="M3 5v14a9 3 0 0 0 18 0V5" />
-                <path d="M3 12a9 3 0 0 0 18 0" />
-              </svg>
-            </span>
-            <div style="min-width:0;flex:1;">
-              <div class="history-folder-title-row">
-                <span class="history-folder-title">Danh sách tổng</span>
-                <span id="masterCountBadge" class="history-count-pill master-count-pill">0</span>
-              </div>
-              <p id="masterFolderSub" class="history-folder-sub">Chưa có đợt nào — lưu an toàn dài hạn trên máy</p>
-            </div>
-          </div>
-          <span id="masterFolderChevron" class="history-folder-chevron">Mở ▾</span>
-        </button>
-
-        <div id="masterFolderPanel" class="history-folder-panel hidden">
+        <div id="masterFolderPanel" class="modern-folder-panel hidden">
           <div class="master-top-actions">
             <button id="btnExportMasterExcel" type="button" class="btn btn-primary btn-sm" disabled>
               Xuất Excel tổng (0 dòng)
@@ -1572,10 +1749,23 @@
               <button id="btnRestoreMasterJson" type="button" class="btn btn-outline btn-xs">Khôi phục (.json)</button>
             </div>
           </div>
+
+          <div id="masterFilterBar" class="master-filter-bar" role="tablist" aria-label="Lọc trạng thái đợt">
+            <button type="button" class="master-filter-btn active" data-master-filter="all" id="filterMasterAll">Tất cả (0)</button>
+            <button type="button" class="master-filter-btn" data-master-filter="pending" id="filterMasterPending">Chưa đối chiếu (0)</button>
+            <button type="button" class="master-filter-btn" data-master-filter="verified" id="filterMasterVerified">Đã đối chiếu (0)</button>
+          </div>
+
           <p class="excel-legend" style="margin:0;">
-            Đợt quá 10 trong <strong>File đã xuất</strong> tự động lưu vào đây ở trạng thái <strong>Chưa đối chiếu</strong>. Bạn có thể bấm <strong>Nhập .xlsx đã sửa</strong> để cập nhật đúng đợt đó thành <strong>Đã đối chiếu</strong>.
+            Trong Excel: <strong>ô vàng</strong> = đổi đầu số / chữ mờ / sai định dạng; <strong>chữ đỏ (Duplicate Values)</strong> = SĐT trùng (sửa/xóa tự về màu gốc). Chỉ hiển thị gọn <strong>10 đợt gần nhất</strong>; các đợt cũ hơn vẫn lưu trọn vẹn trong <strong>Excel tổng</strong>.
           </p>
+
           <div id="masterBatchList" class="history-list"></div>
+          <div id="masterArchiveBar" class="archive-note-bar hidden">
+            <span id="masterArchiveText"></span>
+            <button id="btnToggleShowAllMaster" type="button" class="archive-toggle-btn">Xem thêm</button>
+          </div>
+
           <input id="importMasterXlsxInput" type="file" accept=".xlsx,.xls" class="hidden" />
           <input id="restoreMasterJsonInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
@@ -1587,13 +1777,36 @@
     ========================================================== -->
     <div id="pageSettings" class="page-view hidden" role="tabpanel" aria-labelledby="tabSettings">
 
-      <!-- Thẻ 2.1: Địa bàn mặc định (Bật/Tắt + điền riêng từng ô) -->
-      <section class="card">
-        <div class="card-body">
+      <!-- Thư mục 2.1: Địa bàn mặc định (thu gọn hiện đại) -->
+      <section id="folderLocCard" class="modern-folder-card">
+        <button id="btnToggleFolderLoc" type="button" class="modern-folder-trigger" aria-expanded="false" aria-controls="folderLocPanel">
+          <div class="modern-folder-left">
+            <span class="modern-folder-icon tone-green" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </span>
+            <div class="modern-folder-text">
+              <div class="modern-folder-title-row">
+                <span class="modern-folder-title">Địa bàn mặc định</span>
+                <span id="folderLocBadge" class="modern-folder-pill state-off">Đang tắt</span>
+              </div>
+              <p id="folderLocSub" class="modern-folder-sub">Tự điền ô trống khi quét nhiều tờ cùng khu vực</p>
+            </div>
+          </div>
+          <span class="modern-folder-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+
+        <div id="folderLocPanel" class="modern-folder-panel hidden">
           <div class="section-card-head">
             <div>
-              <h2 class="section-card-title">Địa bàn mặc định</h2>
-              <p class="section-card-sub">Bật để tự điền ô trống khi quét nhiều tờ cùng khu vực</p>
+              <h2 class="section-card-title" style="font-size:13.5px;">Bật tự điền địa bàn</h2>
+              <p class="section-card-sub">Không ghi đè nếu ảnh đã ghi rõ tên khác</p>
             </div>
             <label class="switch" aria-label="Bật hoặc tắt địa bàn mặc định">
               <input id="chkDefaultLocEnabled" type="checkbox" />
@@ -1625,14 +1838,36 @@
         </div>
       </section>
 
-      <!-- Thẻ 2.2: Tùy chọn xuất Excel -->
-      <section class="card">
-        <div class="card-body">
-          <div>
-            <h2 class="section-card-title">Tùy chọn file Excel</h2>
-            <p class="section-card-sub">Định dạng tên file và quy tắc chuẩn hóa dữ liệu</p>
+      <!-- Thư mục 2.2: Tùy chọn file Excel (thu gọn hiện đại) -->
+      <section id="folderExcelCard" class="modern-folder-card">
+        <button id="btnToggleFolderExcel" type="button" class="modern-folder-trigger" aria-expanded="false" aria-controls="folderExcelPanel">
+          <div class="modern-folder-left">
+            <span class="modern-folder-icon tone-blue" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M8 13h2" />
+                <path d="M8 17h2" />
+                <path d="M14 13h2" />
+                <path d="M14 17h2" />
+              </svg>
+            </span>
+            <div class="modern-folder-text">
+              <div class="modern-folder-title-row">
+                <span class="modern-folder-title">Tùy chọn file Excel</span>
+                <span id="folderExcelBadge" class="modern-folder-pill state-off">NQ 1663: Tắt</span>
+              </div>
+              <p id="folderExcelSub" class="modern-folder-sub">Định dạng tên file và quy tắc chuẩn hóa dữ liệu</p>
+            </div>
           </div>
+          <span class="modern-folder-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
 
+        <div id="folderExcelPanel" class="modern-folder-panel hidden">
           <div>
             <label for="filePrefixInput" class="field-label">Tiền tố tên file Excel</label>
             <input id="filePrefixInput" type="text" value="Danh_sach_nong_dan" class="input-control" />
@@ -1689,17 +1924,33 @@
         </div>
       </section>
 
-      <!-- Thẻ 2.3: Chuỗi Đa AI dự phòng & Khóa bảo vệ Key -->
-      <section class="card">
-        <div id="accSettingsPanel" class="card-body">
-          <div class="section-card-head">
-            <div style="min-width:0;">
-              <h2 class="section-card-title">Nguồn AI &amp; Khóa Key</h2>
-              <p id="accSettingsSummary" class="section-card-sub">Chưa nhập API Key</p>
+      <!-- Thư mục 2.3: Chuỗi Đa AI dự phòng & Khóa bảo vệ Key (thu gọn hiện đại) -->
+      <section id="folderAiCard" class="modern-folder-card">
+        <button id="btnToggleFolderAi" type="button" class="modern-folder-trigger" aria-expanded="false" aria-controls="accSettingsPanel">
+          <div class="modern-folder-left">
+            <span class="modern-folder-icon tone-amber" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="15.5" r="5.5" />
+                <path d="m21 2-9.6 9.6" />
+                <path d="m15.5 7.5 3 3L22 7l-3-3" />
+              </svg>
+            </span>
+            <div class="modern-folder-text">
+              <div class="modern-folder-title-row">
+                <span class="modern-folder-title">Nguồn AI &amp; Khóa Key</span>
+                <span id="keyVaultBadge" class="vault-badge locked">🔒 Đã khóa</span>
+              </div>
+              <p id="accSettingsSummary" class="modern-folder-sub">Chưa nhập API Key</p>
             </div>
-            <span id="keyVaultBadge" class="vault-badge locked">🔒 Đã khóa</span>
           </div>
+          <span class="modern-folder-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
 
+        <div id="accSettingsPanel" class="modern-folder-panel hidden">
           <!-- Bảng trạng thái 3 hãng AI (luôn hiển thị rõ kể cả khi đang khóa bảo vệ) -->
           <div class="vault-summary-grid">
             <div class="vault-mini-card">
@@ -1864,7 +2115,7 @@
     </div>
 
     <p class="footer-note">
-      AgriSheet AI v4.3 · Chuẩn hóa địa chỉ NQ 1663 · Danh sách tổng IndexedDB · Cảnh báo SĐT trùng Excel gốc.
+      AgriSheet AI v4.4 · Cài đặt dạng thư mục · Kho file &amp; Danh sách tổng IndexedDB · NQ 1663 &amp; Duplicate Values gốc.
     </p>
   </main>
 
@@ -1877,15 +2128,14 @@
     <img id="modalImagePreview" src="" alt="Ảnh phóng to" class="modal-img" />
   </div>
 
-  <!-- Modal xác nhận chuyển vào Danh sách tổng khi xóa lẻ hoặc Dọn thư mục -->
-  <div id="transferModal" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+  <!-- Modal xác nhận xóa đợt khỏi Kho file & Danh sách tổng (chống xóa nhầm) -->
+  <div id="deleteBatchModal" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteBatchModalTitle">
     <div class="dialog-card">
-      <h3 id="transferModalTitle" class="dialog-title">Chuyển vào Danh sách tổng?</h3>
-      <p id="transferModalDesc" class="dialog-desc">Bạn có muốn lưu đợt này vào Danh sách tổng (lưu dài hạn trên máy) trước khi xóa khỏi "File đã xuất" không?</p>
+      <h3 id="deleteBatchModalTitle" class="dialog-title">Xóa đợt khỏi Kho tổng?</h3>
+      <p id="deleteBatchModalDesc" class="dialog-desc">Đợt này sẽ bị xóa vĩnh viễn khỏi Kho file &amp; Danh sách tổng trên máy. Bạn có nên Sao lưu (.json) trước không?</p>
       <div class="dialog-actions">
-        <button id="btnTransferAndDelete" type="button" class="btn btn-primary btn-sm">Chuyển vào Danh sách tổng</button>
-        <button id="btnDeleteWithoutTransfer" type="button" class="btn btn-danger-soft btn-sm">Xóa hẳn (không lưu vào tổng)</button>
-        <button id="btnCancelTransfer" type="button" class="btn btn-outline btn-sm">Hủy</button>
+        <button id="btnConfirmDeleteBatch" type="button" class="btn btn-danger-soft btn-sm">Xác nhận xóa đợt này</button>
+        <button id="btnCancelDeleteBatch" type="button" class="btn btn-outline btn-sm">Giữ lại</button>
       </div>
     </div>
   </div>
@@ -1947,6 +2197,7 @@
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
       const MAX_IMAGES_PER_BATCH = 20;
       const MAX_EXPORT_HISTORY = 10;
+      const MAX_RECENT_DISPLAY = 10; // Hiển thị gọn tối đa 10 đợt gần nhất; đợt cũ hơn lưu gọn trong Kho tổng
       const MAX_RAW_FILE_SIZE_MB = 25;
       const MAX_IMAGE_DIMENSION = 2200;
       const MAX_BASE64_BYTES_FOR_GROQ = 3400000; // Giữ dưới ngưỡng 4MB base64 của Groq
@@ -2001,12 +2252,14 @@ QUY TẮC BẮT BUỘC:
         phonePrefixMode: '0',
         mergeMode: false,
         mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
-        exportHistory: [], // [{ id, batchId, fileName, exportedAt, prefixMode, usedProviders, rows }]
-        historyOpen: false,
+        exportHistory: [], // giữ tương thích tham chiếu (đồng bộ 10 đợt gần nhất từ masterBatches)
         masterBatches: [], // [{ batchId, fileName, exportedAt, transferredAt, updatedAt, status, prefixMode, usedProviders, rows }]
         masterOpen: false,
-        pendingTransferAction: null, // { type: 'single'|'clear', entryId?: string }
+        masterFilter: 'all', // 'all' | 'pending' | 'verified'
+        masterShowAll: false,
+        pendingDeleteBatchId: '',
         pendingImportBatchId: '',
+        settingsFolders: { loc: false, excel: false, ai: false },
         keysUnlocked: false,
         deleteKeysArmed: false,
         deleteKeysTimer: null,
@@ -2064,32 +2317,41 @@ QUY TẮC BẮT BUỘC:
         resultDetail: document.getElementById('resultDetail'),
         btnDownloadAgain: document.getElementById('btnDownloadAgain'),
         btnCopyTsv: document.getElementById('btnCopyTsv'),
-        historyFolderBox: document.getElementById('historyFolderBox'),
-        btnToggleHistoryFolder: document.getElementById('btnToggleHistoryFolder'),
-        historyCountBadge: document.getElementById('historyCountBadge'),
-        historyFolderSub: document.getElementById('historyFolderSub'),
-        historyFolderChevron: document.getElementById('historyFolderChevron'),
-        historyFolderPanel: document.getElementById('historyFolderPanel'),
-        btnClearHistory: document.getElementById('btnClearHistory'),
-        historyList: document.getElementById('historyList'),
         masterFolderBox: document.getElementById('masterFolderBox'),
         btnToggleMasterFolder: document.getElementById('btnToggleMasterFolder'),
         masterCountBadge: document.getElementById('masterCountBadge'),
         masterFolderSub: document.getElementById('masterFolderSub'),
-        masterFolderChevron: document.getElementById('masterFolderChevron'),
         masterFolderPanel: document.getElementById('masterFolderPanel'),
         btnExportMasterExcel: document.getElementById('btnExportMasterExcel'),
         btnBackupMasterJson: document.getElementById('btnBackupMasterJson'),
         btnRestoreMasterJson: document.getElementById('btnRestoreMasterJson'),
+        masterFilterBar: document.getElementById('masterFilterBar'),
+        filterMasterAll: document.getElementById('filterMasterAll'),
+        filterMasterPending: document.getElementById('filterMasterPending'),
+        filterMasterVerified: document.getElementById('filterMasterVerified'),
         masterBatchList: document.getElementById('masterBatchList'),
+        masterArchiveBar: document.getElementById('masterArchiveBar'),
+        masterArchiveText: document.getElementById('masterArchiveText'),
+        btnToggleShowAllMaster: document.getElementById('btnToggleShowAllMaster'),
         importMasterXlsxInput: document.getElementById('importMasterXlsxInput'),
         restoreMasterJsonInput: document.getElementById('restoreMasterJsonInput'),
-        transferModal: document.getElementById('transferModal'),
-        transferModalTitle: document.getElementById('transferModalTitle'),
-        transferModalDesc: document.getElementById('transferModalDesc'),
-        btnTransferAndDelete: document.getElementById('btnTransferAndDelete'),
-        btnDeleteWithoutTransfer: document.getElementById('btnDeleteWithoutTransfer'),
-        btnCancelTransfer: document.getElementById('btnCancelTransfer'),
+        deleteBatchModal: document.getElementById('deleteBatchModal'),
+        deleteBatchModalTitle: document.getElementById('deleteBatchModalTitle'),
+        deleteBatchModalDesc: document.getElementById('deleteBatchModalDesc'),
+        btnConfirmDeleteBatch: document.getElementById('btnConfirmDeleteBatch'),
+        btnCancelDeleteBatch: document.getElementById('btnCancelDeleteBatch'),
+        folderLocCard: document.getElementById('folderLocCard'),
+        btnToggleFolderLoc: document.getElementById('btnToggleFolderLoc'),
+        folderLocBadge: document.getElementById('folderLocBadge'),
+        folderLocSub: document.getElementById('folderLocSub'),
+        folderLocPanel: document.getElementById('folderLocPanel'),
+        folderExcelCard: document.getElementById('folderExcelCard'),
+        btnToggleFolderExcel: document.getElementById('btnToggleFolderExcel'),
+        folderExcelBadge: document.getElementById('folderExcelBadge'),
+        folderExcelSub: document.getElementById('folderExcelSub'),
+        folderExcelPanel: document.getElementById('folderExcelPanel'),
+        folderAiCard: document.getElementById('folderAiCard'),
+        btnToggleFolderAi: document.getElementById('btnToggleFolderAi'),
         errorBanner: document.getElementById('errorBanner'),
         errorTitle: document.getElementById('errorTitle'),
         errorMessage: document.getElementById('errorMessage'),
@@ -3897,7 +4159,7 @@ QUY TẮC BẮT BUỘC:
       function buildMasterBackupPayload() {
         return {
           app: 'AgriSheet AI',
-          version: '4.3',
+          version: '4.4',
           exportedAt: new Date().toISOString(),
           batchCount: state.masterBatches.length,
           batches: state.masterBatches,
@@ -4001,42 +4263,57 @@ QUY TẮC BẮT BUỘC:
         return out;
       }
 
-      function saveExportHistory() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(state.exportHistory));
-        } catch {
-          // Nếu vượt dung lượng localStorage, ưu tiên giữ lại các đợt mới nhất (không tự xóa mất đợt chưa lưu nếu tránh được)
-          try {
-            const trimmed = state.exportHistory.slice(0, 3);
-            state.exportHistory = trimmed;
-            localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(trimmed));
-          } catch {}
-        }
-      }
-
-      function loadExportHistory() {
+      function loadLegacyExportHistory() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.EXPORT_HISTORY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
-          let needsSave = false;
-          const cleaned = parsed
+          return parsed
             .filter((h) => h && Array.isArray(h.rows) && h.rows.length > 0)
             .map((h) => {
-              if (!h.batchId) {
-                ensureEntryBatchId(h);
-                needsSave = true;
-              }
+              ensureEntryBatchId(h);
               return h;
             });
-          if (needsSave) {
-            try { localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(cleaned)); } catch {}
-          }
-          return cleaned;
         } catch {
           return [];
         }
+      }
+
+      /** Di chuyển an toàn dữ liệu đợt cũ từ localStorage (v4.1–v4.3) sang Kho tổng IndexedDB (ghi xong mới dọn localStorage) */
+      async function migrateLegacyHistoryToMasterDB() {
+        const legacyList = loadLegacyExportHistory();
+        if (legacyList.length === 0 && state.lastRows.length > 0 && state.masterBatches.length === 0) {
+          const code = generateBatchCode();
+          legacyList.push({
+            id: generateId(),
+            batchId: code,
+            fileName: state.lastFileName || buildExportFileName(el.filePrefixInput?.value || DEFAULT_FILE_PREFIX),
+            exportedAt: Date.now(),
+            prefixMode: state.phonePrefixMode,
+            usedProviders: [],
+            rows: state.lastRows.map((r) => ({ ...r, _batchId: code })),
+          });
+        }
+        if (!legacyList.length) return { migrated: 0, failed: 0 };
+
+        let migrated = 0;
+        const failedEntries = [];
+        for (const entry of legacyList) {
+          try {
+            const res = await transferBatchToMaster(entry, { overwrite: false, status: 'Chưa đối chiếu' });
+            if (!res.skippedDuplicate) migrated++;
+          } catch {
+            failedEntries.push(entry);
+          }
+        }
+
+        if (failedEntries.length === 0) {
+          try { localStorage.removeItem(STORAGE_KEYS.EXPORT_HISTORY); } catch {}
+        } else {
+          try { localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(failedEntries)); } catch {}
+        }
+        return { migrated, failed: failedEntries.length };
       }
 
       function formatShortTime(ts) {
@@ -4053,9 +4330,8 @@ QUY TẮC BẮT BUỘC:
       }
 
       /**
-       * Lưu đợt mới vào "File đã xuất".
-       * Khi vượt quá 10 đợt: PHẢI ghi đợt cũ nhất vào Danh sách tổng (IndexedDB, trạng thái "Chưa đối chiếu")
-       * thành công rồi mới xóa khỏi File đã xuất. Nếu ghi lỗi -> giữ nguyên đợt cũ, tuyệt đối không làm mất dữ liệu!
+       * Lưu thẳng đợt mới xuất vào Kho file & Danh sách tổng (IndexedDB, mã đợt riêng chống trùng).
+       * Giao diện chỉ hiển thị gọn tối đa 10 đợt gần nhất; các đợt cũ hơn lưu gọn trong Tổng để tải Excel tổng nhẹ nhàng.
        */
       async function addExportToHistory({ fileName, rows, usedProviders = [], batchId = '' }) {
         if (!Array.isArray(rows) || !rows.length) return null;
@@ -4064,28 +4340,30 @@ QUY TẮC BẮT BUỘC:
         const entry = {
           id: generateId(),
           batchId: code,
-          fileName: fileName || buildExportFileName(el.filePrefixInput.value),
+          fileName: fileName || buildExportFileName(el.filePrefixInput?.value || DEFAULT_FILE_PREFIX),
           exportedAt: now,
           prefixMode: state.phonePrefixMode,
           usedProviders: Array.from(new Set(usedProviders || [])),
           rows: rows.map((r) => ({ ...r, _batchId: code })),
         };
-        state.exportHistory.unshift(entry);
 
-        // Xử lý tràn quá 10 đợt: ghi vào IndexedDB thành công rồi mới xóa đợt cũ nhất
-        while (state.exportHistory.length > MAX_EXPORT_HISTORY) {
-          const oldest = state.exportHistory[state.exportHistory.length - 1];
-          try {
-            await transferBatchToMaster(oldest, { overwrite: false, status: 'Chưa đối chiếu' });
-            state.exportHistory.pop();
-          } catch (err) {
-            showToast('Không thể chuyển đợt cũ vào Danh sách tổng — tạm giữ nguyên trong File đã xuất để tránh mất dữ liệu.', 'warn');
-            break;
+        try {
+          await transferBatchToMaster(entry, { overwrite: false, status: 'Chưa đối chiếu' });
+        } catch {
+          // Dự phòng an toàn nếu trình duyệt chặn IndexedDB (tab ẩn danh đặc biệt) -> giữ tạm trong bộ nhớ/localStorage
+          if (!state.masterBatches.some((b) => b.batchId === code)) {
+            state.masterBatches.unshift({
+              ...entry,
+              transferredAt: now,
+              updatedAt: now,
+              status: 'Chưa đối chiếu',
+            });
           }
+          try {
+            localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(state.masterBatches.slice(0, MAX_RECENT_DISPLAY)));
+          } catch {}
+          updateMasterFolderUI();
         }
-
-        saveExportHistory();
-        updateHistoryFolderUI();
         return entry;
       }
 
@@ -4172,43 +4450,55 @@ QUY TẮC BẮT BUỘC:
         setActiveTab(open ? 'settings' : 'scan');
       }
 
-      function setHistoryFolderOpen(open) {
-        state.historyOpen = Boolean(open && state.exportHistory.length > 0);
-        if (el.historyFolderPanel) el.historyFolderPanel.classList.toggle('hidden', !state.historyOpen);
-        if (el.btnToggleHistoryFolder) el.btnToggleHistoryFolder.setAttribute('aria-expanded', state.historyOpen ? 'true' : 'false');
-        if (el.historyFolderChevron) el.historyFolderChevron.textContent = state.historyOpen ? 'Thu gọn ▴' : 'Mở ▾';
+      function setSettingsFolderOpen(folderKey, open) {
+        const map = {
+          loc: { card: el.folderLocCard, btn: el.btnToggleFolderLoc, panel: el.folderLocPanel },
+          excel: { card: el.folderExcelCard, btn: el.btnToggleFolderExcel, panel: el.folderExcelPanel },
+          ai: { card: el.folderAiCard, btn: el.btnToggleFolderAi, panel: el.accSettingsPanel },
+        };
+        const target = map[folderKey];
+        if (!target) return;
+        const isOpen = Boolean(open);
+        state.settingsFolders[folderKey] = isOpen;
+        if (target.panel) target.panel.classList.toggle('hidden', !isOpen);
+        if (target.btn) target.btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (target.card) target.card.classList.toggle('is-open', isOpen);
       }
 
       function setMasterFolderOpen(open) {
         state.masterOpen = Boolean(open);
         if (el.masterFolderPanel) el.masterFolderPanel.classList.toggle('hidden', !state.masterOpen);
         if (el.btnToggleMasterFolder) el.btnToggleMasterFolder.setAttribute('aria-expanded', state.masterOpen ? 'true' : 'false');
-        if (el.masterFolderChevron) el.masterFolderChevron.textContent = state.masterOpen ? 'Thu gọn ▴' : 'Mở ▾';
+        if (el.masterFolderBox) el.masterFolderBox.classList.toggle('is-open', state.masterOpen);
       }
 
-      function openTransferModal(action) {
-        state.pendingTransferAction = action;
-        if (!el.transferModal) return;
-        if (action.type === 'clear') {
-          const count = state.exportHistory.length;
-          if (el.transferModalTitle) el.transferModalTitle.textContent = `Dọn ${count} đợt trong File đã xuất?`;
-          if (el.transferModalDesc) {
-            el.transferModalDesc.textContent = `Bạn có muốn chuyển toàn bộ ${count} đợt này vào "Danh sách tổng" (lưu dài hạn trên máy, không gộp trùng đợt cũ) trước khi dọn thư mục không?`;
-          }
-        } else {
-          const entry = state.exportHistory.find((h) => h.id === action.entryId);
-          const name = entry ? entry.fileName : 'đợt này';
-          if (el.transferModalTitle) el.transferModalTitle.textContent = 'Chuyển vào Danh sách tổng?';
-          if (el.transferModalDesc) {
-            el.transferModalDesc.textContent = `Bạn có muốn lưu "${name}" vào "Danh sách tổng" (trạng thái Chưa đối chiếu) trước khi xóa khỏi "File đã xuất" không?`;
-          }
+      function setHistoryFolderOpen(open) {
+        setMasterFolderOpen(open);
+      }
+
+      function setMasterFilter(filter) {
+        state.masterFilter = (filter === 'pending' || filter === 'verified') ? filter : 'all';
+        state.masterShowAll = false;
+        updateMasterFolderUI();
+      }
+
+      function openDeleteBatchModal(batchId) {
+        const batch = state.masterBatches.find((b) => b.batchId === batchId);
+        if (!batch) return;
+        state.pendingDeleteBatchId = batchId;
+        if (el.deleteBatchModalTitle) {
+          el.deleteBatchModalTitle.textContent = `Xóa đợt ${batch.batchId}?`;
         }
-        el.transferModal.classList.remove('hidden');
+        if (el.deleteBatchModalDesc) {
+          const rowCount = prepareExportRows(batch.rows || []).rows.length;
+          el.deleteBatchModalDesc.textContent = `Đợt "${batch.fileName || batch.batchId}" (${rowCount} dòng) sẽ bị xóa khỏi Kho file & Danh sách tổng trên máy. Bạn có thể bấm Sao lưu (.json) trước nếu muốn giữ bản dự phòng.`;
+        }
+        if (el.deleteBatchModal) el.deleteBatchModal.classList.remove('hidden');
       }
 
-      function closeTransferModal() {
-        state.pendingTransferAction = null;
-        if (el.transferModal) el.transferModal.classList.add('hidden');
+      function closeDeleteBatchModal() {
+        state.pendingDeleteBatchId = '';
+        if (el.deleteBatchModal) el.deleteBatchModal.classList.add('hidden');
       }
 
       function escapeHtml(str) {
@@ -4220,56 +4510,15 @@ QUY TẮC BẮT BUỘC:
       }
 
       function updateHistoryFolderUI() {
-        if (!el.historyFolderBox) return;
-        const count = state.exportHistory.length;
-        el.historyFolderBox.classList.toggle('hidden', count === 0);
-        if (count === 0) {
-          setHistoryFolderOpen(false);
-          if (el.historyList) el.historyList.innerHTML = '';
-          return;
-        }
-
-        if (el.historyCountBadge) el.historyCountBadge.textContent = String(count);
-        const latest = state.exportHistory[0];
-        const latestCount = prepareExportRows(latest.rows).rows.length;
-        if (el.historyFolderSub) {
-          el.historyFolderSub.textContent = `Mới nhất: ${latest.fileName} (${latestCount} dòng)`;
-        }
-
-        if (el.historyList) {
-          el.historyList.innerHTML = state.exportHistory
-            .map((entry) => {
-              const code = ensureEntryBatchId(entry);
-              const { rows, skippedNoPhone } = prepareExportRows(entry.rows);
-              const dupCount = rows.filter((r) => r.is_duplicate).length;
-              const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
-              const metaParts = [formatShortTime(entry.exportedAt), `${rows.length} dòng`, `đầu ${state.phonePrefixMode}`];
-              if (skippedNoPhone > 0) metaParts.push(`bỏ ${skippedNoPhone} trống SĐT`);
-              if (guessed > 0) metaParts.push(`${guessed} mờ/đoán`);
-              if (dupCount > 0) metaParts.push(`${dupCount} trùng`);
-              return `
-                <div class="history-item">
-                  <div class="history-item-top">
-                    <div style="min-width:0;flex:1;">
-                      <p class="history-item-name"><span class="batch-code-tag">${escapeHtml(code)}</span>${escapeHtml(entry.fileName)}</p>
-                      <p class="history-item-meta">${escapeHtml(metaParts.join(' · '))}</p>
-                    </div>
-                    <button type="button" class="history-item-del" data-del-history="${entry.id}" aria-label="Xóa khỏi thư mục">✕</button>
-                  </div>
-                  <div class="history-item-actions">
-                    <button type="button" class="btn btn-primary btn-xs" data-dl-history="${entry.id}">Tải lại .xlsx</button>
-                    <button type="button" class="btn btn-outline btn-xs" data-copy-history="${entry.id}">Sao chép Sheets</button>
-                  </div>
-                </div>`;
-            })
-            .join('');
-        }
-        setHistoryFolderOpen(state.historyOpen);
+        updateMasterFolderUI();
       }
 
       function updateMasterFolderUI() {
-        if (!el.masterFolderBox) return;
+        // Đồng bộ tham chiếu 10 đợt gần nhất
         const batches = state.masterBatches || [];
+        state.exportHistory = batches.slice(0, MAX_RECENT_DISPLAY);
+        if (!el.masterFolderBox) return;
+
         const batchCount = batches.length;
         const combinedRows = getMasterCombinedRows();
         const totalRows = prepareExportRows(combinedRows).rows.length;
@@ -4292,15 +4541,48 @@ QUY TẮC BẮT BUỘC:
           el.btnBackupMasterJson.disabled = batchCount === 0;
         }
 
+        // Cập nhật bộ lọc pill
+        if (el.filterMasterAll) {
+          el.filterMasterAll.textContent = `Tất cả (${batchCount})`;
+          el.filterMasterAll.classList.toggle('active', state.masterFilter === 'all');
+        }
+        if (el.filterMasterPending) {
+          el.filterMasterPending.textContent = `Chưa đối chiếu (${pendingCount})`;
+          el.filterMasterPending.classList.toggle('active', state.masterFilter === 'pending');
+        }
+        if (el.filterMasterVerified) {
+          el.filterMasterVerified.textContent = `Đã đối chiếu (${verifiedCount})`;
+          el.filterMasterVerified.classList.toggle('active', state.masterFilter === 'verified');
+        }
+
+        const filteredBatches = batches.filter((b) => {
+          if (state.masterFilter === 'verified') return b.status === 'Đã đối chiếu';
+          if (state.masterFilter === 'pending') return b.status !== 'Đã đối chiếu';
+          return true;
+        });
+
+        // Giữ gọn nhẹ: chỉ hiển thị tối đa 10 đợt gần nhất (trừ khi bấm "Xem thêm")
+        const hiddenCount = Math.max(0, filteredBatches.length - MAX_RECENT_DISPLAY);
+        const visibleBatches = state.masterShowAll
+          ? filteredBatches
+          : filteredBatches.slice(0, MAX_RECENT_DISPLAY);
+
         if (el.masterBatchList) {
-          if (batchCount === 0) {
-            el.masterBatchList.innerHTML = '<p class="field-hint" style="text-align:center;padding:8px 0;">Chưa có đợt nào trong Danh sách tổng. Đợt cũ quá 10 hoặc khi xóa chọn "Chuyển vào Danh sách tổng" sẽ hiện tại đây.</p>';
+          if (filteredBatches.length === 0) {
+            const emptyMsg = batchCount === 0
+              ? 'Chưa có đợt nào. Mọi đợt sau khi quét xong sẽ tự động lưu gọn vào đây.'
+              : 'Không có đợt nào thuộc nhóm trạng thái này.';
+            el.masterBatchList.innerHTML = `<p class="field-hint" style="text-align:center;padding:8px 0;">${emptyMsg}</p>`;
           } else {
-            el.masterBatchList.innerHTML = batches
+            el.masterBatchList.innerHTML = visibleBatches
               .map((batch) => {
                 const isVerified = batch.status === 'Đã đối chiếu';
                 const { rows } = prepareExportRows(batch.rows || []);
-                const metaParts = [formatShortTime(batch.updatedAt || batch.exportedAt), `${rows.length} dòng`];
+                const dupCount = rows.filter((r) => r.is_duplicate).length;
+                const guessed = rows.filter((r) => r.sdt_can_kiem_tra).length;
+                const metaParts = [formatShortTime(batch.updatedAt || batch.exportedAt), `${rows.length} dòng`, `đầu ${state.phonePrefixMode}`];
+                if (guessed > 0) metaParts.push(`${guessed} mờ/đoán`);
+                if (dupCount > 0) metaParts.push(`${dupCount} trùng`);
                 return `
                   <div class="history-item">
                     <div class="history-item-top">
@@ -4311,17 +4593,33 @@ QUY TẮC BẮT BUỘC:
                         <p class="history-item-meta">${escapeHtml(metaParts.join(' · '))}</p>
                       </div>
                       <span class="master-status-pill ${isVerified ? 'verified' : 'pending'}">${isVerified ? 'Đã đối chiếu' : 'Chưa đối chiếu'}</span>
+                      <button type="button" class="history-item-del" data-del-master="${escapeHtml(batch.batchId)}" aria-label="Xóa đợt khỏi kho">✕</button>
                     </div>
-                    <div class="history-item-actions">
-                      <button type="button" class="btn btn-primary btn-xs" data-import-master="${escapeHtml(batch.batchId)}">Nhập .xlsx đã sửa</button>
-                      <button type="button" class="btn btn-outline btn-xs" data-dl-master="${escapeHtml(batch.batchId)}">Tải đợt này</button>
-                    </div>
-                    <div style="display:flex;justify-content:flex-end;">
-                      <button type="button" class="link-danger" data-del-master="${escapeHtml(batch.batchId)}">Xóa đợt khỏi tổng</button>
+                    <div class="batch-actions-3">
+                      <button type="button" class="btn btn-outline btn-xs" data-dl-master="${escapeHtml(batch.batchId)}">Tải lại .xlsx</button>
+                      <button type="button" class="btn btn-outline btn-xs" data-copy-master="${escapeHtml(batch.batchId)}">Sao chép Sheets</button>
+                      <button type="button" class="btn btn-backup btn-xs btn-import-full" data-import-master="${escapeHtml(batch.batchId)}">Nhập .xlsx đã sửa (đổi sang Đã đối chiếu)</button>
                     </div>
                   </div>`;
               })
               .join('');
+          }
+        }
+
+        if (el.masterArchiveBar && el.masterArchiveText && el.btnToggleShowAllMaster) {
+          if (hiddenCount > 0) {
+            const olderBatches = filteredBatches.slice(MAX_RECENT_DISPLAY);
+            const olderRowCount = olderBatches.reduce((sum, b) => sum + (Array.isArray(b.rows) ? b.rows.length : 0), 0);
+            el.masterArchiveBar.classList.remove('hidden');
+            if (state.masterShowAll) {
+              el.masterArchiveText.textContent = `Đang hiện đủ ${filteredBatches.length} đợt (gồm ${hiddenCount} đợt cũ lưu gọn).`;
+              el.btnToggleShowAllMaster.textContent = 'Thu gọn 10 đợt';
+            } else {
+              el.masterArchiveText.textContent = `+ ${hiddenCount} đợt cũ hơn (~${olderRowCount} dòng) lưu gọn trong Kho tổng — luôn nằm trong Excel tổng.`;
+              el.btnToggleShowAllMaster.textContent = 'Xem thêm';
+            }
+          } else {
+            el.masterArchiveBar.classList.add('hidden');
           }
         }
         setMasterFolderOpen(state.masterOpen);
@@ -4371,6 +4669,16 @@ QUY TẮC BẮT BUỘC:
         if (loc.huyen) parts.push(`Huyện ${loc.huyen}`);
         if (loc.tinh) parts.push(`Tỉnh ${loc.tinh}`);
 
+        if (el.folderLocBadge) {
+          el.folderLocBadge.className = `modern-folder-pill ${loc.enabled ? 'state-on' : 'state-off'}`;
+          el.folderLocBadge.textContent = loc.enabled ? 'Đang bật' : 'Đang tắt';
+        }
+        if (el.folderLocSub) {
+          el.folderLocSub.textContent = loc.enabled && parts.length > 0
+            ? parts.join(', ')
+            : (loc.enabled ? 'Đang bật — hãy điền ít nhất 1 cấp địa bàn' : 'Tự điền ô trống khi quét nhiều tờ cùng khu vực');
+        }
+
         if (el.activeDefaultsBar && el.activeDefaultsText) {
           if (loc.enabled && parts.length > 0) {
             el.activeDefaultsText.textContent = `Mặc định: ${parts.join(', ')}`;
@@ -4378,6 +4686,24 @@ QUY TẮC BẮT BUỘC:
           } else {
             el.activeDefaultsBar.classList.add('hidden');
           }
+        }
+      }
+
+      function updateExcelFolderSummary() {
+        const prefix = sanitizeFilePrefix(el.filePrefixInput?.value || DEFAULT_FILE_PREFIX);
+        const newAddrOn = Boolean(el.chkExportNewAddr?.checked);
+        const skipNoPhone = Boolean(el.chkSkipNoPhone?.checked);
+        const normCrops = el.chkNormalizeCrops ? Boolean(el.chkNormalizeCrops.checked) : true;
+
+        if (el.folderExcelBadge) {
+          el.folderExcelBadge.className = `modern-folder-pill ${newAddrOn ? 'state-on' : 'state-off'}`;
+          el.folderExcelBadge.textContent = newAddrOn ? 'NQ 1663: Bật' : 'NQ 1663: Tắt';
+        }
+        if (el.folderExcelSub) {
+          const bits = [`Tiền tố ${prefix}`];
+          if (skipNoPhone) bits.push('Bỏ trống SĐT');
+          if (normCrops) bits.push('Chuẩn hóa cây');
+          el.folderExcelSub.textContent = bits.join(' · ');
         }
       }
 
@@ -4413,7 +4739,7 @@ QUY TẮC BẮT BUỘC:
 
         const allMergedRows = getMergedQueueRows();
         const { rows, skippedNoPhone } = prepareExportRows(allMergedRows);
-        const dupCount = rows.filter((r) => r.trung_voi_dong > 0).length;
+        const dupCount = rows.filter((r) => r.is_duplicate).length;
         const totalImages = state.mergeQueue.reduce((sum, b) => sum + (b.imageCount || 0), 0);
 
         const metaParts = [`${batchCount} đợt (${totalImages} ảnh)`, `${rows.length} dòng`, `đầu số ${state.phonePrefixMode}`];
@@ -4441,11 +4767,11 @@ QUY TẮC BẮT BUỘC:
 
         if (el.mergeQueueActions) el.mergeQueueActions.classList.remove('hidden');
         if (el.btnExportMergedExcel) {
-          el.btnExportMergedExcel.textContent = `Xuất 1 file Excel tổng (${rows.length} dòng)`;
+          el.btnExportMergedExcel.textContent = `Xuất 1 file Excel gộp (${rows.length} dòng)`;
           el.btnExportMergedExcel.disabled = rows.length === 0;
         }
         if (el.btnCopyMergedTsv) {
-          el.btnCopyMergedTsv.textContent = `Sao chép Sheets (tổng ${rows.length} dòng)`;
+          el.btnCopyMergedTsv.textContent = `Sao chép Sheets (gộp ${rows.length} dòng)`;
           el.btnCopyMergedTsv.disabled = rows.length === 0;
         }
       }
@@ -4577,6 +4903,7 @@ QUY TẮC BẮT BUỘC:
         }
         el.fileNamePreview.textContent = buildExportFileName(el.filePrefixInput.value);
         updateDefaultLocUI();
+        updateExcelFolderSummary();
       }
 
       async function acquireWakeLock() {
@@ -5954,7 +6281,7 @@ QUY TẮC BẮT BUỘC:
                   await addExportToHistory({ fileName, rows: batchRows, usedProviders });
                   el.resultBanner.classList.add('hidden');
                   const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-                  showToast(`Đã tải ${exportableRows.length} dòng ra Excel${skipText} và cất gọn vào mục "File đã xuất"!`, 'success');
+                  showToast(`Đã tải ${exportableRows.length} dòng ra Excel${skipText} và lưu gọn vào "Kho file & Danh sách tổng"!`, 'success');
                 }
               } else if (!allDoneNow) {
                 updateResultBanner(false, usedProviders);
@@ -6088,7 +6415,7 @@ QUY TẮC BẮT BUỘC:
           await addExportToHistory({ fileName, rows: allMergedRows });
           el.resultBanner.classList.add('hidden');
           const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
-          showToast(`Đã xuất 1 file Excel gộp (${state.mergeQueue.length} đợt · ${rows.length} dòng)${skipText} và cất vào "File đã xuất"!`, 'success');
+          showToast(`Đã xuất 1 file Excel gộp (${state.mergeQueue.length} đợt · ${rows.length} dòng)${skipText} và lưu vào "Kho file & Danh sách tổng"!`, 'success');
         });
       }
 
@@ -6098,149 +6425,25 @@ QUY TẮC BẮT BUỘC:
         });
       }
 
-      // Sự kiện Thư mục File đã xuất
-      if (el.btnToggleHistoryFolder) {
-        el.btnToggleHistoryFolder.addEventListener('click', () => {
-          setHistoryFolderOpen(!state.historyOpen);
-        });
-      }
-
-      if (el.historyList) {
-        el.historyList.addEventListener('click', async (e) => {
-          const dlBtn = e.target.closest('[data-dl-history]');
-          if (dlBtn) {
-            const entry = state.exportHistory.find((h) => h.id === dlBtn.dataset.dlHistory);
-            if (!entry) return;
-            const { rows } = prepareExportRows(entry.rows);
-            if (!rows.length) {
-              showToast('Không có dòng nào có SĐT để xuất.', 'warn');
-              return;
-            }
-            const fileName = entry.fileName || buildExportFileName(el.filePrefixInput.value);
-            exportRowsToStyledExcel(entry.rows, fileName);
-            showToast(`Đã tải lại ${fileName} (${rows.length} dòng, đầu ${state.phonePrefixMode}).`, 'success');
-            return;
-          }
-
-          const copyBtn = e.target.closest('[data-copy-history]');
-          if (copyBtn) {
-            const entry = state.exportHistory.find((h) => h.id === copyBtn.dataset.copyHistory);
-            if (entry) await copyRowsAsTsv(entry.rows);
-            return;
-          }
-
-          const delBtn = e.target.closest('[data-del-history]');
-          if (delBtn) {
-            const entryId = delBtn.dataset.delHistory;
-            if (state.exportHistory.some((h) => h.id === entryId)) {
-              openTransferModal({ type: 'single', entryId });
-            }
-          }
-        });
-      }
-
-      if (el.btnClearHistory) {
-        el.btnClearHistory.addEventListener('click', () => {
-          if (!state.exportHistory.length) return;
-          openTransferModal({ type: 'clear' });
-        });
-      }
-
-      // Xử lý hộp thoại hỏi chuyển vào Danh sách tổng khi xóa lẻ hoặc Dọn thư mục
-      async function executePendingTransferAction(shouldTransfer) {
-        const action = state.pendingTransferAction;
-        closeTransferModal();
-        if (!action) return;
-
-        if (action.type === 'single') {
-          const idx = state.exportHistory.findIndex((h) => h.id === action.entryId);
-          if (idx === -1) return;
-          const entry = state.exportHistory[idx];
-          if (shouldTransfer) {
-            try {
-              const res = await transferBatchToMaster(entry, { overwrite: false, status: 'Chưa đối chiếu' });
-              state.exportHistory.splice(idx, 1);
-              saveExportHistory();
-              updateHistoryFolderUI();
-              showToast(
-                res.skippedDuplicate
-                  ? `Đợt ${entry.batchId} đã có sẵn trong Danh sách tổng (không gộp trùng) — đã gỡ khỏi File đã xuất.`
-                  : `Đã chuyển đợt ${entry.batchId} vào Danh sách tổng (Chưa đối chiếu)!`,
-                'success'
-              );
-            } catch (err) {
-              showToast(`Không ghi được vào Danh sách tổng (${err.message}) — vẫn giữ nguyên đợt này!`, 'warn');
-            }
-          } else {
-            state.exportHistory.splice(idx, 1);
-            saveExportHistory();
-            updateHistoryFolderUI();
-            showToast('Đã xóa đợt khỏi thư mục File đã xuất.', 'info');
-          }
-          return;
-        }
-
-        if (action.type === 'clear') {
-          if (shouldTransfer) {
-            let moved = 0;
-            let skippedDup = 0;
-            const remaining = [];
-            for (const entry of state.exportHistory) {
-              try {
-                const res = await transferBatchToMaster(entry, { overwrite: false, status: 'Chưa đối chiếu' });
-                if (res.skippedDuplicate) skippedDup++;
-                else moved++;
-              } catch {
-                remaining.push(entry);
-              }
-            }
-            state.exportHistory = remaining;
-            if (remaining.length === 0) {
-              state.lastRows = [];
-              state.lastFileName = '';
-              saveLastRows();
-              el.resultBanner.classList.add('hidden');
-            }
-            saveExportHistory();
-            updateHistoryFolderUI();
-            if (remaining.length > 0) {
-              showToast(`Đã chuyển ${moved} đợt vào tổng, còn ${remaining.length} đợt ghi lỗi nên vẫn giữ lại.`, 'warn');
-            } else {
-              const dupMsg = skippedDup > 0 ? ` (bỏ qua ${skippedDup} đợt đã có sẵn)` : '';
-              showToast(`Đã chuyển ${moved} đợt vào Danh sách tổng${dupMsg} và dọn thư mục!`, 'success');
-            }
-          } else {
-            state.exportHistory = [];
-            state.lastRows = [];
-            state.lastFileName = '';
-            saveExportHistory();
-            saveLastRows();
-            el.resultBanner.classList.add('hidden');
-            updateHistoryFolderUI();
-            showToast('Đã dọn sạch thư mục File đã xuất.', 'info');
-          }
-        }
-      }
-
-      if (el.btnTransferAndDelete) {
-        el.btnTransferAndDelete.addEventListener('click', () => executePendingTransferAction(true));
-      }
-      if (el.btnDeleteWithoutTransfer) {
-        el.btnDeleteWithoutTransfer.addEventListener('click', () => executePendingTransferAction(false));
-      }
-      if (el.btnCancelTransfer) {
-        el.btnCancelTransfer.addEventListener('click', closeTransferModal);
-      }
-      if (el.transferModal) {
-        el.transferModal.addEventListener('click', (e) => {
-          if (e.target === el.transferModal) closeTransferModal();
-        });
-      }
-
-      // Sự kiện Danh sách tổng (IndexedDB)
+      // Sự kiện Kho file & Danh sách tổng hợp nhất (IndexedDB)
       if (el.btnToggleMasterFolder) {
         el.btnToggleMasterFolder.addEventListener('click', () => {
           setMasterFolderOpen(!state.masterOpen);
+        });
+      }
+
+      if (el.masterFilterBar) {
+        el.masterFilterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-master-filter]');
+          if (!btn) return;
+          setMasterFilter(btn.dataset.masterFilter);
+        });
+      }
+
+      if (el.btnToggleShowAllMaster) {
+        el.btnToggleShowAllMaster.addEventListener('click', () => {
+          state.masterShowAll = !state.masterShowAll;
+          updateMasterFolderUI();
         });
       }
 
@@ -6248,7 +6451,7 @@ QUY TẮC BẮT BUỘC:
         el.btnExportMasterExcel.addEventListener('click', () => {
           const allMasterRows = getMasterCombinedRows();
           if (!allMasterRows.length) {
-            showToast('Danh sách tổng đang trống.', 'warn');
+            showToast('Kho file & Danh sách tổng đang trống.', 'warn');
             return;
           }
           const { rows } = prepareExportRows(allMasterRows);
@@ -6266,7 +6469,7 @@ QUY TẮC BẮT BUỘC:
       if (el.btnBackupMasterJson) {
         el.btnBackupMasterJson.addEventListener('click', () => {
           if (!state.masterBatches.length) {
-            showToast('Chưa có đợt nào trong Danh sách tổng để sao lưu.', 'warn');
+            showToast('Chưa có đợt nào trong Kho tổng để sao lưu.', 'warn');
             return;
           }
           const payload = buildMasterBackupPayload();
@@ -6324,22 +6527,67 @@ QUY TẮC BẮT BUỘC:
           if (dlBtn) {
             const batch = state.masterBatches.find((b) => b.batchId === dlBtn.dataset.dlMaster);
             if (!batch) return;
+            const { rows } = prepareExportRows(batch.rows || []);
+            if (!rows.length) {
+              showToast('Không có dòng nào có SĐT để xuất.', 'warn');
+              return;
+            }
             const fileName = batch.fileName || buildExportFileName(el.filePrefixInput.value);
             exportRowsToStyledExcel(batch.rows || [], fileName);
-            showToast(`Đã tải đợt ${batch.batchId} (${(batch.rows || []).length} dòng).`, 'success');
+            showToast(`Đã tải lại ${fileName} (${rows.length} dòng, đầu ${state.phonePrefixMode}).`, 'success');
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy-master]');
+          if (copyBtn) {
+            const batch = state.masterBatches.find((b) => b.batchId === copyBtn.dataset.copyMaster);
+            if (batch) await copyRowsAsTsv(batch.rows || []);
             return;
           }
           const delBtn = e.target.closest('[data-del-master]');
           if (delBtn) {
-            const batchId = delBtn.dataset.delMaster;
-            try {
-              await idbDeleteMasterBatch(batchId);
-              await loadMasterBatchesFromDB();
-              showToast(`Đã xóa đợt ${batchId} khỏi Danh sách tổng.`, 'info');
-            } catch (err) {
-              showToast(`Không xóa được đợt ${batchId}: ${err.message}`, 'warn');
-            }
+            openDeleteBatchModal(delBtn.dataset.delMaster);
           }
+        });
+      }
+
+      // Xác nhận xóa 1 đợt khỏi Kho file & Danh sách tổng
+      if (el.btnConfirmDeleteBatch) {
+        el.btnConfirmDeleteBatch.addEventListener('click', async () => {
+          const batchId = state.pendingDeleteBatchId;
+          closeDeleteBatchModal();
+          if (!batchId) return;
+          try {
+            await idbDeleteMasterBatch(batchId);
+            await loadMasterBatchesFromDB();
+            showToast(`Đã xóa đợt ${batchId} khỏi Kho file & Danh sách tổng.`, 'info');
+          } catch (err) {
+            showToast(`Không xóa được đợt ${batchId}: ${err.message}`, 'warn');
+          }
+        });
+      }
+      if (el.btnCancelDeleteBatch) {
+        el.btnCancelDeleteBatch.addEventListener('click', closeDeleteBatchModal);
+      }
+      if (el.deleteBatchModal) {
+        el.deleteBatchModal.addEventListener('click', (e) => {
+          if (e.target === el.deleteBatchModal) closeDeleteBatchModal();
+        });
+      }
+
+      // Sự kiện 3 thư mục hiện đại trong tab Cài đặt & AI
+      if (el.btnToggleFolderLoc) {
+        el.btnToggleFolderLoc.addEventListener('click', () => {
+          setSettingsFolderOpen('loc', !state.settingsFolders.loc);
+        });
+      }
+      if (el.btnToggleFolderExcel) {
+        el.btnToggleFolderExcel.addEventListener('click', () => {
+          setSettingsFolderOpen('excel', !state.settingsFolders.excel);
+        });
+      }
+      if (el.btnToggleFolderAi) {
+        el.btnToggleFolderAi.addEventListener('click', () => {
+          setSettingsFolderOpen('ai', !state.settingsFolders.ai);
         });
       }
 
@@ -6362,7 +6610,7 @@ QUY TẮC BẮT BUỘC:
         exportRowsToStyledExcel(state.lastRows, fileName);
         await addExportToHistory({ fileName, rows: state.lastRows });
         el.resultBanner.classList.add('hidden');
-        showToast(`Đã tải ${rows.length} dòng và cất vào thư mục "File đã xuất".`, 'success');
+        showToast(`Đã tải ${rows.length} dòng và lưu vào "Kho file & Danh sách tổng".`, 'success');
       });
 
       el.btnCopyTsv.addEventListener('click', async () => {
@@ -6373,11 +6621,14 @@ QUY TẮC BẮT BUỘC:
       if (el.tabScan) el.tabScan.addEventListener('click', () => setActiveTab('scan'));
       if (el.tabSettings) el.tabSettings.addEventListener('click', () => setActiveTab('settings'));
       el.btnHeaderKey.addEventListener('click', () => {
-        setActiveTab(state.activeTab === 'settings' ? 'scan' : 'settings');
+        const goToSettings = state.activeTab !== 'settings';
+        setActiveTab(goToSettings ? 'settings' : 'scan');
+        if (goToSettings) setSettingsFolderOpen('ai', true);
       });
       if (el.activeDefaultsBar) {
         el.activeDefaultsBar.addEventListener('click', () => {
           setActiveTab('settings');
+          setSettingsFolderOpen('loc', true);
           if (el.defApInput) setTimeout(() => el.defApInput.focus(), 120);
         });
       }
@@ -6588,15 +6839,16 @@ QUY TẮC BẮT BUỘC:
       });
       el.chkSkipNoPhone.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.SKIP_NO_PHONE, el.chkSkipNoPhone.checked ? '1' : '0'); } catch {}
+        updateExcelFolderSummary();
         updateMergeQueueUI();
-        updateHistoryFolderUI();
+        updateMasterFolderUI();
         if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       });
       if (el.chkNormalizeCrops) {
         el.chkNormalizeCrops.addEventListener('change', () => {
           try { localStorage.setItem(STORAGE_KEYS.NORMALIZE_CROPS, el.chkNormalizeCrops.checked ? '1' : '0'); } catch {}
+          updateExcelFolderSummary();
           updateMergeQueueUI();
-          updateHistoryFolderUI();
           updateMasterFolderUI();
           if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
         });
@@ -6604,16 +6856,16 @@ QUY TẮC BẮT BUỘC:
       if (el.chkExportNewAddr) {
         el.chkExportNewAddr.addEventListener('change', () => {
           try { localStorage.setItem(STORAGE_KEYS.EXPORT_NEW_ADDR, el.chkExportNewAddr.checked ? '1' : '0'); } catch {}
+          updateExcelFolderSummary();
           updateMergeQueueUI();
-          updateHistoryFolderUI();
           updateMasterFolderUI();
           if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
         });
       }
       el.chkIncludeNoteCol.addEventListener('change', () => {
         try { localStorage.setItem(STORAGE_KEYS.INCLUDE_NOTE_COL, el.chkIncludeNoteCol.checked ? '1' : '0'); } catch {}
+        updateExcelFolderSummary();
         updateMergeQueueUI();
-        updateHistoryFolderUI();
         updateMasterFolderUI();
         if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       });
@@ -6627,7 +6879,7 @@ QUY TẮC BẮT BUỘC:
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeModal();
-          closeTransferModal();
+          closeDeleteBatchModal();
         }
       });
 
@@ -6644,7 +6896,7 @@ QUY TẮC BẮT BUỘC:
             exportRowsToStyledExcel(state.lastRows, fileName);
             await addExportToHistory({ fileName, rows: state.lastRows });
             el.resultBanner.classList.add('hidden');
-            showToast('Đã quét xong khi chạy nền — đang tải file Excel và cất vào "File đã xuất"!', 'success');
+            showToast('Đã quét xong khi chạy nền — đang tải file Excel và lưu vào "Kho file & Danh sách tổng"!', 'success');
           } catch {
             updateResultBanner(false);
           }
@@ -6690,7 +6942,7 @@ QUY TẮC BẮT BUỘC:
 
           const exportNewAddr = localStorage.getItem(STORAGE_KEYS.EXPORT_NEW_ADDR);
           if (el.chkExportNewAddr) {
-            // Mặc định TẮT theo quy ước v4.3
+            // Mặc định TẮT theo quy ước v4.3+
             el.chkExportNewAddr.checked = exportNewAddr === '1';
           }
 
@@ -6720,37 +6972,28 @@ QUY TẮC BẮT BUỘC:
 
           state.lastRows = loadLastRows();
           state.lastFileName = localStorage.getItem(STORAGE_KEYS.LAST_FILENAME) || '';
-
-          state.exportHistory = loadExportHistory();
-          // Tự động cất gọn kết quả cũ từ bản v4.1 trở về trước vào thư mục "File đã xuất" để trang chính luôn sạch thoáng
-          if (state.exportHistory.length === 0 && state.lastRows.length > 0) {
-            const migratedCode = generateBatchCode();
-            state.exportHistory = [{
-              id: generateId(),
-              batchId: migratedCode,
-              fileName: state.lastFileName || buildExportFileName(el.filePrefixInput.value),
-              exportedAt: Date.now(),
-              prefixMode: state.phonePrefixMode,
-              usedProviders: [],
-              rows: state.lastRows.map((r) => ({ ...r, _batchId: migratedCode })),
-            }];
-            saveExportHistory();
-          }
         } catch {
           setPhonePrefixMode('0', false);
           setMergeMode(false, false);
         }
 
         const hasAnyKey = keys.gemini.length > 0 || Boolean(keys.groq) || Boolean(keys.openrouter);
-        // Nếu đã cài Key -> mặc định KHÓA bảo vệ chống bấm nhầm; chưa có Key -> mở sẵn để dán lần đầu
+        // Nếu đã cài Key -> mặc định KHÓA bảo vệ & THU GỌN cả 3 thư mục Cài đặt; chưa có Key -> tự mở thư mục Key AI để dán lần đầu
         setKeysUnlocked(!hasAnyKey);
+        setSettingsFolderOpen('loc', false);
+        setSettingsFolderOpen('excel', false);
+        setSettingsFolderOpen('ai', !hasAnyKey);
+
         setActiveTab('scan');
         updateSettingsUI();
         updateMergeQueueUI();
-        updateHistoryFolderUI();
         updateMasterFolderUI();
         updateActionButtons();
-        loadMasterBatchesFromDB();
+
+        // Tải Kho tổng từ IndexedDB rồi tự động hợp nhất an toàn dữ liệu cũ từ localStorage (v4.1–v4.3) nếu có
+        loadMasterBatchesFromDB()
+          .then(() => migrateLegacyHistoryToMasterDB())
+          .catch(() => {});
 
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
@@ -6763,6 +7006,7 @@ QUY TẮC BẮT BUỘC:
         state,
         MAX_IMAGES_PER_BATCH,
         MAX_EXPORT_HISTORY,
+        MAX_RECENT_DISPLAY,
         NQ1663_UNITS,
         NQ1663_SPLIT_COMMUNES,
         parseKeyList,
@@ -6773,11 +7017,15 @@ QUY TẮC BẮT BUỘC:
         setProviderStatus,
         setActiveTab,
         setMergeMode,
+        setSettingsFolderOpen,
         setHistoryFolderOpen,
         setMasterFolderOpen,
+        setMasterFilter,
         addExportToHistory,
+        migrateLegacyHistoryToMasterDB,
         updateHistoryFolderUI,
         updateMasterFolderUI,
+        updateExcelFolderSummary,
         openMasterDB,
         idbGetAllMasterBatches,
         idbGetMasterBatch,
@@ -6790,8 +7038,8 @@ QUY TẮC BẮT BUỘC:
         importEditedXlsxForBatch,
         buildMasterBackupPayload,
         restoreMasterFromJsonText,
-        openTransferModal,
-        closeTransferModal,
+        openDeleteBatchModal,
+        closeDeleteBatchModal,
         setKeysUnlocked,
         buildKeysBackupText,
         getMergedQueueRows,
