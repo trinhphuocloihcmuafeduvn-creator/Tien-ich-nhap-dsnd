@@ -415,6 +415,7 @@
       font-size: 11.5px; color: var(--amber-text);
     }
     .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .result-actions.single-col { grid-template-columns: 1fr; }
     .span-2 { grid-column: span 2; }
 
     /* Error banner */
@@ -771,28 +772,39 @@
       gap: 14px;
     }
 
-    /* Khung công tắc Chế độ gộp nhiều đợt trên trang chính */
-    .merge-mode-box {
-      padding: 10px 12px;
-      border-radius: 12px;
+    /* Khung 2 công tắc chính (Gộp nhiều đợt + Ghép ảnh hồ sơ) gom gọn 1 khối hiện đại */
+    .scan-switches-card {
+      border-radius: 13px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .merge-mode-box {
+      padding: 10px 12px;
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       cursor: pointer;
       user-select: none;
-      transition: background-color 0.15s, border-color 0.15s;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .merge-mode-box + .merge-mode-box {
+      border-top: 1px solid #E5EFE8;
     }
     .merge-mode-box.active {
       background: #EFF6FF;
-      border-color: #93C5FD;
     }
     .merge-mode-label { display: block; font-size: 13px; font-weight: 700; color: var(--text); }
     .merge-mode-box.active .merge-mode-label { color: #1E40AF; }
     .merge-mode-sub { display: block; font-size: 11px; color: var(--text-muted); margin-top: 1px; }
     .merge-mode-box.active .merge-mode-sub { color: #2563EB; }
+    .merge-mode-box.stitch-row.active {
+      background: #ECFDF5;
+    }
+    .merge-mode-box.stitch-row.active .merge-mode-label { color: #065F46; }
+    .merge-mode-box.stitch-row.active .merge-mode-sub { color: #047857; }
 
     /* Nội dung bên trong thư mục Danh sách gộp hiện tại */
     .merge-panel-head {
@@ -1421,6 +1433,11 @@
       border-radius: 6px;
       margin-right: 4px;
     }
+    .batch-actions-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
     .batch-actions-3 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1520,7 +1537,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge">v4.5</span>
+            <span class="version-badge">v4.6</span>
           </div>
           <p class="brand-sub">Số hóa danh sách nông dân</p>
         </div>
@@ -1604,17 +1621,30 @@
             </div>
           </div>
 
-          <!-- 3. Ô lựa chọn Chế độ gộp nhiều đợt (quét nhiều tác vụ cộng dồn -> xuất 1 file Excel khi xong) -->
-          <label id="mergeModeBox" class="merge-mode-box">
-            <div style="min-width:0;flex:1;">
-              <span class="merge-mode-label">Gộp nhiều đợt vào 1 file Excel</span>
-              <span class="merge-mode-sub">Quét từng đợt ảnh cộng dồn, xong hết mới xuất 1 lần</span>
-            </div>
-            <span class="switch">
-              <input id="chkMergeMode" type="checkbox" />
-              <span class="switch-slider"></span>
-            </span>
-          </label>
+          <!-- 3. Khối 2 công tắc chính: Gộp nhiều đợt + Ghép ảnh hồ sơ (gọn 1 thẻ bo tròn) -->
+          <div class="scan-switches-card">
+            <label id="mergeModeBox" class="merge-mode-box">
+              <div style="min-width:0;flex:1;">
+                <span class="merge-mode-label">Gộp nhiều đợt vào 1 file Excel</span>
+                <span class="merge-mode-sub">Quét từng đợt ảnh cộng dồn, xong hết mới xuất 1 lần</span>
+              </div>
+              <span class="switch">
+                <input id="chkMergeMode" type="checkbox" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <label id="stitchModeBox" class="merge-mode-box stitch-row">
+              <div style="min-width:0;flex:1;">
+                <span class="merge-mode-label">Ghép ảnh hồ sơ (tối đa 4 ảnh/lượt)</span>
+                <span class="merge-mode-sub">Dành cho ảnh chụp màn hình App — tiết kiệm tới 75% lượt gọi AI</span>
+              </div>
+              <span class="switch">
+                <input id="chkStitchMode" type="checkbox" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+          </div>
 
           <!-- Chip nhắc Địa bàn mặc định đang bật (chạm để chuyển nhanh sang trang Cài đặt) -->
           <button id="activeDefaultsBar" type="button" class="defaults-chip hidden">
@@ -1668,9 +1698,9 @@
               Trong Excel: <strong>ô vàng</strong> = SĐT đổi đầu số, chữ mờ/suy đoán hoặc thiếu/thừa số; <strong>chữ đỏ (Duplicate Values)</strong> = SĐT trùng (sửa/xóa tự về màu gốc); <strong>dòng vàng nhạt</strong> = dòng chữ mờ.
             </p>
 
-            <div class="result-actions">
+            <div id="resultActions" class="result-actions single-col">
               <button id="btnDownloadAgain" type="button" class="btn btn-primary btn-sm">Tải .xlsx</button>
-              <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm">Sao chép Sheets</button>
+              <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm hidden">Sao chép Sheets</button>
             </div>
           </div>
 
@@ -1728,7 +1758,7 @@
             <button id="btnExportMergedExcel" type="button" class="btn btn-primary btn-sm">
               Xuất 1 file Excel gộp (0 dòng)
             </button>
-            <button id="btnCopyMergedTsv" type="button" class="btn btn-outline btn-sm">
+            <button id="btnCopyMergedTsv" type="button" class="btn btn-outline btn-sm hidden">
               Sao chép Sheets (gộp)
             </button>
           </div>
@@ -1942,6 +1972,17 @@
                 <span class="switch-slider"></span>
               </span>
             </label>
+
+            <label class="toggle-row">
+              <span class="toggle-text">
+                Hiện nút "Sao chép Sheets"
+                <span class="toggle-sub">Mặc định ẩn cho gọn điện thoại — bật khi dùng máy tính cần dán sang Google Sheets</span>
+              </span>
+              <span class="switch">
+                <input id="chkShowCopySheets" type="checkbox" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
           </div>
         </div>
       </section>
@@ -2137,7 +2178,7 @@
     </div>
 
     <p class="footer-note">
-      AgriSheet AI v4.5 · Giao diện thư mục hiện đại · Kho file &amp; Danh sách tổng IndexedDB · NQ 1663 &amp; Duplicate Values gốc.
+      AgriSheet AI v4.6 · Tự nhận diện viết tay &amp; hồ sơ App · Ghép lưới tiết kiệm AI · Kho tổng IndexedDB &amp; NQ 1663.
     </p>
   </main>
 
@@ -2187,6 +2228,8 @@
         DEFAULT_LOC_ENABLED: 'farmer_ocr_default_loc_enabled',
         DEFAULT_LOC_DATA: 'farmer_ocr_default_loc_data',
         MERGE_MODE: 'farmer_ocr_merge_mode_v40',
+        STITCH_MODE: 'farmer_ocr_stitch_mode_v46',
+        SHOW_COPY_SHEETS: 'farmer_ocr_show_copy_sheets_v46',
         MERGE_QUEUE: 'farmer_ocr_merge_queue_v40',
         EXPORT_HISTORY: 'farmer_ocr_export_history_v42',
         LAST_ROWS: 'farmer_ocr_last_rows_v35',
@@ -2218,6 +2261,8 @@
 
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
       const MAX_IMAGES_PER_BATCH = 20;
+      const MAX_STITCH_PER_CALL = 4; // Trần an toàn tối đa 4 ảnh hồ sơ/lượt gọi AI (lưới 2×2 giữ nét chữ điện tử)
+      const MAX_STITCH_CANVAS_SIDE = 2400;
       const MAX_EXPORT_HISTORY = 10;
       const MAX_RECENT_DISPLAY = 10; // Hiển thị gọn tối đa 10 đợt gần nhất; đợt cũ hơn lưu gọn trong Kho tổng
       const MAX_RAW_FILE_SIZE_MB = 25;
@@ -2238,33 +2283,37 @@
       const VALID_VN_MOBILE_REGEX = /^0(3[2-9]|5[25689]|7[06789]|8[1-9]|9[0-9])\d{7}$/;
       const VALID_VN_LANDLINE_REGEX = /^02\d{9}$/;
 
-      const OCR_SYSTEM_PROMPT = `Bạn là chuyên gia OCR tài liệu tiếng Việt (chữ in và chữ viết tay danh sách nông dân Việt Nam).
-Hãy trích xuất TẤT CẢ các dòng nông dân trên ảnh này và CHỈ TRẢ VỀ một mảng JSON hợp lệ (không viết thêm bất kỳ lời giải thích nào bên ngoài).
+      const OCR_SYSTEM_PROMPT = `Bạn là chuyên gia OCR tài liệu nông nghiệp Việt Nam (tự động nhận diện CẢ bảng danh sách viết tay/in nhiều dòng LẪN ảnh chụp màn hình hồ sơ cá nhân nông dân trên App điện thoại).
+Hãy trích xuất TẤT CẢ các nông dân có trên ảnh này và CHỈ TRẢ VỀ một mảng JSON hợp lệ (không viết thêm bất kỳ lời giải thích nào bên ngoài).
 
 QUY TẮC BẮT BUỘC:
 1. Trả về đúng mảng JSON [...] gồm các đối tượng có ĐỦ 11 khóa sau:
    - "stt": số nguyên (từ 1).
-   - "ho_ten": Họ và tên đầy đủ tiếng Việt có dấu, viết hoa chữ cái đầu mỗi từ (ví dụ: "Nguyễn Văn Hùng").
-   - "so_dien_thoai": chuỗi chỉ giữ chữ số. QUAN TRỌNG: Đọc độc lập từng chữ số viết tay của chính dòng đó — TUYỆT ĐỐI KHÔNG sao chép/lấy lại SĐT của người khác ở dòng trên hoặc dòng dưới khi bị mờ! Nếu chữ số viết tay bị mờ, nhòe, viết đè hoặc không chắc chắn 100%, BẠN KHÔNG ĐƯỢC ĐỂ TRỐNG mà PHẢI tự suy đoán và điền dãy số gần giống nhất nhìn thấy trên chính dòng đó, đồng thời đặt "sdt_can_kiem_tra": true. Chỉ để "" nếu dòng đó hoàn toàn không ghi SĐT.
-   - "sdt_can_kiem_tra": boolean (true nếu suy đoán từ chữ mờ/viết tay khó đọc/bị sửa; false nếu đọc rõ ràng).
-   - "ap": Tên Ấp / Thôn / Khóm / Khu phố / Tổ / Bản (ví dụ: "Hưng Trung", "Hòa Định", "Ấp 1", "Thôn 3"). Bỏ chữ "Ấp" đứng đầu nếu sau nó là tên chữ (vd "Ấp Hưng Trung" -> "Hưng Trung"), nhưng giữ nguyên "Ấp 1", "Ấp 2A" nếu tên là chữ số. Nếu trên giấy chỉ ghi Xã mà không ghi Ấp thì để "ap": "".
+   - "ho_ten": Họ và tên đầy đủ tiếng Việt có dấu, viết hoa chữ cái đầu mỗi từ (ví dụ: "Nguyễn Văn Hùng"). Nếu trên ảnh màn hình App viết không dấu thì giữ nguyên đúng chữ trên ảnh viết hoa chữ cái đầu mỗi từ.
+   - "so_dien_thoai": chuỗi chỉ giữ chữ số (bỏ mọi dấu cách, chấm, gạch ngang "-"). QUAN TRỌNG: Đọc độc lập từng chữ số của chính dòng/ô đó — TUYỆT ĐỐI KHÔNG sao chép/lấy lại SĐT của người khác khi bị mờ! Nếu chữ số viết tay bị mờ, nhòe, viết đè hoặc không chắc chắn 100%, BẠN KHÔNG ĐƯỢC ĐỂ TRỐNG mà PHẢI tự suy đoán và điền dãy số gần giống nhất nhìn thấy trên chính dòng đó, đồng thời đặt "sdt_can_kiem_tra": true. Chỉ để "" nếu dòng/hồ sơ đó hoàn toàn không ghi SĐT.
+   - "sdt_can_kiem_tra": boolean (true nếu suy đoán từ chữ mờ/viết tay khó đọc/bị sửa; false nếu đọc rõ ràng, kể cả chữ in màn hình App).
+   - "ap": Tên Ấp / Thôn / Khóm / Khu phố / Tổ / Bản (ví dụ: "Hưng Trung", "Hòa Định", "Ấp 1", "Thôn 3"). Bỏ chữ "Ấp" đứng đầu nếu sau nó là tên chữ (vd "Ấp Hưng Trung" -> "Hưng Trung"), nhưng giữ nguyên "Ấp 1", "Ấp 2A" nếu tên là chữ số. Nếu không ghi Ấp thì để "ap": "".
    - "xa": Tên Xã / Phường / Thị trấn (ví dụ: "Tân Hưng", "Thị trấn Mỹ An"). Bỏ chữ "Xã" đứng đầu nếu là xã, giữ "Phường" / "Thị trấn".
    - "huyen": Tên Huyện / Thị xã / TP thuộc tỉnh / Quận (ví dụ: "Tân Hưng", "Cao Lãnh", "Thị xã Kiến Tường"). Bỏ chữ "Huyện" đứng đầu.
    - "tinh": Tên Tỉnh / TP trực thuộc TW (ví dụ: "Đồng Tháp", "Long An", "An Giang", "Cần Thơ"). Bỏ chữ "Tỉnh" đứng đầu.
-   - "cay_trong": Loại cây trồng chính trên dòng, CHUẨN HÓA sang tiếng Việt đầy đủ có dấu — mở rộng chữ viết tắt và dịch tên tiếng Anh nếu có (ví dụ: "SR"/"durian" -> "Sầu riêng", "TL"/"dragon fruit" -> "Thanh long", "CAT"/"fruit" -> "Cây ăn trái", "rice" -> "Lúa", "mango" -> "Xoài", "jackfruit" -> "Mít", "pomelo" -> "Bưởi", "coffee"/"CF" -> "Cà phê", "Hoa" -> "Hoa màu"). Nếu nhiều cây ngăn cách bằng dấu phẩy.
-   - "dien_tich": Diện tích canh tác. QUAN TRỌNG: Đơn vị mặc định là ha (héc-ta / hectare) → KHÔNG ghi thêm chữ "ha"/"hectare" ở phía sau, chỉ ghi con số (ví dụ: "0.3", "0.5", "1", "2", "1.1, 1, 0.5"). CHỈ ghi kèm đơn vị tiếng Việt chuẩn nếu trên dòng đó ghi đơn vị KHÁC "ha" (ví dụ: "10 công", "5.000 m²", "3 mẫu", "200 gốc", "50 cây").
+   - "cay_trong": Loại cây trồng chính trên dòng, CHUẨN HÓA sang tiếng Việt đầy đủ có dấu — mở rộng chữ viết tắt và dịch tên tiếng Anh nếu có (ví dụ: "SR"/"durian" -> "Sầu riêng", "TL"/"dragon fruit" -> "Thanh long", "CAT"/"fruit" -> "Cây ăn trái", "rice" -> "Lúa", "mango" -> "Xoài", "jackfruit" -> "Mít", "pomelo" -> "Bưởi", "coffee"/"CF" -> "Cà phê", "Hoa" -> "Hoa màu"). Nếu nhiều cây ngăn cách bằng dấu phẩy. Nếu ảnh hồ sơ không có mục cây trồng thì để "".
+   - "dien_tich": Diện tích canh tác. QUAN TRỌNG: Đơn vị mặc định là ha (héc-ta / hectare) → KHÔNG ghi thêm chữ "ha"/"hectare"/"Diện tích"/"Acreage" ở phía sau, chỉ ghi con số (ví dụ: "0.3", "0.5", "1.3", "2", "5"). CHỈ ghi kèm đơn vị tiếng Việt chuẩn nếu ghi đơn vị KHÁC "ha" (ví dụ: "10 công", "5.000 m²", "3 mẫu", "200 gốc", "50 cây"). NẾU ô diện tích trên App hiện chữ mờ mặc định "0000.00" (chưa nhập) thì BẮT BUỘC để "" (TUYỆT ĐỐI KHÔNG ghi "0").
    - "do_tin_cay": "cao" hoặc "thap" ("thap" nếu họ tên, địa chỉ, cây trồng hoặc diện tích bị mờ/viết ngoáy khó đọc).
 
-2. QUY TẮC KÝ HIỆU LẶP LẠI (CỰC KỲ QUAN TRỌNG):
-   - Khi trên ảnh bất kỳ ô nào (Ấp, Xã, Huyện, Tỉnh, Cây trồng, Diện tích) có **2 dấu gạch ngang nhỏ** ("--", "- -", "=", "—"), **dấu nháy kép** ("\\"", "”", "〃", "''") hoặc chữ **"nt"**, **"n.t"**, **"n/t"**, **"như trên"** → nghĩa là **TRÙNG VỚI GIÁ TRỊ CỦA DÒNG NGAY PHÍA TRÊN**.
+2. QUY TẮC KÝ HIỆU LẶP LẠI CHO BẢNG DANH SÁCH (CỰC KỲ QUAN TRỌNG):
+   - Khi trên ảnh bảng danh sách bất kỳ ô nào (Ấp, Xã, Huyện, Tỉnh, Cây trồng, Diện tích) có **2 dấu gạch ngang nhỏ** ("--", "- -", "=", "—"), **dấu nháy kép** ("\\"", "”", "〃", "''") hoặc chữ **"nt"**, **"n.t"**, **"n/t"**, **"như trên"** → nghĩa là **TRÙNG VỚI GIÁ TRỊ CỦA DÒNG NGAY PHÍA TRÊN**.
    - TUYỆT ĐỐI KHÔNG xuất ra "--", "- -", "\\"", "〃", "nt" trong JSON; PHẢI tự sao chép đầy đủ giá trị tương ứng của dòng phía trên vào đúng trường đó!
    - Nếu tiêu đề đầu trang hoặc tiêu đề nhóm có ghi chung Xã / Huyện / Tỉnh (ví dụ: "Danh sách nông dân xã Tân Hưng, huyện Tân Hưng, tỉnh Long An") thì tự điền đầy đủ vào "xa", "huyen", "tinh" cho tất cả các dòng bên dưới.
 
 3. TÁCH CỘT TỪ DỮ LIỆU GỘP:
-   - Nếu trên giấy chỉ có 1 cột Địa chỉ viết liền (ví dụ: "Ấp Hưng Trung, Tân Hưng, Đồng Tháp"), hãy tự tách chính xác vào 4 trường riêng "ap", "xa", "huyen", "tinh". Cấp nào thực sự không có trên giấy và không có ở tiêu đề thì để "".
+   - Nếu chỉ có 1 dòng Địa chỉ viết liền (ví dụ: "Xã Bình Hàng Trung, Huyện Cao Lãnh, Tỉnh Đồng Tháp" hoặc "Tinh Dong Thap"), hãy tự tách chính xác vào 4 trường riêng "ap", "xa", "huyen", "tinh". Cấp nào thực sự không có trên ảnh thì để "".
    - Nếu Cây trồng và Diện tích viết chung 1 ô (ví dụ: "Lúa 2 ha", "SR 10 công"), hãy tách riêng "cay_trong": "Lúa", "dien_tich": "2" (bỏ "ha") hoặc "cay_trong": "Sầu riêng", "dien_tich": "10 công" (giữ đơn vị khác "ha").
 
-4. Bỏ qua dòng tiêu đề bảng và dòng trống hoàn toàn. Đọc đủ theo đúng thứ tự từ trên xuống dưới, không bỏ sót dòng cuối trang. Nếu không có danh sách nào, trả về [].`;
+4. TỰ ĐỘNG NHẬN DIỆN ẢNH HỒ SƠ MÀN HÌNH APP ĐIỆN THOẠI (1 NGƯỜI / ẢNH):
+   - Nếu ảnh là màn hình hồ sơ cá nhân trên App (ví dụ: "Thông Tin Của Tôi", "Thông Tin Cá Nhân", "My Profile", "Personal Information", "Về Syngenta" — cả Tiếng Việt và Tiếng Anh): trích xuất 1 đối tượng cho nông dân đó từ các mục "Họ & Tên"/"Full Name", "Số Điện Thoại"/"Mobile Number" (nhiều App cắt số 0 đầu và thêm gạch ngang như "797-721-394" → trả "797721394"), "Tổng Diện Tích Canh Tác"/"Total Farm Size" (bỏ qua nếu là "0000.00"), "Địa Chỉ Của Tôi"/"My Address".
+   - BỎ QUA hoàn toàn mọi nhiễu màn hình: giờ thanh trạng thái ("14:19", "06:55", "7:33"), % pin ("60%", "69%"), watermark máy ảnh ("Galaxy S24 Ultra", ngày tháng góc dưới), 4 nút chọn tuổi ("18 - 25", "26 - 35", "36 - 45", "46 - 99"), chữ nút ("Thay đổi", "Edit", "Ngôn ngữ", "Về Syngenta", "Trang chủ").
+
+5. Bỏ qua dòng tiêu đề bảng và dòng trống hoàn toàn. Đọc đủ theo đúng thứ tự từ trên xuống dưới, không bỏ sót dòng cuối trang. Nếu không có dữ liệu nông dân nào, trả về [].`;
 
       const state = {
         activeTab: 'scan',
@@ -2273,6 +2322,8 @@ QUY TẮC BẮT BUỘC:
         lastFileName: '',
         phonePrefixMode: '0',
         mergeMode: false,
+        stitchMode: false,
+        showCopySheets: false,
         mergeFolderOpen: false,
         mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
         exportHistory: [], // giữ tương thích tham chiếu (đồng bộ 10 đợt gần nhất từ masterBatches)
@@ -2304,6 +2355,8 @@ QUY TẮC BẮT BUỘC:
         pageSettings: document.getElementById('pageSettings'),
         mergeModeBox: document.getElementById('mergeModeBox'),
         chkMergeMode: document.getElementById('chkMergeMode'),
+        stitchModeBox: document.getElementById('stitchModeBox'),
+        chkStitchMode: document.getElementById('chkStitchMode'),
         mergeQueueBox: document.getElementById('mergeQueueBox'),
         btnToggleMergeFolder: document.getElementById('btnToggleMergeFolder'),
         mergeCountBadge: document.getElementById('mergeCountBadge'),
@@ -2342,6 +2395,7 @@ QUY TẮC BẮT BUỘC:
         resultBanner: document.getElementById('resultBanner'),
         resultTitle: document.getElementById('resultTitle'),
         resultDetail: document.getElementById('resultDetail'),
+        resultActions: document.getElementById('resultActions'),
         btnDownloadAgain: document.getElementById('btnDownloadAgain'),
         btnCopyTsv: document.getElementById('btnCopyTsv'),
         masterFolderBox: document.getElementById('masterFolderBox'),
@@ -2422,6 +2476,7 @@ QUY TẮC BẮT BUỘC:
         chkNormalizeCrops: document.getElementById('chkNormalizeCrops'),
         chkExportNewAddr: document.getElementById('chkExportNewAddr'),
         chkIncludeNoteCol: document.getElementById('chkIncludeNoteCol'),
+        chkShowCopySheets: document.getElementById('chkShowCopySheets'),
         imageModal: document.getElementById('imageModal'),
         modalImageTitle: document.getElementById('modalImageTitle'),
         modalImagePreview: document.getElementById('modalImagePreview'),
@@ -3751,23 +3806,44 @@ QUY TẮC BẮT BUỘC:
         }));
       }
 
-      /** Tạo Prompt OCR thực tế (gắn thêm gợi ý Địa bàn mặc định nếu người dùng đang bật để AI đọc nhanh & chuẩn hơn) */
-      function buildActiveOcrPrompt() {
+      /** Tạo Prompt OCR thực tế (gắn thêm gợi ý Địa bàn mặc định & hướng dẫn ảnh ghép lưới nếu đang bật) */
+      function buildActiveOcrPrompt(options = {}) {
+        const parts = [OCR_SYSTEM_PROMPT];
+        const stitchedCount = Number(options?.stitchedCount || 0);
+        if (stitchedCount > 1) {
+          parts.push(
+            `ẢNH GHÉP LƯỚI ${stitchedCount} Ô ĐỘC LẬP: Ảnh này ghép ${stitchedCount} ảnh hồ sơ riêng biệt có đánh số góc [1] đến [${stitchedCount}] ngăn cách bằng đường viền. Hãy trích xuất ĐỘC LẬP từng ô theo đúng thứ tự từ [1] đến [${stitchedCount}] (mỗi ô là 1 người/1 nguồn riêng biệt — TUYỆT ĐỐI KHÔNG trộn họ tên, SĐT, địa chỉ hay diện tích giữa các ô khác nhau và KHÔNG dùng ký hiệu lặp giữa 2 ô khác nhau).`
+          );
+        }
         const loc = getDefaultLocationConfig();
-        if (!loc.enabled) return OCR_SYSTEM_PROMPT;
-        const hints = [];
-        if (loc.ap) hints.push(`Ấp "${loc.ap}"`);
-        if (loc.xa) hints.push(`Xã "${loc.xa}"`);
-        if (loc.huyen) hints.push(`Huyện "${loc.huyen}"`);
-        if (loc.tinh) hints.push(`Tỉnh "${loc.tinh}"`);
-        if (!hints.length) return OCR_SYSTEM_PROMPT;
-        return `${OCR_SYSTEM_PROMPT}\n\nGỢI Ý ĐỊA BÀN ĐANG THU THẬP: ${hints.join(', ')}. Nếu trên ảnh không ghi rõ các cấp này thì để "" (hệ thống sẽ tự điền mặc định), còn nếu trên ảnh ghi địa bàn khác thì đọc đúng theo ảnh.`;
+        if (loc.enabled) {
+          const hints = [];
+          if (loc.ap) hints.push(`Ấp "${loc.ap}"`);
+          if (loc.xa) hints.push(`Xã "${loc.xa}"`);
+          if (loc.huyen) hints.push(`Huyện "${loc.huyen}"`);
+          if (loc.tinh) hints.push(`Tỉnh "${loc.tinh}"`);
+          if (hints.length) {
+            parts.push(
+              `GỢI Ý ĐỊA BÀN ĐANG THU THẬP: ${hints.join(', ')}. Nếu trên ảnh không ghi rõ các cấp này thì để "" (hệ thống sẽ tự điền mặc định), còn nếu trên ảnh ghi địa bàn khác thì đọc đúng theo ảnh.`
+            );
+          }
+        }
+        return parts.join('\n\n');
       }
 
-      /** Chuẩn hóa cột Diện tích: mặc định đơn vị là "ha" (kể cả tiếng Anh "hectare/hectares") nên bỏ chữ "ha" phía sau; chuẩn hóa đơn vị tiếng Anh khác (sqm -> m², trees -> cây) */
+      /** Chuẩn hóa cột Diện tích: bỏ placeholder 0000.00 / Diện tích / Acreage của App; mặc định đơn vị là "ha" nên bỏ chữ "ha" phía sau; chuẩn hóa đơn vị tiếng Anh khác (sqm -> m², trees -> cây) */
       function normalizeAreaValue(rawArea) {
         let s = String(rawArea ?? '').replace(/\s+/g, ' ').trim();
         if (!s || isDittoMarker(s)) return s;
+        // Bỏ giá trị placeholder chưa nhập trên App (vd: "0000.00", "0000,00", "0000.00 Acreage", "0000.00 Diện tích")
+        if (/^(?:0{2,}(?:[.,]0+)?|0+[.,]0{2,})\s*(?:ha\.?|hecta|héc[\s-]?ta|hectares?|acreage|diện\s*tích|dien\s*tich)?$/i.test(s)) {
+          return '';
+        }
+        if (/^(?:acreage|diện\s*tích|dien\s*tich)$/i.test(s)) {
+          return '';
+        }
+        // Bỏ nhãn dropdown bị đọc dính sau con số hợp lệ (vd: "0.5 Diện tích", "1.3 Acreage")
+        s = s.replace(/(\d+(?:[.,]\d+)*)\s*(?:acreage|diện\s*tích|dien\s*tich)(?=$|[\s,.;:()\/-])/gi, '$1');
         // Bỏ hậu tố "ha" / "hecta" / "héc-ta" / "hectare(s)" sau con số
         s = s.replace(/(\d+(?:[.,]\d+)*)\s*(?:héc[\s-]?ta|hec[\s-]?ta|hectares?|hecta|ha\.?)(?=$|[\s,.;:()\/-])/gi, '$1');
         // Chuẩn hóa đơn vị tiếng Anh phổ biến khác sang tiếng Việt
@@ -4186,7 +4262,7 @@ QUY TẮC BẮT BUỘC:
       function buildMasterBackupPayload() {
         return {
           app: 'AgriSheet AI',
-          version: '4.5',
+          version: '4.6',
           exportedAt: new Date().toISOString(),
           batchCount: state.masterBatches.length,
           batches: state.masterBatches,
@@ -4622,11 +4698,16 @@ QUY TẮC BẮT BUỘC:
                       <span class="master-status-pill ${isVerified ? 'verified' : 'pending'}">${isVerified ? 'Đã đối chiếu' : 'Chưa đối chiếu'}</span>
                       <button type="button" class="history-item-del" data-del-master="${escapeHtml(batch.batchId)}" aria-label="Xóa đợt khỏi kho">✕</button>
                     </div>
-                    <div class="batch-actions-3">
-                      <button type="button" class="btn btn-outline btn-xs" data-dl-master="${escapeHtml(batch.batchId)}">Tải lại .xlsx</button>
-                      <button type="button" class="btn btn-outline btn-xs" data-copy-master="${escapeHtml(batch.batchId)}">Sao chép Sheets</button>
-                      <button type="button" class="btn btn-backup btn-xs btn-import-full" data-import-master="${escapeHtml(batch.batchId)}">Nhập .xlsx đã sửa (đổi sang Đã đối chiếu)</button>
-                    </div>
+                    ${state.showCopySheets
+                      ? `<div class="batch-actions-3">
+                          <button type="button" class="btn btn-outline btn-xs" data-dl-master="${escapeHtml(batch.batchId)}">Tải lại .xlsx</button>
+                          <button type="button" class="btn btn-outline btn-xs" data-copy-master="${escapeHtml(batch.batchId)}">Sao chép Sheets</button>
+                          <button type="button" class="btn btn-backup btn-xs btn-import-full" data-import-master="${escapeHtml(batch.batchId)}">Nhập .xlsx đã sửa (đổi sang Đã đối chiếu)</button>
+                        </div>`
+                      : `<div class="batch-actions-2">
+                          <button type="button" class="btn btn-outline btn-xs" data-dl-master="${escapeHtml(batch.batchId)}">Tải lại .xlsx</button>
+                          <button type="button" class="btn btn-backup btn-xs" data-import-master="${escapeHtml(batch.batchId)}">Nhập .xlsx đã sửa</button>
+                        </div>`}
                   </div>`;
               })
               .join('');
@@ -4721,6 +4802,7 @@ QUY TẮC BẮT BUỘC:
         const newAddrOn = Boolean(el.chkExportNewAddr?.checked);
         const skipNoPhone = Boolean(el.chkSkipNoPhone?.checked);
         const normCrops = el.chkNormalizeCrops ? Boolean(el.chkNormalizeCrops.checked) : true;
+        const showCopy = Boolean(state.showCopySheets);
 
         if (el.folderExcelBadge) {
           el.folderExcelBadge.className = `modern-folder-pill ${newAddrOn ? 'state-on' : 'state-off'}`;
@@ -4730,6 +4812,7 @@ QUY TẮC BẮT BUỘC:
           const bits = [`Tiền tố ${prefix}`];
           if (skipNoPhone) bits.push('Bỏ trống SĐT');
           if (normCrops) bits.push('Chuẩn hóa cây');
+          if (showCopy) bits.push('Hiện Copy Sheets');
           el.folderExcelSub.textContent = bits.join(' · ');
         }
       }
@@ -4743,6 +4826,30 @@ QUY TẮC BẮT BUỘC:
         }
         updateMergeQueueUI();
         updateActionButtons();
+      }
+
+      function setStitchMode(enabled, save = true) {
+        state.stitchMode = Boolean(enabled);
+        if (el.chkStitchMode) el.chkStitchMode.checked = state.stitchMode;
+        if (el.stitchModeBox) el.stitchModeBox.classList.toggle('active', state.stitchMode);
+        if (save) {
+          try { localStorage.setItem(STORAGE_KEYS.STITCH_MODE, state.stitchMode ? '1' : '0'); } catch {}
+        }
+        updateActionButtons();
+      }
+
+      function setShowCopySheets(enabled, save = true) {
+        state.showCopySheets = Boolean(enabled);
+        if (el.chkShowCopySheets) el.chkShowCopySheets.checked = state.showCopySheets;
+        if (el.btnCopyTsv) el.btnCopyTsv.classList.toggle('hidden', !state.showCopySheets);
+        if (el.resultActions) el.resultActions.classList.toggle('single-col', !state.showCopySheets);
+        if (el.btnCopyMergedTsv) el.btnCopyMergedTsv.classList.toggle('hidden', !state.showCopySheets);
+        if (save) {
+          try { localStorage.setItem(STORAGE_KEYS.SHOW_COPY_SHEETS, state.showCopySheets ? '1' : '0'); } catch {}
+        }
+        updateExcelFolderSummary();
+        updateMergeQueueUI();
+        updateMasterFolderUI();
       }
 
       function setMergeFolderOpen(open) {
@@ -4811,6 +4918,7 @@ QUY TẮC BẮT BUỘC:
           el.btnExportMergedExcel.disabled = rows.length === 0;
         }
         if (el.btnCopyMergedTsv) {
+          el.btnCopyMergedTsv.classList.toggle('hidden', !state.showCopySheets);
           el.btnCopyMergedTsv.textContent = `Sao chép Sheets (gộp ${rows.length} dòng)`;
           el.btnCopyMergedTsv.disabled = rows.length === 0;
         }
@@ -4983,24 +5091,29 @@ QUY TẮC BẮT BUỘC:
         const hasImages = state.images.length > 0;
         const doneCount = state.images.filter((im) => im.status === 'done' && Array.isArray(im.extractedRows)).length;
         const remainingCount = state.images.length - doneCount;
+        const stitchNote = (count) => {
+          if (!state.stitchMode || count < 2) return '';
+          const calls = computeBalancedStitchSizes(count, MAX_STITCH_PER_CALL).length;
+          return ` · ghép ${calls} lượt`;
+        };
 
         el.btnExtractAndExport.disabled = !hasImages || state.isExtracting;
         if (state.isExtracting) {
           el.extractBtnLabel.textContent = state.mergeMode ? 'Đang quét đợt mới...' : 'Đang trích xuất...';
         } else if (state.mergeMode) {
           if (hasImages && doneCount > 0 && remainingCount > 0) {
-            el.extractBtnLabel.textContent = `Tiếp tục quét đợt này (còn ${remainingCount}/${state.images.length} ảnh)`;
+            el.extractBtnLabel.textContent = `Tiếp tục quét đợt này (còn ${remainingCount}/${state.images.length} ảnh${stitchNote(remainingCount)})`;
           } else if (hasImages) {
-            el.extractBtnLabel.textContent = `Quét & Thêm vào danh sách gộp (${state.images.length} ảnh)`;
+            el.extractBtnLabel.textContent = `Quét & Thêm vào danh sách gộp (${state.images.length} ảnh${stitchNote(state.images.length)})`;
           } else {
             el.extractBtnLabel.textContent = 'Chọn ảnh cho đợt tiếp theo';
           }
         } else if (hasImages && doneCount > 0 && remainingCount > 0) {
-          el.extractBtnLabel.textContent = `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh)`;
+          el.extractBtnLabel.textContent = `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh${stitchNote(remainingCount)})`;
         } else if (hasImages && doneCount === state.images.length) {
-          el.extractBtnLabel.textContent = `Quét lại & Tải Excel (${state.images.length} ảnh)`;
+          el.extractBtnLabel.textContent = `Quét lại & Tải Excel (${state.images.length} ảnh${stitchNote(state.images.length)})`;
         } else if (hasImages) {
-          el.extractBtnLabel.textContent = `Trích xuất & Tải Excel (${state.images.length} ảnh)`;
+          el.extractBtnLabel.textContent = `Trích xuất & Tải Excel (${state.images.length} ảnh${stitchNote(state.images.length)})`;
         } else {
           el.extractBtnLabel.textContent = 'Trích xuất & Tải Excel';
         }
@@ -5147,44 +5260,186 @@ QUY TẮC BẮT BUỘC:
           .join('');
       }
 
-      function prepareImagePayload(file) {
+      function loadImageElement(file) {
         return new Promise((resolve, reject) => {
           const url = URL.createObjectURL(file);
           const img = new Image();
           img.onload = () => {
-            try {
-              URL.revokeObjectURL(url);
-              const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight));
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-              canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-              const ctx = canvas.getContext('2d');
-              ctx.imageSmoothingEnabled = true;
-              ctx.imageSmoothingQuality = 'high';
-              ctx.fillStyle = '#FFFFFF';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-              if ('filter' in ctx) ctx.filter = 'contrast(1.12) saturate(1.04)';
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              ctx.filter = 'none';
-
-              let dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-              let base64Data = dataUrl.split(',')[1];
-              // Đảm bảo luôn nhỏ hơn giới hạn 4MB base64 của Groq
-              if (base64Data.length > MAX_BASE64_BYTES_FOR_GROQ) {
-                dataUrl = canvas.toDataURL('image/jpeg', 0.74);
-                base64Data = dataUrl.split(',')[1];
-              }
-              resolve({ mimeType: 'image/jpeg', base64Data, dataUrl });
-            } catch (err) {
-              reject(new Error(`Lỗi xử lý ảnh "${file.name}": ${err.message}`));
-            }
+            URL.revokeObjectURL(url);
+            resolve(img);
           };
           img.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error(`Không mở được ảnh "${file.name}".`));
+            reject(new Error(`Không mở được ảnh "${file?.name || 'không rõ'}".`));
           };
           img.src = url;
         });
+      }
+
+      /** Tính kích thước các nhóm ghép cân bằng theo ước/ngưỡng trần an toàn (VD: max=4 -> 20:[4,4,4,4,4], 9:[3,3,3], 6:[3,3], 17:[4,4,3,3,3]) */
+      function computeBalancedStitchSizes(totalCount, maxPerGroup = MAX_STITCH_PER_CALL) {
+        const n = Math.max(0, Math.floor(Number(totalCount) || 0));
+        if (n === 0) return [];
+        const cap = Math.max(1, Math.floor(Number(maxPerGroup) || MAX_STITCH_PER_CALL));
+        if (n <= 1 || cap <= 1) return Array.from({ length: n }, () => 1);
+        const numGroups = Math.ceil(n / cap);
+        const base = Math.floor(n / numGroups);
+        const rem = n % numGroups;
+        const sizes = [];
+        for (let i = 0; i < numGroups; i++) {
+          sizes.push(i < rem ? base + 1 : base);
+        }
+        return sizes;
+      }
+
+      /** Chia mảng chỉ số ảnh chưa xong thành các nhóm ghép cân bằng (hoặc từng ảnh lẻ nếu tắt stitchMode) */
+      function computeBalancedStitchGroups(indices, stitchEnabled = false, maxPerGroup = MAX_STITCH_PER_CALL) {
+        const list = Array.isArray(indices) ? indices : [];
+        if (!list.length) return [];
+        if (!stitchEnabled || list.length <= 1) {
+          return list.map((idx) => [idx]);
+        }
+        const sizes = computeBalancedStitchSizes(list.length, maxPerGroup);
+        const groups = [];
+        let cursor = 0;
+        for (const sz of sizes) {
+          groups.push(list.slice(cursor, cursor + sz));
+          cursor += sz;
+        }
+        return groups;
+      }
+
+      function prepareImagePayload(file) {
+        return loadImageElement(file).then((img) => {
+          try {
+            const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if ('filter' in ctx) ctx.filter = 'contrast(1.12) saturate(1.04)';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            ctx.filter = 'none';
+
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            let base64Data = dataUrl.split(',')[1];
+            // Đảm bảo luôn nhỏ hơn giới hạn 4MB base64 của Groq
+            if (base64Data.length > MAX_BASE64_BYTES_FOR_GROQ) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.74);
+              base64Data = dataUrl.split(',')[1];
+            }
+            return { mimeType: 'image/jpeg', base64Data, dataUrl };
+          } catch (err) {
+            throw new Error(`Lỗi xử lý ảnh "${file.name}": ${err.message}`);
+          }
+        });
+      }
+
+      /** Ghép 2–4 ảnh hồ sơ thành 1 ảnh lưới có viền & thanh tiêu đề [1]..[n] riêng (không che chữ trên ảnh) */
+      async function prepareStitchedCollagePayload(files) {
+        if (!Array.isArray(files) || files.length === 0) {
+          throw new Error('Không có ảnh để ghép.');
+        }
+        if (files.length === 1) {
+          return prepareImagePayload(files[0]);
+        }
+        const imgs = await Promise.all(files.map((f) => loadImageElement(f)));
+        const n = imgs.length;
+        const portraitCount = imgs.filter((im) => im.naturalHeight >= im.naturalWidth).length;
+        let cols = 2;
+        let rows = 1;
+        if (n === 2) {
+          cols = 2;
+          rows = 1;
+        } else if (n === 3) {
+          cols = portraitCount >= 2 ? 3 : 2;
+          rows = portraitCount >= 2 ? 1 : 2;
+        } else {
+          cols = 2;
+          rows = Math.ceil(n / 2);
+        }
+
+        const pad = 16;
+        const gap = 16;
+        const headerH = 38;
+        const maxCellW = Math.floor((MAX_STITCH_CANVAS_SIDE - pad * 2 - gap * (cols - 1)) / cols);
+        const maxCellH = Math.floor((MAX_STITCH_CANVAS_SIDE - pad * 2 - gap * (rows - 1)) / rows);
+
+        // Xác định kích thước khung ảnh tối ưu theo tỷ lệ thực tế từng ảnh (giữ sắc nét tối đa trong ngưỡng 2400px)
+        let innerW = 0;
+        let innerH = 0;
+        imgs.forEach((im) => {
+          const availH = Math.max(200, maxCellH - headerH - 8);
+          const sc = Math.min(1, maxCellW / Math.max(1, im.naturalWidth), availH / Math.max(1, im.naturalHeight));
+          innerW = Math.max(innerW, Math.round(im.naturalWidth * sc));
+          innerH = Math.max(innerH, Math.round(im.naturalHeight * sc));
+        });
+        const cellW = Math.max(240, Math.min(maxCellW, innerW + 8));
+        const cellH = Math.max(280, Math.min(maxCellH, innerH + headerH + 8));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = pad * 2 + cols * cellW + (cols - 1) * gap;
+        canvas.height = pad * 2 + rows * cellH + (rows - 1) * gap;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        imgs.forEach((im, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          const x = pad + c * (cellW + gap);
+          const y = pad + r * (cellH + gap);
+
+          // Khung nền trắng + thanh nhãn [1]..[n] ở trên cùng không che nội dung ảnh
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x, y, cellW, cellH);
+
+          ctx.fillStyle = '#EFF6FF';
+          ctx.fillRect(x, y, cellW, headerH);
+          ctx.fillStyle = '#1D4ED8';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`[${idx + 1}] Hồ sơ #${idx + 1}`, x + 12, y + headerH / 2);
+
+          const drawBoxX = x + 4;
+          const drawBoxY = y + headerH + 4;
+          const drawBoxW = cellW - 8;
+          const drawBoxH = cellH - headerH - 8;
+          const sc = Math.min(drawBoxW / Math.max(1, im.naturalWidth), drawBoxH / Math.max(1, im.naturalHeight));
+          const dw = Math.max(1, Math.round(im.naturalWidth * sc));
+          const dh = Math.max(1, Math.round(im.naturalHeight * sc));
+          const dx = drawBoxX + Math.floor((drawBoxW - dw) / 2);
+          const dy = drawBoxY + Math.floor((drawBoxH - dh) / 2);
+
+          if ('filter' in ctx) ctx.filter = 'contrast(1.1) saturate(1.03)';
+          ctx.drawImage(im, dx, dy, dw, dh);
+          ctx.filter = 'none';
+
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
+        });
+
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        let base64Data = dataUrl.split(',')[1];
+        if (base64Data.length > MAX_BASE64_BYTES_FOR_GROQ) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.76);
+          base64Data = dataUrl.split(',')[1];
+        }
+        return {
+          mimeType: 'image/jpeg',
+          base64Data,
+          dataUrl,
+          stitchedCount: n,
+          width: canvas.width,
+          height: canvas.height,
+        };
       }
 
       /* =====================================================================
@@ -6139,7 +6394,8 @@ QUY TẮC BẮT BUỘC:
         }
 
         const isMergeTask = Boolean(state.mergeMode);
-        const activePrompt = buildActiveOcrPrompt();
+        const isStitchTask = Boolean(state.stitchMode);
+        const singlePrompt = buildActiveOcrPrompt();
 
         const total = state.images.length;
         const allAlreadyDone = state.images.every((im) => im.status === 'done' && Array.isArray(im.extractedRows));
@@ -6162,6 +6418,7 @@ QUY TẮC BẮT BUỘC:
         const perImageResults = new Array(total).fill(null);
         const imagePayloads = new Array(total).fill(null);
         const usedProviders = [];
+        const pendingIndices = [];
         let completed = 0;
 
         state.images.forEach((im, idx) => {
@@ -6170,9 +6427,13 @@ QUY TẮC BẮT BUỘC:
             imagePayloads[idx] = im.cachedPayload || null;
             if (im.usedProvider) usedProviders.push(im.usedProvider);
             completed++;
+          } else {
+            pendingIndices.push(idx);
           }
         });
 
+        const pendingGroups = computeBalancedStitchGroups(pendingIndices, isStitchTask, MAX_STITCH_PER_CALL);
+        const usingStitchedGroups = isStitchTask && pendingGroups.some((g) => g.length > 1);
         const isResuming = completed > 0 && completed < total;
 
         state.isExtracting = true;
@@ -6189,56 +6450,79 @@ QUY TẮC BẮT BUỘC:
         el.progressBarFill.style.width = `${initPct}%`;
         el.progressText.textContent = isResuming
           ? `Đang quét tiếp (${completed}/${total} ảnh đã xong)...`
-          : (isMergeTask ? `Đang quét đợt mới (${total} ảnh)...` : `Đang đọc ${total} ảnh...`);
+          : usingStitchedGroups
+            ? `Đang ghép ${pendingIndices.length} ảnh thành ${pendingGroups.length} lượt quét...`
+            : (isMergeTask ? `Đang quét đợt mới (${total} ảnh)...` : `Đang đọc ${total} ảnh...`);
         el.progressSubtext.textContent = isResuming
           ? `Đã giữ nguyên kết quả ${completed} ảnh trước đó — đang chạy tiếp các ảnh còn lại...`
-          : 'Đang khởi chạy chuỗi AI...';
+          : usingStitchedGroups
+            ? `Chế độ ghép lưới tiết kiệm AI (${pendingGroups.map((g) => g.length).join(' + ')} ảnh/lượt)...`
+            : 'Đang khởi chạy chuỗi AI...';
 
         await acquireWakeLock();
 
         const skippedSlots = new Set(); // Nhớ các model/key đã hết lượt trong phiên để ảnh sau bỏ qua ngay
         const errors = [];
         const warnings = [];
-        let nextIndex = 0;
+        let nextGroupIdx = 0;
 
         async function worker() {
           while (!state.cancelRequested) {
-            const idx = nextIndex++;
-            if (idx >= total) break;
-            const imgObj = state.images[idx];
-            // Bỏ qua ảnh đã quét xong ở lượt trước (nối tiếp không tốn lại token)
-            if (imgObj.status === 'done' && Array.isArray(imgObj.extractedRows)) continue;
+            const gIdx = nextGroupIdx++;
+            if (gIdx >= pendingGroups.length) break;
+            const group = pendingGroups[gIdx];
+            const isStitched = group.length > 1;
+            const firstIdx = group[0];
+            const lastIdx = group[group.length - 1];
+            const groupLabel = isStitched
+              ? `Nhóm ${gIdx + 1}/${pendingGroups.length} (ảnh #${firstIdx + 1}–#${lastIdx + 1})`
+              : `Ảnh #${firstIdx + 1}`;
 
-            imgObj.status = 'processing';
+            group.forEach((idx) => { state.images[idx].status = 'processing'; });
             renderThumbnails();
-            el.progressText.textContent = `Đang đọc ảnh #${idx + 1}/${total}...`;
+            el.progressText.textContent = isStitched
+              ? `Đang quét nhóm ${gIdx + 1}/${pendingGroups.length} (ghép ảnh #${firstIdx + 1}–#${lastIdx + 1})...`
+              : `Đang đọc ảnh #${firstIdx + 1}/${total}...`;
 
             try {
-              const payload = imgObj.cachedPayload || (await prepareImagePayload(imgObj.file));
+              let payload;
+              if (isStitched) {
+                payload = await prepareStitchedCollagePayload(group.map((idx) => state.images[idx].file));
+              } else {
+                const imgObj = state.images[firstIdx];
+                payload = imgObj.cachedPayload || (await prepareImagePayload(imgObj.file));
+                imgObj.cachedPayload = payload;
+                imagePayloads[firstIdx] = payload;
+              }
               if (state.cancelRequested) {
-                imgObj.status = 'pending';
+                group.forEach((idx) => { state.images[idx].status = 'pending'; });
                 break;
               }
-              imgObj.cachedPayload = payload;
-              imagePayloads[idx] = payload;
+
+              const promptForCall = isStitched
+                ? buildActiveOcrPrompt({ stitchedCount: group.length })
+                : singlePrompt;
 
               const result = await callMultiAIWithFailover(
                 chain,
                 payload,
                 state.abortController.signal,
                 skippedSlots,
-                (msg) => { el.progressSubtext.textContent = `Ảnh #${idx + 1}: ${msg}`; },
-                { prompt: activePrompt }
+                (msg) => { el.progressSubtext.textContent = `${groupLabel}: ${msg}`; },
+                { prompt: promptForCall }
               );
 
               usedProviders.push(result.providerLabel);
-              const rowsForImage = normalizeAndResolveRows(result.items, idx);
-              perImageResults[idx] = rowsForImage;
-              imgObj.extractedRows = rowsForImage;
-              imgObj.usedProvider = result.providerLabel || '';
-              imgObj.status = 'done';
+              const rowsForGroup = normalizeAndResolveRows(result.items, firstIdx);
+              group.forEach((idx, pos) => {
+                const assignedRows = pos === 0 ? rowsForGroup : [];
+                perImageResults[idx] = assignedRows;
+                state.images[idx].extractedRows = assignedRows;
+                state.images[idx].usedProvider = result.providerLabel || '';
+                state.images[idx].status = 'done';
+              });
 
-              // Khi chạy chế độ thường: lưu tiến độ ngay sau từng ảnh để lỡ chuyển app / rớt mạng không mất dữ liệu
+              // Khi chạy chế độ thường: lưu tiến độ ngay sau từng lượt để lỡ chuyển app / rớt mạng không mất dữ liệu
               if (!isMergeTask) {
                 const partialMerged = applyDefaultLocation(mergePerImageResults(perImageResults));
                 if (partialMerged.length > 0) {
@@ -6249,16 +6533,16 @@ QUY TẮC BẮT BUỘC:
               }
 
               if (result.truncated) {
-                warnings.push(`Ảnh #${idx + 1} quá dài, có thể thiếu vài dòng cuối (nên chụp chia đôi trang).`);
+                warnings.push(`${groupLabel} quá dài, có thể thiếu vài dòng cuối.`);
               }
-              completed++;
+              completed += group.length;
             } catch (err) {
               if (err.name === 'AbortError' || state.cancelRequested) {
-                imgObj.status = 'pending';
+                group.forEach((idx) => { state.images[idx].status = 'pending'; });
                 break;
               }
-              imgObj.status = 'error';
-              errors.push(`Ảnh #${idx + 1}:\n${err.message}`);
+              group.forEach((idx) => { state.images[idx].status = 'error'; });
+              errors.push(`${groupLabel}:\n${err.message}`);
             }
 
             const pct = Math.round((completed / total) * 100);
@@ -6270,7 +6554,9 @@ QUY TẮC BẮT BUỘC:
         }
 
         try {
-          await Promise.all(Array.from({ length: Math.min(CONCURRENCY_LIMIT, total) }, () => worker()));
+          await Promise.all(
+            Array.from({ length: Math.min(CONCURRENCY_LIMIT, Math.max(1, pendingGroups.length)) }, () => worker())
+          );
 
           const batchRows = applyDefaultLocation(mergePerImageResults(perImageResults));
           const remainingCount = state.images.filter((im) => im.status !== 'done' || !Array.isArray(im.extractedRows)).length;
@@ -6411,6 +6697,17 @@ QUY TẮC BẮT BUỘC:
           setMergeMode(el.chkMergeMode.checked, true);
           if (state.mergeMode) {
             showToast('Đã bật Gộp nhiều đợt — quét cộng dồn xong hãy mở thư mục "Danh sách gộp hiện tại" để xuất 1 file Excel gộp!', 'info');
+          }
+        });
+      }
+
+      if (el.chkStitchMode) {
+        el.chkStitchMode.addEventListener('change', () => {
+          setStitchMode(el.chkStitchMode.checked, true);
+          if (state.stitchMode) {
+            showToast('Đã bật Ghép ảnh hồ sơ (tối đa 4 ảnh/lượt) — khuyên dùng cho ảnh chụp màn hình App!', 'info');
+          } else {
+            showToast('Đã tắt Ghép ảnh — quét từng trang riêng biệt để giữ độ nét tối đa cho chữ viết tay.', 'info');
           }
         });
       }
@@ -6915,6 +7212,17 @@ QUY TẮC BẮT BUỘC:
         updateMasterFolderUI();
         if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
       });
+      if (el.chkShowCopySheets) {
+        el.chkShowCopySheets.addEventListener('change', () => {
+          setShowCopySheets(el.chkShowCopySheets.checked, true);
+          showToast(
+            state.showCopySheets
+              ? 'Đã hiện các nút "Sao chép Sheets" (tiện dán nhanh trên máy tính).'
+              : 'Đã ẩn nút "Sao chép Sheets" để giao diện điện thoại gọn nhất.',
+            'info'
+          );
+        });
+      }
 
       const closeModal = () => {
         el.imageModal.classList.add('hidden');
@@ -7016,11 +7324,19 @@ QUY TẮC BẮT BUỘC:
           const savedMergeMode = localStorage.getItem(STORAGE_KEYS.MERGE_MODE);
           setMergeMode(savedMergeMode === '1', false);
 
+          const savedStitchMode = localStorage.getItem(STORAGE_KEYS.STITCH_MODE);
+          setStitchMode(savedStitchMode === '1', false);
+
+          const savedShowCopySheets = localStorage.getItem(STORAGE_KEYS.SHOW_COPY_SHEETS);
+          setShowCopySheets(savedShowCopySheets === '1', false);
+
           state.lastRows = loadLastRows();
           state.lastFileName = localStorage.getItem(STORAGE_KEYS.LAST_FILENAME) || '';
         } catch {
           setPhonePrefixMode('0', false);
           setMergeMode(false, false);
+          setStitchMode(false, false);
+          setShowCopySheets(false, false);
         }
 
         const hasAnyKey = keys.gemini.length > 0 || Boolean(keys.groq) || Boolean(keys.openrouter);
@@ -7051,6 +7367,7 @@ QUY TẮC BẮT BUỘC:
       window.__AgriSheetAI = {
         state,
         MAX_IMAGES_PER_BATCH,
+        MAX_STITCH_PER_CALL,
         MAX_EXPORT_HISTORY,
         MAX_RECENT_DISPLAY,
         NQ1663_UNITS,
@@ -7063,8 +7380,13 @@ QUY TẮC BẮT BUỘC:
         setProviderStatus,
         setActiveTab,
         setMergeMode,
+        setStitchMode,
+        setShowCopySheets,
         setMergeFolderOpen,
         setSettingsFolderOpen,
+        computeBalancedStitchSizes,
+        computeBalancedStitchGroups,
+        prepareStitchedCollagePayload,
         setHistoryFolderOpen,
         setMasterFolderOpen,
         setMasterFilter,
