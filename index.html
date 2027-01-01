@@ -192,20 +192,40 @@
       gap: 14px;
     }
 
-    /* Vùng chọn ảnh */
+    /* Vùng chọn ảnh — chia đôi 2 nút ngang cân đối cho mobile */
     .drop-zone {
       border: 2px dashed var(--primary-border);
       background: #F4FBF6;
       border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       transition: border-color 0.15s, background 0.15s;
     }
     .drop-zone.drop-active {
       border-color: var(--primary);
       background: var(--primary-soft);
+    }
+    .drop-zone .btn-upload-tile {
+      min-height: 68px;
+      padding: 10px 8px;
+      flex-direction: column;
+      gap: 5px;
+      border-radius: 12px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .drop-zone .btn-upload-main {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: block;
+    }
+    .drop-zone .btn-upload-sub {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+      display: block;
     }
 
     /* Nút bấm lớn dễ thao tác 1 tay */
@@ -1537,7 +1557,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge">v4.6</span>
+            <span class="version-badge">v4.7</span>
           </div>
           <p class="brand-sub">Số hóa danh sách nông dân</p>
         </div>
@@ -1577,26 +1597,32 @@
       <section class="card">
         <div class="card-body">
 
-          <!-- 1. Chọn ảnh / Chụp ảnh (tối đa 20 ảnh/đợt) -->
+          <!-- 1. Chọn ảnh / Chụp trực tiếp (chia đôi 2 nút ngang cân đối, tối đa 20 ảnh/đợt) -->
           <div id="dropZone" class="drop-zone">
             <input id="imageFileInput" type="file" accept="image/*" multiple class="hidden" />
             <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
-            <button id="btnPickImages" type="button" class="btn btn-primary">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button id="btnPickImages" type="button" class="btn btn-primary btn-upload-tile">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
                 <circle cx="9" cy="9" r="2" />
                 <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
               </svg>
-              <span>Chọn ảnh danh sách (tối đa 20)</span>
+              <span>
+                <span class="btn-upload-main">Chọn ảnh</span>
+                <span class="btn-upload-sub">Tối đa 20 ảnh</span>
+              </span>
             </button>
 
-            <button id="btnQuickCamera" type="button" class="btn btn-secondary">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button id="btnQuickCamera" type="button" class="btn btn-secondary btn-upload-tile">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
                 <circle cx="12" cy="13" r="3" />
               </svg>
-              <span>Chụp trực tiếp bằng camera</span>
+              <span>
+                <span class="btn-upload-main">Chụp trực tiếp</span>
+                <span class="btn-upload-sub">Mở camera ngay</span>
+              </span>
             </button>
           </div>
 
@@ -1609,50 +1635,13 @@
             <div id="thumbnailGrid" class="thumb-grid"></div>
           </div>
 
-          <!-- 2. Tùy chọn nhanh đầu số SĐT: (0) hoặc (84) -->
-          <div class="prefix-row">
-            <div>
-              <span class="prefix-label">Đầu số SĐT xuất ra</span>
-              <span id="prefixExample" class="prefix-sub">VD: 0912345678</span>
-            </div>
-            <div class="segmented" role="group" aria-label="Chọn mã đầu số điện thoại">
-              <button id="btnPrefix0" type="button" class="seg-btn active" data-prefix="0">Đầu 0</button>
-              <button id="btnPrefix84" type="button" class="seg-btn" data-prefix="84">Đầu 84</button>
-            </div>
-          </div>
-
-          <!-- 3. Khối 2 công tắc chính: Gộp nhiều đợt + Ghép ảnh hồ sơ (gọn 1 thẻ bo tròn) -->
-          <div class="scan-switches-card">
-            <label id="mergeModeBox" class="merge-mode-box">
-              <div style="min-width:0;flex:1;">
-                <span class="merge-mode-label">Gộp nhiều đợt vào 1 file Excel</span>
-                <span class="merge-mode-sub">Quét từng đợt ảnh cộng dồn, xong hết mới xuất 1 lần</span>
-              </div>
-              <span class="switch">
-                <input id="chkMergeMode" type="checkbox" />
-                <span class="switch-slider"></span>
-              </span>
-            </label>
-
-            <label id="stitchModeBox" class="merge-mode-box stitch-row">
-              <div style="min-width:0;flex:1;">
-                <span class="merge-mode-label">Ghép ảnh hồ sơ (tối đa 4 ảnh/lượt)</span>
-                <span class="merge-mode-sub">Dành cho ảnh chụp màn hình App — tiết kiệm tới 75% lượt gọi AI</span>
-              </div>
-              <span class="switch">
-                <input id="chkStitchMode" type="checkbox" />
-                <span class="switch-slider"></span>
-              </span>
-            </label>
-          </div>
-
           <!-- Chip nhắc Địa bàn mặc định đang bật (chạm để chuyển nhanh sang trang Cài đặt) -->
           <button id="activeDefaultsBar" type="button" class="defaults-chip hidden">
             <span id="activeDefaultsText">Mặc định đang bật</span>
             <span style="flex-shrink:0;text-decoration:underline;">Sửa</span>
           </button>
 
-          <!-- 4. Nút chính: Trích xuất & Tải Excel (hoặc Quét & Thêm vào danh sách gộp) -->
+          <!-- 2. Nút chính: Trích xuất & Tải Excel (hoặc Quét & Thêm vào danh sách gộp) -->
           <div class="action-row">
             <button id="btnExtractAndExport" type="button" disabled class="btn btn-dark">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1713,6 +1702,78 @@
             <button id="btnCloseError" type="button" class="error-close" aria-label="Đóng lỗi">✕</button>
           </div>
 
+        </div>
+      </section>
+
+      <!-- Thư mục Tùy chọn đầu số & quét nâng cao (thu gọn mặc định, hiện tóm tắt live ngay ngoài bìa) -->
+      <section id="scanOptionsFolderBox" class="modern-folder-card">
+        <button id="btnToggleScanOptions" type="button" class="modern-folder-trigger" aria-expanded="false" aria-controls="scanOptionsPanel">
+          <div class="modern-folder-left">
+            <span class="modern-folder-icon tone-green" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="4" y1="21" y2="14" />
+                <line x1="4" x2="4" y1="10" y2="3" />
+                <line x1="12" x2="12" y1="21" y2="12" />
+                <line x1="12" x2="12" y1="8" y2="3" />
+                <line x1="20" x2="20" y1="21" y2="16" />
+                <line x1="20" x2="20" y1="12" y2="3" />
+                <line x1="2" x2="6" y1="14" y2="14" />
+                <line x1="10" x2="14" y1="8" y2="8" />
+                <line x1="18" x2="22" y1="16" y2="16" />
+              </svg>
+            </span>
+            <div class="modern-folder-text">
+              <div class="modern-folder-title-row">
+                <span class="modern-folder-title">Tùy chọn đầu số &amp; quét nâng cao</span>
+                <span id="scanOptionsBadge" class="modern-folder-pill state-off">Đầu 0</span>
+              </div>
+              <p id="scanOptionsSub" class="modern-folder-sub">Gộp đợt: Tắt · Ghép 4 ảnh: Tắt</p>
+            </div>
+          </div>
+          <span class="modern-folder-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+
+        <div id="scanOptionsPanel" class="modern-folder-panel hidden">
+          <!-- Tùy chọn nhanh đầu số SĐT: (0) hoặc (84) -->
+          <div class="prefix-row">
+            <div>
+              <span class="prefix-label">Đầu số SĐT xuất ra</span>
+              <span id="prefixExample" class="prefix-sub">VD: 0912345678</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Chọn mã đầu số điện thoại">
+              <button id="btnPrefix0" type="button" class="seg-btn active" data-prefix="0">Đầu 0</button>
+              <button id="btnPrefix84" type="button" class="seg-btn" data-prefix="84">Đầu 84</button>
+            </div>
+          </div>
+
+          <!-- Khối 2 công tắc nâng cao: Gộp nhiều đợt + Ghép ảnh hồ sơ -->
+          <div class="scan-switches-card">
+            <label id="mergeModeBox" class="merge-mode-box">
+              <div style="min-width:0;flex:1;">
+                <span class="merge-mode-label">Gộp nhiều đợt vào 1 file Excel</span>
+                <span class="merge-mode-sub">Quét từng đợt ảnh cộng dồn, xong hết mới xuất 1 lần</span>
+              </div>
+              <span class="switch">
+                <input id="chkMergeMode" type="checkbox" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+
+            <label id="stitchModeBox" class="merge-mode-box stitch-row">
+              <div style="min-width:0;flex:1;">
+                <span class="merge-mode-label">Ghép ảnh hồ sơ (tối đa 4 ảnh/lượt)</span>
+                <span class="merge-mode-sub">Dành cho ảnh chụp màn hình App — tiết kiệm tới 75% lượt gọi AI</span>
+              </div>
+              <span class="switch">
+                <input id="chkStitchMode" type="checkbox" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+          </div>
         </div>
       </section>
 
@@ -2178,7 +2239,7 @@
     </div>
 
     <p class="footer-note">
-      AgriSheet AI v4.6 · Tự nhận diện viết tay &amp; hồ sơ App · Ghép lưới tiết kiệm AI · Kho tổng IndexedDB &amp; NQ 1663.
+      AgriSheet AI v4.7 · Quét siêu gọn 2 nút ngang · Thư mục tùy chọn nâng cao · Ghép lưới tiết kiệm AI &amp; NQ 1663.
     </p>
   </main>
 
@@ -2324,6 +2385,7 @@ QUY TẮC BẮT BUỘC:
         mergeMode: false,
         stitchMode: false,
         showCopySheets: false,
+        scanOptionsOpen: false,
         mergeFolderOpen: false,
         mergeQueue: [], // [{ id, batchNum, imageCount, rows, createdAt }]
         exportHistory: [], // giữ tương thích tham chiếu (đồng bộ 10 đợt gần nhất từ masterBatches)
@@ -2353,6 +2415,11 @@ QUY TẮC BẮT BUỘC:
         tabSettingsDot: document.getElementById('tabSettingsDot'),
         pageScan: document.getElementById('pageScan'),
         pageSettings: document.getElementById('pageSettings'),
+        scanOptionsFolderBox: document.getElementById('scanOptionsFolderBox'),
+        btnToggleScanOptions: document.getElementById('btnToggleScanOptions'),
+        scanOptionsBadge: document.getElementById('scanOptionsBadge'),
+        scanOptionsSub: document.getElementById('scanOptionsSub'),
+        scanOptionsPanel: document.getElementById('scanOptionsPanel'),
         mergeModeBox: document.getElementById('mergeModeBox'),
         chkMergeMode: document.getElementById('chkMergeMode'),
         stitchModeBox: document.getElementById('stitchModeBox'),
@@ -4262,7 +4329,7 @@ QUY TẮC BẮT BUỘC:
       function buildMasterBackupPayload() {
         return {
           app: 'AgriSheet AI',
-          version: '4.6',
+          version: '4.7',
           exportedAt: new Date().toISOString(),
           batchCount: state.masterBatches.length,
           batches: state.masterBatches,
@@ -4817,6 +4884,25 @@ QUY TẮC BẮT BUỘC:
         }
       }
 
+      function setScanOptionsFolderOpen(open) {
+        state.scanOptionsOpen = Boolean(open);
+        if (el.scanOptionsPanel) el.scanOptionsPanel.classList.toggle('hidden', !state.scanOptionsOpen);
+        if (el.btnToggleScanOptions) el.btnToggleScanOptions.setAttribute('aria-expanded', state.scanOptionsOpen ? 'true' : 'false');
+        if (el.scanOptionsFolderBox) el.scanOptionsFolderBox.classList.toggle('is-open', state.scanOptionsOpen);
+      }
+
+      function updateScanOptionsSummary() {
+        const prefixLabel = `Đầu ${state.phonePrefixMode}`;
+        const hasCustom = state.phonePrefixMode === '84' || state.mergeMode || state.stitchMode;
+        if (el.scanOptionsBadge) {
+          el.scanOptionsBadge.textContent = prefixLabel;
+          el.scanOptionsBadge.className = `modern-folder-pill ${hasCustom ? 'state-on' : 'state-off'}`;
+        }
+        if (el.scanOptionsSub) {
+          el.scanOptionsSub.textContent = `Gộp đợt: ${state.mergeMode ? 'Bật' : 'Tắt'} · Ghép 4 ảnh: ${state.stitchMode ? 'Bật' : 'Tắt'}`;
+        }
+      }
+
       function setMergeMode(enabled, save = true) {
         state.mergeMode = Boolean(enabled);
         if (el.chkMergeMode) el.chkMergeMode.checked = state.mergeMode;
@@ -4824,6 +4910,7 @@ QUY TẮC BẮT BUỘC:
         if (save) {
           try { localStorage.setItem(STORAGE_KEYS.MERGE_MODE, state.mergeMode ? '1' : '0'); } catch {}
         }
+        updateScanOptionsSummary();
         updateMergeQueueUI();
         updateActionButtons();
       }
@@ -4835,6 +4922,7 @@ QUY TẮC BẮT BUỘC:
         if (save) {
           try { localStorage.setItem(STORAGE_KEYS.STITCH_MODE, state.stitchMode ? '1' : '0'); } catch {}
         }
+        updateScanOptionsSummary();
         updateActionButtons();
       }
 
@@ -4932,6 +5020,7 @@ QUY TẮC BẮT BUỘC:
         if (save) {
           try { localStorage.setItem(STORAGE_KEYS.PHONE_PREFIX, state.phonePrefixMode); } catch {}
         }
+        updateScanOptionsSummary();
         updateMergeQueueUI();
         updateHistoryFolderUI();
         if (state.lastRows.length > 0 && !el.resultBanner.classList.contains('hidden')) updateResultBanner(false);
@@ -6689,6 +6778,12 @@ QUY TẮC BẮT BUỘC:
         }
       });
 
+      if (el.btnToggleScanOptions) {
+        el.btnToggleScanOptions.addEventListener('click', () => {
+          setScanOptionsFolderOpen(!state.scanOptionsOpen);
+        });
+      }
+
       el.btnPrefix0.addEventListener('click', () => setPhonePrefixMode('0'));
       el.btnPrefix84.addEventListener('click', () => setPhonePrefixMode('84'));
 
@@ -7347,6 +7442,8 @@ QUY TẮC BẮT BUỘC:
         setSettingsFolderOpen('ai', !hasAnyKey);
 
         setActiveTab('scan');
+        setScanOptionsFolderOpen(false);
+        updateScanOptionsSummary();
         updateSettingsUI();
         updateMergeQueueUI();
         updateMasterFolderUI();
@@ -7379,6 +7476,8 @@ QUY TẮC BẮT BUỘC:
         getEffectiveProviderStatus,
         setProviderStatus,
         setActiveTab,
+        setScanOptionsFolderOpen,
+        updateScanOptionsSummary,
         setMergeMode,
         setStitchMode,
         setShowCopySheets,
