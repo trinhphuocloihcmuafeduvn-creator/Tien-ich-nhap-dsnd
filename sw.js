@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agrisheet-ai-v4.3';
+const CACHE_NAME = 'agrisheet-ai-v4.4';
 const STATIC_ASSETS = [
   './',
   './index.html',
