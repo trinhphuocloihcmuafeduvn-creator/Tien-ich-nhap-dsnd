@@ -176,7 +176,7 @@
     }
     .key-pill.danger {
       background: var(--danger-bg);
-      color: var(--danger);
+      color: var(--danger-text);
       border-color: var(--danger-border);
     }
 
@@ -559,7 +559,7 @@
     }
     .status-badge.invalid {
       background: var(--danger-bg);
-      color: var(--danger);
+      color: var(--danger-text);
       border-color: var(--danger-border);
     }
     .status-badge.checking {
@@ -575,7 +575,7 @@
     }
     .status-detail.ok { color: var(--primary-hover); }
     .status-detail.quota { color: #B45309; }
-    .status-detail.invalid { color: var(--danger); }
+    .status-detail.invalid { color: var(--danger-text); }
     .status-detail.info { color: var(--text-muted); }
     .provider-title {
       font-size: 13px;
@@ -1566,6 +1566,117 @@
       border: 1px solid var(--danger-border);
     }
     .btn-danger-soft:hover:not(:disabled) { background: #FFE4E6; }
+
+    /* ===== V5.0 Nội bộ: Nạp nhiều Key theo ô, Vault 2 nguồn & Xuất ngay ảnh đã xong ===== */
+    .btn-partial-export {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+      font-weight: 700;
+    }
+    .btn-partial-export:hover:not(:disabled) { background: #D8F2E2; }
+    .vault-summary-grid.grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .vault-mini-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+    .priority-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #E2E8F0;
+    }
+    .key-slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .key-slot-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .key-slot-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 0 7px;
+      height: 40px;
+      min-width: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .key-slot-tag.ok {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: var(--primary-border);
+    }
+    .key-slot-tag.invalid {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .key-slot-tag.quota {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+    .key-slot-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .key-slot-del {
+      width: 34px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .key-slot-del:hover {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .btn-add-key-slot {
+      align-self: flex-start;
+      border: 1px dashed var(--primary-border);
+      background: #F5FBF7;
+      color: var(--primary-hover);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-add-key-slot:hover { background: var(--primary-soft); }
   </style>
 </head>
 <body>
@@ -1586,11 +1697,11 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <h1 class="brand-title">AgriSheet AI</h1>
-            <span class="version-badge" title="Phiên bản AgriSheet AI V4.9">
+            <span class="version-badge" title="Phiên bản AgriSheet AI V5.0">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
               </svg>
-              <span>V4.9</span>
+              <span>V5.0</span>
             </span>
           </div>
           <p class="brand-sub">Số hóa danh sách nông dân</p>
@@ -1688,6 +1799,11 @@
 
             <button id="btnCancelExtract" type="button" class="btn btn-danger-soft hidden">Dừng</button>
           </div>
+
+          <!-- Nút xuất ngay các ảnh đã xong khi có ảnh lỗi/dở dang (không cần quét lại AI) -->
+          <button id="btnExportPartialDone" type="button" class="btn btn-partial-export btn-sm hidden">
+            Xuất ngay các ảnh đã xong
+          </button>
 
           <!-- Thanh tiến trình -->
           <div id="progressBox" class="progress-box hidden">
@@ -2109,18 +2225,16 @@
         </button>
 
         <div id="accSettingsPanel" class="modern-folder-panel hidden">
-          <!-- Bảng trạng thái 3 hãng AI (luôn hiển thị rõ kể cả khi đang khóa bảo vệ) -->
-          <div class="vault-summary-grid">
+          <!-- Bảng trạng thái 2 nguồn AI nội bộ (luôn hiển thị rõ kể cả khi đang khóa bảo vệ) -->
+          <div class="vault-summary-grid grid-2">
             <div class="vault-mini-card">
-              <span class="vault-mini-name">1. Gemini</span>
+              <span class="vault-mini-name">1. Google AI Studio</span>
+              <span class="vault-mini-sub">Gemini + Gemma 4 (~14.400/ngày)</span>
               <span id="miniStatusGemini" class="vault-mini-status missing">Chưa có</span>
             </div>
             <div class="vault-mini-card">
-              <span class="vault-mini-name">2. Groq</span>
-              <span id="miniStatusGroq" class="vault-mini-status missing">Chưa có</span>
-            </div>
-            <div class="vault-mini-card">
-              <span class="vault-mini-name">3. OpenRouter</span>
+              <span class="vault-mini-name">2. OpenRouter</span>
+              <span class="vault-mini-sub">Ưu tiên thấp · dự phòng cuối</span>
               <span id="miniStatusOpenRouter" class="vault-mini-status missing">Chưa có</span>
             </div>
           </div>
@@ -2143,20 +2257,20 @@
             🔒 Khu vực Key đang được <strong>khóa bảo vệ</strong> chống bấm nhầm. Bấm <strong>"Sao chép dự phòng Key"</strong> ở trên để lưu lại bộ Key vào Ghi chú / Zalo Cloud của bạn.
           </p>
 
-          <!-- Khu vực chỉnh sửa Key (chỉ hiện khi mở khóa hoặc khi chưa có Key nào) -->
+          <!-- Khu vực chỉnh sửa Key dạng từng ô (chỉ hiện khi mở khóa hoặc khi chưa có Key nào) -->
           <div id="keyEditorArea" class="key-editor-area hidden">
             <p class="field-hint">
-              Dán Key của 1 hoặc nhiều hãng miễn phí bên dưới. Khi 1 AI hết lượt (<strong>429</strong>) hoặc bận (<strong>503</strong>), ứng dụng sẽ <strong>tự chuyển ngay sang AI kế tiếp</strong>.
+              Thứ tự chạy tự động: <strong>Google Gemini Flash → Google Gemma 4 Vision</strong> (chung Key Google, ~14.400 lượt/ngày/Key) → chỉ khi toàn bộ Google hết lượt mới chuyển sang <strong>OpenRouter</strong> (ưu tiên thấp). Dán chuỗi nhiều Key vào bất kỳ ô nào sẽ tự tách thành từng ô riêng!
             </p>
 
-            <!-- ① GOOGLE GEMINI -->
+            <!-- ① GOOGLE AI STUDIO (GEMINI + GEMMA 4) -->
             <div id="cardGemini" class="provider-card">
               <div class="provider-head">
-                <span class="provider-title"><span class="order-badge">1</span> Google Gemini (Ưu tiên 1)</span>
+                <span class="provider-title"><span class="order-badge">1</span> Google AI Studio (Gemini + Gemma 4)</span>
                 <span id="statusGemini" class="status-badge missing">Chưa có Key</span>
               </div>
               <div class="provider-meta">
-                <span class="field-hint">Hỗ trợ nhiều Key · miễn phí</span>
+                <span class="field-hint">Ưu tiên 1 · hỗ trợ nhiều Key · miễn phí lớn</span>
                 <div class="provider-links">
                   <button type="button" class="guide-btn" data-copy-provider="gemini">Copy</button>
                   <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
@@ -2166,75 +2280,41 @@
               <p id="statusDetailGemini" class="status-detail hidden"></p>
 
               <div id="guideGemini" class="guide-box hidden">
-                <strong>Lấy Gemini Key miễn phí (30 giây):</strong>
+                <strong>Lấy Google AI Studio Key miễn phí (30 giây):</strong>
                 <ol>
                   <li>Bấm <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> và đăng nhập Gmail.</li>
                   <li>Bấm nút <strong>Create API Key</strong> → chọn dự án mặc định → bấm <strong>Copy</strong> (mã bắt đầu bằng <code>AIza...</code>).</li>
-                  <li><em>Mẹo:</em> Có thể lấy từ 2–3 Gmail khác nhau, dán <strong>mỗi dòng 1 Key</strong> vào ô dưới để tăng gấp nhiều lần lượt miễn phí!</li>
+                  <li><em>Mẹo siêu hạn mức:</em> 1 Key Google chạy được cả <strong>Gemini Flash</strong> lẫn <strong>Gemma 4 Vision (~14.400 lượt/ngày)</strong>. Bấm <strong>"+ Thêm ô Key"</strong> để nạp thêm Key từ Gmail khác nếu cần!</li>
                 </ol>
               </div>
 
-              <textarea
-                id="geminiKeysInput"
-                rows="2"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Dán 1 hoặc nhiều Gemini Key (mỗi dòng 1 Key: AIzaSy...)"
-                class="textarea-control"
-              ></textarea>
+              <div id="geminiKeySlots" class="key-slots-list" data-provider="gemini"></div>
+              <button id="btnAddGeminiKey" type="button" class="btn-add-key-slot">+ Thêm ô Key Google</button>
 
-              <select id="modelSelect" class="select-control" aria-label="Chọn model Gemini">
+              <select id="modelSelect" class="select-control" aria-label="Chọn model Google ưu tiên đầu">
                 <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định — Nhanh &amp; miễn phí)</option>
                 <option value="gemini-3.8-flash">gemini-3.8-flash (Chữ viết tay rất mờ)</option>
                 <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định, cân bằng)</option>
                 <option value="gemini-helium">gemini-helium (Thông minh &amp; nhanh)</option>
                 <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Nhẹ)</option>
-                <option value="custom">Tự nhập tên model Gemini khác...</option>
+                <option value="gemma-4-26b-a4b-it">gemma-4-26b-a4b-it (Gemma 4 — Siêu hạn mức 14.400/ngày)</option>
+                <option value="gemma-4-31b-it">gemma-4-31b-it (Gemma 4 31B — Nét cao, miễn phí lớn)</option>
+                <option value="custom">Tự nhập tên model Google khác...</option>
               </select>
               <input id="customModelInput" type="text" placeholder="Ví dụ: gemini-3.8-flash" class="input-control hidden" />
             </div>
 
-            <!-- ② GROQ -->
-            <div id="cardGroq" class="provider-card">
-              <div class="provider-head">
-                <span class="provider-title"><span class="order-badge">2</span> Groq — Llama 4 Vision</span>
-                <span id="statusGroq" class="status-badge missing">Chưa có Key</span>
-              </div>
-              <div class="provider-meta">
-                <span class="field-hint">Dự phòng 1 · siêu nhanh 1–2s</span>
-                <div class="provider-links">
-                  <button type="button" class="guide-btn" data-copy-provider="groq">Copy</button>
-                  <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
-                  <button type="button" class="guide-btn" data-toggle-guide="guideGroq">Cách lấy</button>
-                </div>
-              </div>
-              <p id="statusDetailGroq" class="status-detail hidden"></p>
-
-              <div id="guideGroq" class="guide-box hidden">
-                <strong>Lấy Groq Key miễn phí (30 giây, không cần thẻ):</strong>
-                <ol>
-                  <li>Bấm <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> → chọn <strong>Continue with Google</strong>.</li>
-                  <li>Bấm nút <strong>Create API Key</strong> → gõ tên bất kỳ (vd: <code>excel</code>) → bấm <strong>Submit</strong>.</li>
-                  <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>gsk_...</code> rồi dán vào ô dưới (nhớ copy ngay vì Groq chỉ hiện 1 lần).</li>
-                </ol>
-              </div>
-
-              <div class="input-wrap">
-                <input id="groqKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... (để trống nếu chưa dùng)" class="input-control has-eye" />
-                <button type="button" class="eye-btn" data-toggle-eye="groqKeyInput" aria-label="Hiện hoặc ẩn Groq Key">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- ③ OPENROUTER -->
+            <!-- ② OPENROUTER (ƯU TIÊN THẤP — DỰ PHÒNG CUỐI CÙNG) -->
             <div id="cardOpenRouter" class="provider-card">
               <div class="provider-head">
-                <span class="provider-title"><span class="order-badge">3</span> OpenRouter Free Vision</span>
+                <span class="provider-title">
+                  <span class="order-badge">2</span> OpenRouter Free Vision
+                  <span class="priority-tag">Ưu tiên thấp</span>
+                </span>
                 <span id="statusOpenRouter" class="status-badge missing">Chưa có Key</span>
               </div>
               <div class="provider-meta">
-                <span class="field-hint">Dự phòng 2 · Gemma 4 / Nemotron</span>
+                <span class="field-hint">Dự phòng cuối · chỉ gọi khi hết lượt toàn bộ Google</span>
                 <div class="provider-links">
                   <button type="button" class="guide-btn" data-copy-provider="openrouter">Copy</button>
                   <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="field-link">Lấy Key →</a>
@@ -2244,20 +2324,16 @@
               <p id="statusDetailOpenRouter" class="status-detail hidden"></p>
 
               <div id="guideOpenRouter" class="guide-box hidden">
-                <strong>Lấy OpenRouter Key miễn phí (~50 lượt/ngày, không cần thẻ):</strong>
+                <strong>Lấy OpenRouter Key miễn phí (~50 lượt/ngày, dự phòng cuối):</strong>
                 <ol>
                   <li>Bấm <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/settings/keys</a> → đăng nhập bằng Google.</li>
                   <li>Bấm <strong>Create API Key</strong> → đặt tên bất kỳ (vd: <code>nongdan</code>) → để trống giới hạn tiền → bấm <strong>Create</strong>.</li>
-                  <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>sk-or-...</code> rồi dán vào ô dưới. App chỉ gọi các model <code>:free</code> hoàn toàn miễn phí.</li>
+                  <li>Bấm <strong>Copy</strong> mã bắt đầu bằng <code>sk-or-...</code> rồi dán vào ô dưới. App chỉ gọi các model Vision <code>:free</code> thực thụ khi toàn bộ Google (Gemini + Gemma 4) đều hết lượt.</li>
                 </ol>
               </div>
 
-              <div class="input-wrap">
-                <input id="openrouterKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-... (để trống nếu chưa dùng)" class="input-control has-eye" />
-                <button type="button" class="eye-btn" data-toggle-eye="openrouterKeyInput" aria-label="Hiện hoặc ẩn OpenRouter Key">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
+              <div id="openrouterKeySlots" class="key-slots-list" data-provider="openrouter"></div>
+              <button id="btnAddOpenRouterKey" type="button" class="btn-add-key-slot">+ Thêm ô Key OpenRouter</button>
             </div>
 
             <!-- Nút lưu & xóa (có xác nhận 2 bước chống bấm nhầm) -->
@@ -2273,7 +2349,7 @@
     </div>
 
     <footer class="footer-note">
-      <span class="footer-brand-line">AgriSheet AI · V4.9</span>
+      <span class="footer-brand-line">AgriSheet AI · V5.0</span>
       <span class="footer-tagline">Số hóa dữ liệu nông dân, vươn tầm bước chân thực địa</span>
     </footer>
   </main>
@@ -2310,9 +2386,8 @@
          1. HẰNG SỐ & CẤU HÌNH ĐA AI
       ===================================================================== */
       const STORAGE_KEYS = {
-        GEMINI_KEYS: 'farmer_ocr_gemini_api_key', // tương thích ngược với 1 key cũ, hỗ trợ nhiều key mỗi dòng
-        GROQ_KEY: 'farmer_ocr_groq_api_key',
-        OPENROUTER_KEY: 'farmer_ocr_openrouter_api_key',
+        GEMINI_KEYS: 'farmer_ocr_gemini_api_key', // tương thích ngược với V4.x, hỗ trợ nhiều Key phân cách xuống dòng
+        OPENROUTER_KEY: 'farmer_ocr_openrouter_api_key', // tương thích ngược, hỗ trợ nhiều Key OpenRouter
         MODEL: 'farmer_ocr_gemini_model',
         CUSTOM_MODEL: 'farmer_ocr_gemini_custom_model',
         FILE_PREFIX: 'farmer_ocr_file_prefix',
@@ -2333,6 +2408,7 @@
         KEY_STATUS: 'farmer_ocr_key_status_v34',
       };
 
+      const ACTIVE_PROVIDERS = ['gemini', 'openrouter'];
       const MASTER_DB_NAME = 'AgriSheetAI_DB';
       const MASTER_DB_VERSION = 1;
       const MASTER_STORE_NAME = 'master_batches';
@@ -2345,10 +2421,12 @@
         'gemini-helium',
         'gemini-3.1-flash-lite',
       ];
-      const GROQ_VISION_MODELS = [
-        'meta-llama/llama-4-scout-17b-16e-instruct',
-        'meta-llama/llama-4-maverick-17b-128e-instruct',
+      // Google Gemma 4 Vision trên cùng Google AI Studio Key (~14.400 lượt/ngày miễn phí, thinkingLevel MINIMAL)
+      const GEMMA4_VISION_MODELS = [
+        'gemma-4-26b-a4b-it',
+        'gemma-4-31b-it',
       ];
+      // Chỉ giữ các model Vision :free thực thụ (loại bỏ router chữ openrouter/free) — ưu tiên thấp (dự phòng cuối)
       const OPENROUTER_FREE_VISION_MODELS = [
         'google/gemma-4-31b-it:free',
         'google/gemma-4-26b-a4b-it:free',
@@ -2358,14 +2436,16 @@
       const DEFAULT_FILE_PREFIX = 'Danh_sach_nong_dan';
       const MAX_IMAGES_PER_BATCH = 20;
       const MAX_STITCH_PER_CALL = 4; // Trần an toàn tối đa 4 ảnh hồ sơ/lượt gọi AI (lưới 2×2 giữ nét chữ điện tử)
-      const MAX_STITCH_CANVAS_SIDE = 2400;
+      const MAX_STITCH_CANVAS_SIDE = 2200;
       const MAX_EXPORT_HISTORY = 10;
       const MAX_RECENT_DISPLAY = 10; // Hiển thị gọn tối đa 10 đợt gần nhất; đợt cũ hơn lưu gọn trong Kho tổng
       const MAX_RAW_FILE_SIZE_MB = 25;
-      const MAX_IMAGE_DIMENSION = 2200;
-      const MAX_BASE64_BYTES_FOR_GROQ = 3400000; // Giữ dưới ngưỡng 4MB base64 của Groq
+      const MAX_IMAGE_DIMENSION = 2048;
+      const MAX_BASE64_BYTES_SINGLE = 2000000;
+      const MAX_BASE64_BYTES_STITCH = 1800000;
       const REQUEST_TIMEOUT_MS = 65000;
-      const CONCURRENCY_LIMIT = 2;
+      const SLOT_COOLDOWN_MS = 120000; // Cho slot gặp 429 tạm thời / RPM nghỉ 120 giây xuyên đợt
+      const CONCURRENCY_LIMIT = 3;
 
       const OLD_VN_PREFIX_MAP = {
         '0162': '032', '0163': '033', '0164': '034', '0165': '035',
@@ -2414,6 +2494,7 @@ QUY TẮC BẮT BUỘC:
       const state = {
         activeTab: 'scan',
         images: [],
+        batchExported: false,
         lastRows: [],
         lastFileName: '',
         phonePrefixMode: '0',
@@ -2441,6 +2522,8 @@ QUY TẮC BẮT BUỘC:
         wakeLock: null,
         pendingAutoDownload: false,
         providerStatus: {},
+        slotCooldownMap: new Map(), // slotId -> cooldownUntilMs
+        quotaTimerId: null,
       };
 
       const el = {
@@ -2488,6 +2571,7 @@ QUY TẮC BẮT BUỘC:
         btnExtractAndExport: document.getElementById('btnExtractAndExport'),
         extractBtnLabel: document.getElementById('extractBtnLabel'),
         btnCancelExtract: document.getElementById('btnCancelExtract'),
+        btnExportPartialDone: document.getElementById('btnExportPartialDone'),
         progressBox: document.getElementById('progressBox'),
         progressText: document.getElementById('progressText'),
         progressPercent: document.getElementById('progressPercent'),
@@ -2543,7 +2627,6 @@ QUY TẮC BẮT BUỘC:
         accSettingsSummary: document.getElementById('accSettingsSummary'),
         keyVaultBadge: document.getElementById('keyVaultBadge'),
         miniStatusGemini: document.getElementById('miniStatusGemini'),
-        miniStatusGroq: document.getElementById('miniStatusGroq'),
         miniStatusOpenRouter: document.getElementById('miniStatusOpenRouter'),
         btnBackupKeys: document.getElementById('btnBackupKeys'),
         btnToggleKeyLock: document.getElementById('btnToggleKeyLock'),
@@ -2558,15 +2641,13 @@ QUY TẮC BẮT BUỘC:
         cardGemini: document.getElementById('cardGemini'),
         statusGemini: document.getElementById('statusGemini'),
         statusDetailGemini: document.getElementById('statusDetailGemini'),
-        cardGroq: document.getElementById('cardGroq'),
-        statusGroq: document.getElementById('statusGroq'),
-        statusDetailGroq: document.getElementById('statusDetailGroq'),
         cardOpenRouter: document.getElementById('cardOpenRouter'),
         statusOpenRouter: document.getElementById('statusOpenRouter'),
         statusDetailOpenRouter: document.getElementById('statusDetailOpenRouter'),
-        geminiKeysInput: document.getElementById('geminiKeysInput'),
-        groqKeyInput: document.getElementById('groqKeyInput'),
-        openrouterKeyInput: document.getElementById('openrouterKeyInput'),
+        geminiKeySlots: document.getElementById('geminiKeySlots'),
+        btnAddGeminiKey: document.getElementById('btnAddGeminiKey'),
+        openrouterKeySlots: document.getElementById('openrouterKeySlots'),
+        btnAddOpenRouterKey: document.getElementById('btnAddOpenRouterKey'),
         btnSaveAllKeys: document.getElementById('btnSaveAllKeys'),
         btnCheckAllKeys: document.getElementById('btnCheckAllKeys'),
         btnDeleteAllKeys: document.getElementById('btnDeleteAllKeys'),
@@ -2587,7 +2668,7 @@ QUY TẮC BẮT BUỘC:
       };
 
       /* =====================================================================
-         2. QUẢN LÝ KEY & TRẠNG THÁI ĐA AI (GEMINI NHIỀU KEY + GROQ + OPENROUTER)
+         2. QUẢN LÝ KEY (2 NGUỒN NỘI BỘ), Ô NẠP NHIỀU KEY & ĐẾM NGƯỢC RESET HẠN MỨC
       ===================================================================== */
       function parseKeyList(rawText) {
         return Array.from(
@@ -2604,19 +2685,22 @@ QUY TẮC BẮT BUỘC:
         try {
           return {
             gemini: parseKeyList(localStorage.getItem(STORAGE_KEYS.GEMINI_KEYS) || ''),
-            groq: (localStorage.getItem(STORAGE_KEYS.GROQ_KEY) || '').trim(),
-            openrouter: (localStorage.getItem(STORAGE_KEYS.OPENROUTER_KEY) || '').trim(),
+            openrouter: parseKeyList(localStorage.getItem(STORAGE_KEYS.OPENROUTER_KEY) || ''),
           };
         } catch {
-          return { gemini: [], groq: '', openrouter: '' };
+          return { gemini: [], openrouter: [] };
         }
       }
 
+      function getProviderKeyList(provider, keys) {
+        if (!keys) return [];
+        const raw = keys[provider];
+        if (Array.isArray(raw)) return raw.filter(Boolean);
+        return parseKeyList(raw || '');
+      }
+
       function getProviderKeyRaw(provider, keys) {
-        if (provider === 'gemini') return keys.gemini.join('\n');
-        if (provider === 'groq') return keys.groq || '';
-        if (provider === 'openrouter') return keys.openrouter || '';
-        return '';
+        return getProviderKeyList(provider, keys).join('\n');
       }
 
       function getKeyFingerprint(raw) {
@@ -2630,12 +2714,213 @@ QUY TẮC BẮT BUỘC:
         return `${s.length}_${(h >>> 0).toString(36)}`;
       }
 
+      /** Tính chính xác nửa đêm Pacific Time tiếp theo (PST = 15:00 VN, PDT = 14:00 VN) cho hạn mức ngày Google AI Studio */
+      function getNextPacificMidnightMs(nowMs = Date.now()) {
+        try {
+          const dtf = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Los_Angeles',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hourCycle: 'h23',
+          });
+          const getParts = (ms) => {
+            const out = {};
+            for (const p of dtf.formatToParts(new Date(ms))) {
+              if (p.type !== 'literal') out[p.type] = Number(p.value);
+            }
+            return out;
+          };
+          const cur = getParts(nowMs);
+          // Tạo ứng viên 00:00:00 ngày hôm sau theo lịch Pacific (ước lượng UTC+8h rồi hiệu chỉnh 2 vòng để xử lý cả ngày đổi giờ DST)
+          const targetUtcDay = Date.UTC(cur.year, cur.month - 1, cur.day + 1, 0, 0, 0);
+          let guess = targetUtcDay + 8 * 3600 * 1000;
+          for (let i = 0; i < 3; i++) {
+            const p = getParts(guess);
+            const shownAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+            const diff = targetUtcDay - shownAsUtc;
+            if (diff === 0) break;
+            guess += diff;
+          }
+          if (guess <= nowMs) guess += 24 * 3600 * 1000;
+          return guess;
+        } catch {
+          // Fallback chuẩn PST (UTC-8 -> 08:00 UTC = 15:00 giờ VN)
+          const d = new Date(nowMs);
+          let target = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8, 0, 0);
+          if (target <= nowMs) target += 24 * 3600 * 1000;
+          return target;
+        }
+      }
+
+      /** Tính chính xác 00:00 UTC tiếp theo (07:00 giờ VN) cho hạn mức ngày OpenRouter :free */
+      function getNextUtcMidnightMs(nowMs = Date.now()) {
+        const d = new Date(nowMs);
+        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0);
+      }
+
+      /** Đọc mốc chờ từ header Retry-After hoặc x-ratelimit-reset (nếu server trả về) */
+      function parseRetryAfterMs(headers, nowMs = Date.now()) {
+        if (!headers || typeof headers.get !== 'function') return 0;
+        const retryAfter = headers.get('retry-after') || headers.get('Retry-After');
+        if (retryAfter) {
+          const secs = Number(retryAfter);
+          if (Number.isFinite(secs) && secs > 0) {
+            return nowMs + Math.round(secs * 1000);
+          }
+          const parsedDate = Date.parse(retryAfter);
+          if (Number.isFinite(parsedDate) && parsedDate > nowMs) {
+            return parsedDate;
+          }
+        }
+        const rateReset = headers.get('x-ratelimit-reset') || headers.get('X-RateLimit-Reset');
+        if (rateReset) {
+          const num = Number(rateReset);
+          if (Number.isFinite(num) && num > 0) {
+            const ms = num > 1e12 ? num : (num > 1e9 ? num * 1000 : nowMs + num * 1000);
+            if (ms > nowMs) return ms;
+          }
+        }
+        return 0;
+      }
+
+      /** Định dạng đồng hồ đếm ngược gọn theo giờ Việt Nam (VD: "còn 2g 15p · 15:00" hoặc "còn 45s") */
+      function formatCountdownVn(targetMs, nowMs = Date.now()) {
+        const diff = Math.max(0, Number(targetMs || 0) - nowMs);
+        if (diff <= 0) return 'sẵn sàng';
+        const totalSec = Math.ceil(diff / 1000);
+        if (totalSec < 60) return `còn ${totalSec}s`;
+        const totalMin = Math.ceil(totalSec / 60);
+        const hrs = Math.floor(totalMin / 60);
+        const mins = totalMin % 60;
+        let clockStr = '';
+        try {
+          clockStr = new Intl.DateTimeFormat('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(new Date(targetMs));
+        } catch {}
+        const dur = hrs > 0 ? (mins > 0 ? `${hrs}g ${mins}p` : `${hrs}g`) : `${mins}p`;
+        return hrs >= 1 && clockStr ? `còn ${dur} (${clockStr})` : `còn ${dur}`;
+      }
+
+      function setSlotCooldown(slotId, untilMs) {
+        if (!slotId || !untilMs) return;
+        const prev = state.slotCooldownMap.get(slotId) || 0;
+        if (untilMs > prev) state.slotCooldownMap.set(slotId, untilMs);
+      }
+
+      function getSlotCooldownRemainingMs(slotId, nowMs = Date.now()) {
+        const until = state.slotCooldownMap.get(slotId) || 0;
+        if (!until) return 0;
+        if (until <= nowMs) {
+          state.slotCooldownMap.delete(slotId);
+          return 0;
+        }
+        return until - nowMs;
+      }
+
+      function clearExpiredSlotCooldowns(nowMs = Date.now()) {
+        for (const [k, until] of state.slotCooldownMap.entries()) {
+          if (until <= nowMs) state.slotCooldownMap.delete(k);
+        }
+      }
+
+      function getKeySlotsContainer(provider) {
+        return provider === 'openrouter' ? el.openrouterKeySlots : el.geminiKeySlots;
+      }
+
+      function buildKeySlotRowHtml(provider, idx, value = '', slotState = '') {
+        const placeholder = provider === 'openrouter'
+          ? 'sk-or-v1-... (để trống nếu chưa dùng)'
+          : 'AIzaSy... (dán 1 hoặc nhiều Key Google)';
+        const stateCls = ['ok', 'quota', 'invalid'].includes(slotState) ? ` ${slotState}` : '';
+        const icon = slotState === 'ok' ? ' ✓' : slotState === 'invalid' ? ' ⚠' : slotState === 'quota' ? ' ⏳' : '';
+        const safeVal = escapeHtml(value);
+        return `
+          <div class="key-slot-row" data-slot-row="${provider}">
+            <span class="key-slot-tag${stateCls}" data-slot-tag="${provider}">Key ${idx + 1}${icon}</span>
+            <div class="key-slot-input-wrap">
+              <input
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                value="${safeVal}"
+                placeholder="${placeholder}"
+                data-key-input="${provider}"
+                class="input-control has-eye"
+              />
+              <button type="button" class="eye-btn" data-toggle-slot-eye="1" aria-label="Hiện hoặc ẩn Key ${idx + 1}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <button type="button" class="key-slot-del" data-del-slot="${provider}" aria-label="Xóa ô Key ${idx + 1}">✕</button>
+          </div>`;
+      }
+
+      function renderKeySlots(provider, keysArr = [], keyStatuses = []) {
+        const container = getKeySlotsContainer(provider);
+        if (!container) return;
+        const list = Array.isArray(keysArr) && keysArr.length > 0 ? keysArr : [''];
+        container.innerHTML = list
+          .map((val, idx) => buildKeySlotRowHtml(provider, idx, val, keyStatuses[idx] || ''))
+          .join('');
+      }
+
+      function syncSlotStatusBadges(provider, keyStatuses = []) {
+        const container = getKeySlotsContainer(provider);
+        if (!container || typeof container.querySelectorAll !== 'function') return;
+        const tags = Array.from(container.querySelectorAll('[data-slot-tag]'));
+        tags.forEach((tag, idx) => {
+          const st = keyStatuses[idx] || '';
+          const icon = st === 'ok' ? ' ✓' : st === 'invalid' ? ' ⚠' : st === 'quota' ? ' ⏳' : '';
+          tag.className = `key-slot-tag${['ok', 'quota', 'invalid'].includes(st) ? ` ${st}` : ''}`;
+          tag.textContent = `Key ${idx + 1}${icon}`;
+        });
+      }
+
+      function readKeySlotsFromDom(provider) {
+        const container = getKeySlotsContainer(provider);
+        if (!container || typeof container.querySelectorAll !== 'function') return [];
+        const rawVals = Array.from(container.querySelectorAll('[data-key-input]'))
+          .map((inp) => inp.value || '')
+          .join('\n');
+        return parseKeyList(rawVals);
+      }
+
+      function appendKeySlot(provider, initialVal = '', focusNew = true) {
+        const container = getKeySlotsContainer(provider);
+        if (!container) return;
+        const currentInputs = typeof container.querySelectorAll === 'function'
+          ? Array.from(container.querySelectorAll('[data-key-input]')).map((i) => i.value || '')
+          : [];
+        currentInputs.push(initialVal);
+        const statuses = state.providerStatus[provider]?.keyStatuses || [];
+        renderKeySlots(provider, currentInputs, statuses);
+        if (focusNew && typeof container.querySelectorAll === 'function') {
+          const all = container.querySelectorAll('[data-key-input]');
+          const last = all[all.length - 1];
+          if (last && typeof last.focus === 'function') last.focus();
+        }
+      }
+
       function loadProviderStatus() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.KEY_STATUS);
           if (!raw) return {};
           const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : {};
+          if (!parsed || typeof parsed !== 'object') return {};
+          // Chỉ giữ lại 2 nguồn AI nội bộ hợp lệ (chống xung đột dữ liệu thừa từ bản khác)
+          const clean = {};
+          ACTIVE_PROVIDERS.forEach((p) => {
+            if (parsed[p] && typeof parsed[p] === 'object') clean[p] = parsed[p];
+          });
+          return clean;
         } catch {
           return {};
         }
@@ -2647,35 +2932,66 @@ QUY TẮC BẮT BUỘC:
         } catch {}
       }
 
-      function setProviderStatus(provider, statusState, note = '', keysOverride = null) {
+      function setProviderStatus(provider, statusState, note = '', keysOverride = null, extra = {}) {
+        if (!ACTIVE_PROVIDERS.includes(provider)) return;
         const keys = keysOverride || getConfiguredKeys();
         const fp = getKeyFingerprint(getProviderKeyRaw(provider, keys));
         if (!fp && statusState !== 'missing') {
           delete state.providerStatus[provider];
         } else {
+          const prev = state.providerStatus[provider] || {};
           state.providerStatus[provider] = {
             state: statusState,
             note: String(note || ''),
             fp,
+            resetAt: extra.resetAt !== undefined ? Number(extra.resetAt || 0) : (statusState === 'quota' ? (prev.resetAt || 0) : 0),
+            keyStatuses: Array.isArray(extra.keyStatuses) ? extra.keyStatuses : (prev.fp === fp && Array.isArray(prev.keyStatuses) ? prev.keyStatuses : []),
             updatedAt: Date.now(),
           };
         }
         saveProviderStatus();
       }
 
-      function getEffectiveProviderStatus(provider, keysOverride = null) {
-        const keys = keysOverride || getConfiguredKeys();
-        const raw = getProviderKeyRaw(provider, keys);
-        if (!raw) {
-          return { state: 'missing', note: '', keyCount: 0 };
+      function getEffectiveProviderStatus(provider, keysOverride = null, nowMs = Date.now()) {
+        if (!ACTIVE_PROVIDERS.includes(provider)) {
+          return { state: 'missing', note: '', keyCount: 0, resetAt: 0, keyStatuses: [] };
         }
-        const keyCount = provider === 'gemini' ? keys.gemini.length : 1;
+        const keys = keysOverride || getConfiguredKeys();
+        const keyList = getProviderKeyList(provider, keys);
+        const raw = keyList.join('\n');
+        if (!raw) {
+          return { state: 'missing', note: '', keyCount: 0, resetAt: 0, keyStatuses: [] };
+        }
+        const keyCount = keyList.length;
         const fp = getKeyFingerprint(raw);
         const saved = state.providerStatus[provider];
         if (saved && saved.fp === fp && ['ok', 'quota', 'invalid', 'checking', 'saved'].includes(saved.state)) {
-          return { state: saved.state, note: saved.note || '', keyCount };
+          // Tự động hồi trạng thái nếu đồng hồ đếm ngược reset hạn mức đã điểm
+          if (saved.state === 'quota' && saved.resetAt && saved.resetAt <= nowMs) {
+            return {
+              state: 'saved',
+              note: 'Đã qua giờ hồi hạn mức — sẵn sàng quét lại!',
+              keyCount,
+              resetAt: 0,
+              keyStatuses: [],
+            };
+          }
+          let note = saved.note || '';
+          if (saved.state === 'quota' && saved.resetAt && saved.resetAt > nowMs) {
+            const cd = formatCountdownVn(saved.resetAt, nowMs);
+            note = note
+              ? `${note.replace(/\s*·\s*Hồi sau:.*$/i, '')} · Hồi sau: ${cd}`
+              : `Hết lượt tạm thời · Hồi sau: ${cd}`;
+          }
+          return {
+            state: saved.state,
+            note,
+            keyCount,
+            resetAt: saved.resetAt || 0,
+            keyStatuses: Array.isArray(saved.keyStatuses) ? saved.keyStatuses : [],
+          };
         }
-        return { state: 'saved', note: '', keyCount };
+        return { state: 'saved', note: '', keyCount, resetAt: 0, keyStatuses: [] };
       }
 
       async function fetchStatusCheck(url, options = {}, timeoutMs = 15000) {
@@ -2690,10 +3006,11 @@ QUY TẮC BẮT BUỘC:
 
       async function checkAllProviderKeys(options = {}) {
         const keys = options.keys || getConfiguredKeys();
+        const gKeys = getProviderKeyList('gemini', keys);
+        const orKeys = getProviderKeyList('openrouter', keys);
         const providersToCheck = [];
-        if (keys.gemini.length > 0) providersToCheck.push('gemini');
-        if (keys.groq) providersToCheck.push('groq');
-        if (keys.openrouter) providersToCheck.push('openrouter');
+        if (gKeys.length > 0) providersToCheck.push('gemini');
+        if (orKeys.length > 0) providersToCheck.push('openrouter');
 
         if (providersToCheck.length === 0) {
           return { checked: 0, results: {} };
@@ -2704,121 +3021,118 @@ QUY TẮC BẮT BUỘC:
         updateSettingsUI();
 
         const results = {};
-
         const tasks = [];
 
-        if (keys.gemini.length > 0) {
+        if (gKeys.length > 0) {
           tasks.push((async () => {
             let validCount = 0;
             const invalidIdx = [];
             const quotaIdx = [];
-            const netErrIdx = [];
+            const keyStatuses = new Array(gKeys.length).fill('');
+            let latestResetAt = 0;
 
-            for (let i = 0; i < keys.gemini.length; i++) {
-              const k = keys.gemini[i];
+            for (let i = 0; i < gKeys.length; i++) {
+              const k = gKeys[i];
               try {
                 const res = await fetchStatusCheck(
                   `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`,
                   { method: 'GET' }
                 );
-                if (res.ok) validCount++;
-                else if (res.status === 400 || res.status === 401 || res.status === 403) invalidIdx.push(i + 1);
-                else if (res.status === 429) quotaIdx.push(i + 1);
-                else netErrIdx.push(i + 1);
-              } catch {
-                netErrIdx.push(i + 1);
-              }
+                if (res.ok) {
+                  validCount++;
+                  keyStatuses[i] = 'ok';
+                } else if (res.status === 400 || res.status === 401 || res.status === 403) {
+                  invalidIdx.push(i + 1);
+                  keyStatuses[i] = 'invalid';
+                } else if (res.status === 429) {
+                  quotaIdx.push(i + 1);
+                  keyStatuses[i] = 'quota';
+                  latestResetAt = Math.max(latestResetAt, parseRetryAfterMs(res.headers) || getNextPacificMidnightMs());
+                }
+              } catch {}
             }
 
-            const total = keys.gemini.length;
+            const total = gKeys.length;
             if (invalidIdx.length > 0) {
               const note = total === 1
                 ? 'Key sai, hết hạn hoặc bị thu hồi — cần cập nhật Key mới.'
                 : validCount > 0
-                ? `${validCount}/${total} Key tốt · Key ${invalidIdx.map((n) => `#${n}`).join(', ')} lỗi — cần cập nhật.`
-                : `Tất cả ${total} Key đều sai hoặc hết hạn — cần cập nhật Key mới.`;
-              setProviderStatus('gemini', 'invalid', note, keys);
-              results.gemini = { state: 'invalid', note };
+                  ? `${validCount}/${total} Key tốt · Key ${invalidIdx.map((n) => `#${n}`).join(', ')} lỗi — cần cập nhật.`
+                  : `Tất cả ${total} Key Google đều sai hoặc hết hạn — cần cập nhật Key mới.`;
+              setProviderStatus('gemini', 'invalid', note, keys, { keyStatuses });
+              results.gemini = { state: 'invalid', note, keyStatuses };
             } else if (quotaIdx.length === total) {
-              const note = 'Tạm hết lượt miễn phí (429) — chờ lát nữa hoặc dùng AI dự phòng.';
-              setProviderStatus('gemini', 'quota', note, keys);
-              results.gemini = { state: 'quota', note };
+              const resetAt = latestResetAt || getNextPacificMidnightMs();
+              const note = 'Tạm hết lượt miễn phí (429) — tự chuyển OpenRouter nếu có.';
+              setProviderStatus('gemini', 'quota', note, keys, { resetAt, keyStatuses });
+              results.gemini = { state: 'quota', note, resetAt, keyStatuses };
             } else if (validCount > 0) {
               const note = quotaIdx.length > 0
                 ? `${validCount}/${total} Key tốt (Key ${quotaIdx.map((n) => `#${n}`).join(', ')} đang 429).`
                 : total > 1
-                ? `Cả ${validCount}/${total} Key đều hợp lệ — sẵn sàng quét.`
-                : 'Key hợp lệ — sẵn sàng quét.';
-              setProviderStatus('gemini', 'ok', note, keys);
-              results.gemini = { state: 'ok', note };
+                  ? `Cả ${validCount}/${total} Key Google đều hợp lệ (Gemini + Gemma 4 sẵn sàng).`
+                  : 'Key Google hợp lệ — Gemini Flash + Gemma 4 sẵn sàng!';
+              setProviderStatus('gemini', 'ok', note, keys, { keyStatuses });
+              results.gemini = { state: 'ok', note, keyStatuses };
             } else {
               const note = 'Không kiểm tra được do lỗi mạng hoặc bị chặn kết nối.';
-              setProviderStatus('gemini', 'saved', note, keys);
-              results.gemini = { state: 'saved', note };
+              setProviderStatus('gemini', 'saved', note, keys, { keyStatuses });
+              results.gemini = { state: 'saved', note, keyStatuses };
             }
           })());
         }
 
-        if (keys.groq) {
+        if (orKeys.length > 0) {
           tasks.push((async () => {
-            try {
-              const res = await fetchStatusCheck('https://api.groq.com/openai/v1/models', {
-                method: 'GET',
-                headers: { Authorization: `Bearer ${keys.groq}` },
-              });
-              if (res.ok) {
-                const note = 'Key hợp lệ — sẵn sàng dự phòng khi Gemini hết lượt.';
-                setProviderStatus('groq', 'ok', note, keys);
-                results.groq = { state: 'ok', note };
-              } else if (res.status === 401 || res.status === 403) {
-                const note = 'Key sai hoặc đã bị thu hồi — cần cập nhật Key mới.';
-                setProviderStatus('groq', 'invalid', note, keys);
-                results.groq = { state: 'invalid', note };
-              } else if (res.status === 429) {
-                const note = 'Tạm hết lượt miễn phí (429).';
-                setProviderStatus('groq', 'quota', note, keys);
-                results.groq = { state: 'quota', note };
-              } else {
-                const note = `Chưa xác nhận được (HTTP ${res.status}).`;
-                setProviderStatus('groq', 'saved', note, keys);
-                results.groq = { state: 'saved', note };
-              }
-            } catch {
-              const note = 'Không kiểm tra được do lỗi mạng.';
-              setProviderStatus('groq', 'saved', note, keys);
-              results.groq = { state: 'saved', note };
-            }
-          })());
-        }
+            let validCount = 0;
+            const invalidIdx = [];
+            const quotaIdx = [];
+            const keyStatuses = new Array(orKeys.length).fill('');
+            let latestResetAt = 0;
 
-        if (keys.openrouter) {
-          tasks.push((async () => {
-            try {
-              const res = await fetchStatusCheck('https://openrouter.ai/api/v1/auth/key', {
-                method: 'GET',
-                headers: { Authorization: `Bearer ${keys.openrouter}` },
-              });
-              if (res.ok) {
-                const note = 'Key hợp lệ — sẵn sàng dự phòng model :free.';
-                setProviderStatus('openrouter', 'ok', note, keys);
-                results.openrouter = { state: 'ok', note };
-              } else if (res.status === 401 || res.status === 403) {
-                const note = 'Key sai hoặc đã bị thu hồi — cần cập nhật Key mới.';
-                setProviderStatus('openrouter', 'invalid', note, keys);
-                results.openrouter = { state: 'invalid', note };
-              } else if (res.status === 402 || res.status === 429) {
-                const note = 'Tạm hết hạn mức miễn phí (402/429).';
-                setProviderStatus('openrouter', 'quota', note, keys);
-                results.openrouter = { state: 'quota', note };
-              } else {
-                const note = `Chưa xác nhận được (HTTP ${res.status}).`;
-                setProviderStatus('openrouter', 'saved', note, keys);
-                results.openrouter = { state: 'saved', note };
-              }
-            } catch {
+            for (let i = 0; i < orKeys.length; i++) {
+              const k = orKeys[i];
+              try {
+                const res = await fetchStatusCheck('https://openrouter.ai/api/v1/auth/key', {
+                  method: 'GET',
+                  headers: { Authorization: `Bearer ${k}` },
+                });
+                if (res.ok) {
+                  validCount++;
+                  keyStatuses[i] = 'ok';
+                } else if (res.status === 401 || res.status === 403) {
+                  invalidIdx.push(i + 1);
+                  keyStatuses[i] = 'invalid';
+                } else if (res.status === 402 || res.status === 429) {
+                  quotaIdx.push(i + 1);
+                  keyStatuses[i] = 'quota';
+                  latestResetAt = Math.max(latestResetAt, parseRetryAfterMs(res.headers) || getNextUtcMidnightMs());
+                }
+              } catch {}
+            }
+
+            const total = orKeys.length;
+            if (invalidIdx.length > 0) {
+              const note = total === 1
+                ? 'Key OpenRouter sai hoặc đã bị thu hồi — cần cập nhật Key mới.'
+                : `${validCount}/${total} Key tốt · Key ${invalidIdx.map((n) => `#${n}`).join(', ')} lỗi.`;
+              setProviderStatus('openrouter', 'invalid', note, keys, { keyStatuses });
+              results.openrouter = { state: 'invalid', note, keyStatuses };
+            } else if (quotaIdx.length === total) {
+              const resetAt = latestResetAt || getNextUtcMidnightMs();
+              const note = 'Tạm hết hạn mức miễn phí (402/429).';
+              setProviderStatus('openrouter', 'quota', note, keys, { resetAt, keyStatuses });
+              results.openrouter = { state: 'quota', note, resetAt, keyStatuses };
+            } else if (validCount > 0) {
+              const note = total > 1
+                ? `Cả ${validCount}/${total} Key hợp lệ — dự phòng cuối khi Google hết lượt.`
+                : 'Key hợp lệ — dự phòng cuối khi toàn bộ Google hết lượt.';
+              setProviderStatus('openrouter', 'ok', note, keys, { keyStatuses });
+              results.openrouter = { state: 'ok', note, keyStatuses };
+            } else {
               const note = 'Không kiểm tra được do lỗi mạng.';
-              setProviderStatus('openrouter', 'saved', note, keys);
-              results.openrouter = { state: 'saved', note };
+              setProviderStatus('openrouter', 'saved', note, keys, { keyStatuses });
+              results.openrouter = { state: 'saved', note, keyStatuses };
             }
           })());
         }
@@ -4364,7 +4678,7 @@ QUY TẮC BẮT BUỘC:
       function buildMasterBackupPayload() {
         return {
           app: 'AgriSheet AI',
-          version: '4.9',
+          version: '5.0',
           exportedAt: new Date().toISOString(),
           batchCount: state.masterBatches.length,
           batches: state.masterBatches,
@@ -4590,20 +4904,16 @@ QUY TẮC BẮT BUỘC:
       }
 
       function buildKeysBackupText(keysObj = getConfiguredKeys()) {
-        const gKeys = Array.isArray(keysObj?.gemini) ? keysObj.gemini : [];
-        const groqKey = String(keysObj?.groq || '').trim();
-        const orKey = String(keysObj?.openrouter || '').trim();
-        if (!gKeys.length && !groqKey && !orKey) return '';
+        const gKeys = getProviderKeyList('gemini', keysObj);
+        const orKeys = getProviderKeyList('openrouter', keysObj);
+        if (!gKeys.length && !orKeys.length) return '';
 
-        const sections = [`=== SAO LƯU API KEY AGRISHEET AI (${formatShortTime(Date.now())}) ===`];
+        const sections = [`=== SAO LƯU API KEY AGRISHEET AI V5.0 (${formatShortTime(Date.now())}) ===`];
         if (gKeys.length) {
-          sections.push(`[Google Gemini — ${gKeys.length} Key]\n${gKeys.join('\n')}`);
+          sections.push(`[Google AI Studio (Gemini + Gemma 4) — ${gKeys.length} Key]\n${gKeys.join('\n')}`);
         }
-        if (groqKey) {
-          sections.push(`[Groq — Llama 4 Vision]\n${groqKey}`);
-        }
-        if (orKey) {
-          sections.push(`[OpenRouter Free Vision]\n${orKey}`);
+        if (orKeys.length) {
+          sections.push(`[OpenRouter Free Vision (Dự phòng cuối) — ${orKeys.length} Key]\n${orKeys.join('\n')}`);
         }
         return sections.join('\n\n');
       }
@@ -5108,25 +5418,27 @@ QUY TẮC BẮT BUỘC:
       }
 
       function updateSettingsUI() {
+        const nowMs = Date.now();
+        clearExpiredSlotCooldowns(nowMs);
         const keys = getConfiguredKeys();
-        const stGemini = getEffectiveProviderStatus('gemini', keys);
-        const stGroq = getEffectiveProviderStatus('groq', keys);
-        const stOpenRouter = getEffectiveProviderStatus('openrouter', keys);
+        const stGemini = getEffectiveProviderStatus('gemini', keys, nowMs);
+        const stOpenRouter = getEffectiveProviderStatus('openrouter', keys, nowMs);
 
         renderProviderCardStatus(el.cardGemini, el.statusGemini, el.statusDetailGemini, stGemini);
-        renderProviderCardStatus(el.cardGroq, el.statusGroq, el.statusDetailGroq, stGroq);
         renderProviderCardStatus(el.cardOpenRouter, el.statusOpenRouter, el.statusDetailOpenRouter, stOpenRouter);
 
         renderMiniVaultStatus(el.miniStatusGemini, stGemini);
-        renderMiniVaultStatus(el.miniStatusGroq, stGroq);
         renderMiniVaultStatus(el.miniStatusOpenRouter, stOpenRouter);
 
+        syncSlotStatusBadges('gemini', stGemini.keyStatuses || []);
+        syncSlotStatusBadges('openrouter', stOpenRouter.keyStatuses || []);
+
         const configured = [
-          { name: 'Gemini', st: stGemini },
-          { name: 'Groq', st: stGroq },
+          { name: 'Google AI', st: stGemini },
           { name: 'OpenRouter', st: stOpenRouter },
         ].filter((p) => p.st.state !== 'missing');
 
+        const totalKeysCount = keys.gemini.length + keys.openrouter.length;
         const invalidProviders = configured.filter((p) => p.st.state === 'invalid');
         const readyProviders = configured.filter((p) => p.st.state === 'ok' || p.st.state === 'saved' || p.st.state === 'checking');
         const quotaProviders = configured.filter((p) => p.st.state === 'quota');
@@ -5135,7 +5447,7 @@ QUY TẮC BẮT BUỘC:
           el.btnHeaderKey.className = 'key-pill missing';
           el.btnHeaderKey.textContent = 'Chưa có Key';
           if (el.accSettingsSummary) {
-            el.accSettingsSummary.textContent = 'Chưa nhập API Key (dán ít nhất 1 Key miễn phí)';
+            el.accSettingsSummary.textContent = 'Chưa nhập API Key (dán ít nhất 1 Key Google miễn phí)';
           }
           el.btnDeleteAllKeys.classList.add('hidden');
         } else {
@@ -5145,17 +5457,26 @@ QUY TẮC BẮT BUỘC:
               ? `⚠ Cập nhật ${invalidProviders[0].name}`
               : `⚠ Cập nhật ${invalidProviders.length} Key`;
           } else if (readyProviders.length === 0 && quotaProviders.length > 0) {
+            const earliestReset = quotaProviders
+              .map((p) => p.st.resetAt || 0)
+              .filter((ms) => ms > nowMs)
+              .sort((a, b) => a - b)[0] || 0;
             el.btnHeaderKey.className = 'key-pill missing';
-            el.btnHeaderKey.textContent = '⏳ Hết lượt (429)';
+            el.btnHeaderKey.textContent = earliestReset
+              ? `⏳ Hồi ${formatCountdownVn(earliestReset, nowMs)}`
+              : '⏳ Hết lượt (429)';
           } else {
             el.btnHeaderKey.className = 'key-pill ok';
             el.btnHeaderKey.textContent = configured.length > 1
-              ? `● ${readyProviders.length}/${configured.length} AI sẵn sàng`
-              : `● ${configured[0].name}`;
+              ? `● ${readyProviders.length}/${configured.length} AI (${totalKeysCount} Key)`
+              : `● ${configured[0].name}${totalKeysCount > 1 ? ` (${totalKeysCount} Key)` : ''}`;
           }
 
           if (el.accSettingsSummary) {
-            el.accSettingsSummary.textContent = `${configured.length} hãng đã cài · bấm Sao chép để lưu dự phòng`;
+            const keyParts = [];
+            if (keys.gemini.length) keyParts.push(`${keys.gemini.length} Key Google`);
+            if (keys.openrouter.length) keyParts.push(`${keys.openrouter.length} Key OpenRouter`);
+            el.accSettingsSummary.textContent = `${keyParts.join(' · ')} · bấm Sao chép để lưu dự phòng`;
           }
           el.btnDeleteAllKeys.classList.remove('hidden');
         }
@@ -5214,7 +5535,11 @@ QUY TẮC BẮT BUỘC:
       function updateActionButtons() {
         const hasImages = state.images.length > 0;
         const doneCount = state.images.filter((im) => im.status === 'done' && Array.isArray(im.extractedRows)).length;
+        const errorCount = state.images.filter((im) => im.status === 'error').length;
         const remainingCount = state.images.length - doneCount;
+        const allDoneNotExported = hasImages && doneCount === state.images.length && !state.batchExported;
+        const onlyErrorRemaining = remainingCount > 0 && remainingCount === errorCount;
+
         const stitchNote = (count) => {
           if (!state.stitchMode || count < 2) return '';
           const calls = computeBalancedStitchSizes(count, MAX_STITCH_PER_CALL).length;
@@ -5224,22 +5549,43 @@ QUY TẮC BẮT BUỘC:
         el.btnExtractAndExport.disabled = !hasImages || state.isExtracting;
         if (state.isExtracting) {
           el.extractBtnLabel.textContent = state.mergeMode ? 'Đang quét đợt mới...' : 'Đang trích xuất...';
+        } else if (allDoneNotExported) {
+          el.extractBtnLabel.textContent = state.mergeMode
+            ? `Thêm ngay vào danh sách gộp (${doneCount} ảnh đã xong)`
+            : `Xuất Excel ngay (${doneCount} ảnh đã xong)`;
         } else if (state.mergeMode) {
           if (hasImages && doneCount > 0 && remainingCount > 0) {
-            el.extractBtnLabel.textContent = `Tiếp tục quét đợt này (còn ${remainingCount}/${state.images.length} ảnh${stitchNote(remainingCount)})`;
+            el.extractBtnLabel.textContent = onlyErrorRemaining
+              ? `Quét lại ${errorCount} ảnh lỗi (ưu tiên Gemma 4)`
+              : `Tiếp tục quét đợt này (còn ${remainingCount}/${state.images.length} ảnh${stitchNote(remainingCount)})`;
           } else if (hasImages) {
             el.extractBtnLabel.textContent = `Quét & Thêm vào danh sách gộp (${state.images.length} ảnh${stitchNote(state.images.length)})`;
           } else {
             el.extractBtnLabel.textContent = 'Chọn ảnh cho đợt tiếp theo';
           }
         } else if (hasImages && doneCount > 0 && remainingCount > 0) {
-          el.extractBtnLabel.textContent = `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh${stitchNote(remainingCount)})`;
+          el.extractBtnLabel.textContent = onlyErrorRemaining
+            ? `Quét lại ${errorCount} ảnh lỗi (ưu tiên Gemma 4)`
+            : `Tiếp tục quét (còn ${remainingCount}/${state.images.length} ảnh${stitchNote(remainingCount)})`;
         } else if (hasImages && doneCount === state.images.length) {
           el.extractBtnLabel.textContent = `Quét lại & Tải Excel (${state.images.length} ảnh${stitchNote(state.images.length)})`;
         } else if (hasImages) {
           el.extractBtnLabel.textContent = `Trích xuất & Tải Excel (${state.images.length} ảnh${stitchNote(state.images.length)})`;
         } else {
           el.extractBtnLabel.textContent = 'Trích xuất & Tải Excel';
+        }
+
+        // Nút phụ: Xuất ngay các ảnh đã xong khi có ảnh lỗi/chưa quét xong (không mất công quét lại!)
+        if (el.btnExportPartialDone) {
+          const showPartial = !state.isExtracting && hasImages && doneCount > 0 && remainingCount > 0;
+          el.btnExportPartialDone.classList.toggle('hidden', !showPartial);
+          el.btnExportPartialDone.disabled = !showPartial;
+          if (showPartial) {
+            const skipLabel = errorCount > 0 ? `Bỏ qua ${errorCount} ảnh lỗi` : `Bỏ qua ${remainingCount} ảnh chưa quét`;
+            el.btnExportPartialDone.textContent = state.mergeMode
+              ? `${skipLabel} · Thêm ngay ${doneCount} ảnh đã xong vào gộp`
+              : `${skipLabel} · Xuất Excel ngay (${doneCount} ảnh đã xong)`;
+          }
         }
       }
 
@@ -5303,14 +5649,22 @@ QUY TẮC BẮT BUỘC:
       }
 
       /* =====================================================================
-         5. QUẢN LÝ ẢNH & NÉN NÉT CAO TƯƠNG THÍCH MỌI HÃNG AI (< 3.4MB)
+         5. QUẢN LÝ ẢNH (SAFE BLOB CHỐNG MẤT ẢNH MOBILE) & NÉN NÉT CAO CÂN BẰNG 4G
       ===================================================================== */
+      function getSafeImageSource(imgOrFile) {
+        if (!imgOrFile) return null;
+        if (imgOrFile.safeBlob) return imgOrFile.safeBlob;
+        if (imgOrFile.file) return imgOrFile.file;
+        return imgOrFile;
+      }
+
       function handleSelectedFiles(fileList) {
         clearError();
         if (!fileList || !fileList.length) return;
         const rejected = [];
         let dupSkipped = 0;
         let limitSkipped = 0;
+        let addedAny = false;
 
         for (const file of Array.from(fileList)) {
           if (!file.type || !file.type.startsWith('image/')) {
@@ -5332,9 +5686,10 @@ QUY TẮC BẮT BUỘC:
             limitSkipped++;
             continue;
           }
-          state.images.push({
+          const entry = {
             id: generateId(),
             file,
+            safeBlob: null,
             name: file.name || `anh_${state.images.length + 1}.jpg`,
             size: file.size,
             previewUrl: URL.createObjectURL(file),
@@ -5342,9 +5697,21 @@ QUY TẮC BẮT BUỘC:
             extractedRows: null,
             cachedPayload: null,
             usedProvider: '',
-          });
+          };
+          // Đọc bản sao vào RAM (safeBlob) ngay khi chọn để Android/iOS không thu hồi quyền đọc file giữa đợt quét dài
+          if (typeof file.arrayBuffer === 'function' && typeof Blob !== 'undefined') {
+            entry.safeBlobReady = file.arrayBuffer()
+              .then((buf) => {
+                entry.safeBlob = new Blob([buf], { type: file.type || 'image/jpeg' });
+                return entry.safeBlob;
+              })
+              .catch(() => null);
+          }
+          state.images.push(entry);
+          addedAny = true;
         }
 
+        if (addedAny) state.batchExported = false;
         if (rejected.length) showError('Một số tệp bị bỏ qua', rejected.join('\n'));
         if (limitSkipped > 0) {
           showToast(`Giới hạn tối đa ${MAX_IMAGES_PER_BATCH} ảnh/đợt (đã bỏ qua ${limitSkipped} ảnh vượt mức). Hãy bật "Gộp nhiều đợt vào 1 file Excel" để quét cộng dồn nhiều đợt rồi xuất 1 lần!`, 'warn');
@@ -5384,9 +5751,11 @@ QUY TẮC BẮT BUỘC:
           .join('');
       }
 
-      function loadImageElement(file) {
+      function loadImageElement(fileOrEntry) {
+        const srcBlob = getSafeImageSource(fileOrEntry);
+        const label = fileOrEntry?.name || srcBlob?.name || 'không rõ';
         return new Promise((resolve, reject) => {
-          const url = URL.createObjectURL(file);
+          const url = URL.createObjectURL(srcBlob);
           const img = new Image();
           img.onload = () => {
             URL.revokeObjectURL(url);
@@ -5394,7 +5763,7 @@ QUY TẮC BẮT BUỘC:
           };
           img.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error(`Không mở được ảnh "${file?.name || 'không rõ'}".`));
+            reject(new Error(`Không mở được ảnh "${label}".`));
           };
           img.src = url;
         });
@@ -5433,45 +5802,48 @@ QUY TẮC BẮT BUỘC:
         return groups;
       }
 
-      function prepareImagePayload(file) {
-        return loadImageElement(file).then((img) => {
-          try {
-            const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            if ('filter' in ctx) ctx.filter = 'contrast(1.12) saturate(1.04)';
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            ctx.filter = 'none';
+      async function prepareImagePayload(fileOrEntry) {
+        if (fileOrEntry?.safeBlobReady) {
+          try { await fileOrEntry.safeBlobReady; } catch {}
+        }
+        const img = await loadImageElement(fileOrEntry);
+        try {
+          const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if ('filter' in ctx) ctx.filter = 'contrast(1.12) saturate(1.04)';
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          ctx.filter = 'none';
 
-            let dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-            let base64Data = dataUrl.split(',')[1];
-            // Đảm bảo luôn nhỏ hơn giới hạn 4MB base64 của Groq
-            if (base64Data.length > MAX_BASE64_BYTES_FOR_GROQ) {
-              dataUrl = canvas.toDataURL('image/jpeg', 0.74);
-              base64Data = dataUrl.split(',')[1];
-            }
-            return { mimeType: 'image/jpeg', base64Data, dataUrl };
-          } catch (err) {
-            throw new Error(`Lỗi xử lý ảnh "${file.name}": ${err.message}`);
+          // Cân bằng sắc nét cho trang viết tay dày (~30 dòng) và tốc độ tải lên qua 4G
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          let base64Data = dataUrl.split(',')[1];
+          if (base64Data.length > MAX_BASE64_BYTES_SINGLE) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.74);
+            base64Data = dataUrl.split(',')[1];
           }
-        });
+          return { mimeType: 'image/jpeg', base64Data, dataUrl };
+        } catch (err) {
+          throw new Error(`Lỗi xử lý ảnh "${fileOrEntry?.name || 'không rõ'}": ${err.message}`);
+        }
       }
 
       /** Ghép 2–4 ảnh hồ sơ thành 1 ảnh lưới có viền & thanh tiêu đề [1]..[n] riêng (không che chữ trên ảnh) */
-      async function prepareStitchedCollagePayload(files) {
-        if (!Array.isArray(files) || files.length === 0) {
+      async function prepareStitchedCollagePayload(filesOrEntries) {
+        if (!Array.isArray(filesOrEntries) || filesOrEntries.length === 0) {
           throw new Error('Không có ảnh để ghép.');
         }
-        if (files.length === 1) {
-          return prepareImagePayload(files[0]);
+        if (filesOrEntries.length === 1) {
+          return prepareImagePayload(filesOrEntries[0]);
         }
-        const imgs = await Promise.all(files.map((f) => loadImageElement(f)));
+        await Promise.all(filesOrEntries.map((item) => item?.safeBlobReady ? item.safeBlobReady.catch(() => null) : null));
+        const imgs = await Promise.all(filesOrEntries.map((f) => loadImageElement(f)));
         const n = imgs.length;
         const portraitCount = imgs.filter((im) => im.naturalHeight >= im.naturalWidth).length;
         let cols = 2;
@@ -5493,7 +5865,7 @@ QUY TẮC BẮT BUỘC:
         const maxCellW = Math.floor((MAX_STITCH_CANVAS_SIDE - pad * 2 - gap * (cols - 1)) / cols);
         const maxCellH = Math.floor((MAX_STITCH_CANVAS_SIDE - pad * 2 - gap * (rows - 1)) / rows);
 
-        // Xác định kích thước khung ảnh tối ưu theo tỷ lệ thực tế từng ảnh (giữ sắc nét tối đa trong ngưỡng 2400px)
+        // Xác định kích thước khung ảnh tối ưu theo tỷ lệ thực tế từng ảnh (giữ sắc nét trong ngưỡng 2200px)
         let innerW = 0;
         let innerH = 0;
         imgs.forEach((im) => {
@@ -5550,10 +5922,10 @@ QUY TẮC BẮT BUỘC:
           ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
         });
 
-        let dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.84);
         let base64Data = dataUrl.split(',')[1];
-        if (base64Data.length > MAX_BASE64_BYTES_FOR_GROQ) {
-          dataUrl = canvas.toDataURL('image/jpeg', 0.76);
+        if (base64Data.length > MAX_BASE64_BYTES_STITCH) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.74);
           base64Data = dataUrl.split(',')[1];
         }
         return {
@@ -5610,7 +5982,7 @@ QUY TẮC BẮT BUỘC:
       }
 
       /* =====================================================================
-         7. ĐỘNG CƠ ĐA AI TỰ CHUYỂN ĐỔI (GEMINI -> GROQ -> OPENROUTER)
+         7. ĐỘNG CƠ ĐA AI NỘI BỘ V5.0 (GEMINI FLASH -> GEMMA 4 -> OPENROUTER ƯU TIÊN THẤP)
       ===================================================================== */
       function sleepWithAbort(ms, signal) {
         return new Promise((resolve, reject) => {
@@ -5723,63 +6095,106 @@ QUY TẮC BẮT BUỘC:
         },
       };
 
-      /** 7A. Gọi Google Gemini API */
+      /** 7A. Gọi Google AI Studio API (hỗ trợ cả Gemini Flash lẫn Gemma 4 Vision thinkingLevel MINIMAL + tự dự phòng khi 400) */
       async function callGeminiOnce(apiKey, model, payload, parentSignal, customPrompt = OCR_SYSTEM_PROMPT, customSchema = DEFAULT_GEMINI_OCR_SCHEMA) {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const body = {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: customPrompt || OCR_SYSTEM_PROMPT },
-              { inline_data: { mime_type: payload.mimeType, data: payload.base64Data } },
-            ],
-          }],
-          generationConfig: {
-            maxOutputTokens: 16384,
-            responseMimeType: 'application/json',
-            responseSchema: customSchema || DEFAULT_GEMINI_OCR_SCHEMA,
-          },
+        const isGemma4 = /^gemma-4/i.test(String(model || ''));
+        const providerLabel = isGemma4 ? 'Gemma 4' : 'Gemini';
+
+        const makeBody = (relaxedConfig = false) => {
+          let generationConfig;
+          if (isGemma4) {
+            generationConfig = relaxedConfig
+              ? { maxOutputTokens: 16384 }
+              : {
+                  maxOutputTokens: 16384,
+                  thinkingConfig: { thinkingLevel: 'MINIMAL' },
+                  responseMimeType: 'application/json',
+                };
+          } else {
+            generationConfig = relaxedConfig
+              ? { maxOutputTokens: 16384, responseMimeType: 'application/json' }
+              : {
+                  maxOutputTokens: 16384,
+                  responseMimeType: 'application/json',
+                  responseSchema: customSchema || DEFAULT_GEMINI_OCR_SCHEMA,
+                };
+          }
+          return {
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: customPrompt || OCR_SYSTEM_PROMPT },
+                { inline_data: { mime_type: payload.mimeType, data: payload.base64Data } },
+              ],
+            }],
+            generationConfig,
+          };
         };
 
-        const res = await fetchWithTimeout(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }, parentSignal);
-
-        const text = await res.text();
+        let res;
+        let text = '';
         let data = null;
-        try { data = JSON.parse(text); } catch {}
+        for (let cfgPass = 0; cfgPass < 2; cfgPass++) {
+          res = await fetchWithTimeout(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(makeBody(cfgPass === 1)),
+          }, parentSignal);
+
+          text = await res.text();
+          data = null;
+          try { data = JSON.parse(text); } catch {}
+
+          if (res.ok) break;
+          const msg = data?.error?.message || res.statusText || '';
+          const isKeyErr = res.status === 400 && /API[_ ]?KEY|api key|invalid key/i.test(msg);
+          // Nếu Gemma 4 hoặc model mới báo 400 do thinkingConfig/responseSchema -> tự gọi lại 1 lần bỏ cấu hình mở rộng
+          if (cfgPass === 0 && res.status === 400 && !isKeyErr) {
+            continue;
+          }
+          break;
+        }
 
         if (!res.ok) {
           const msg = data?.error?.message || res.statusText || 'Lỗi không xác định';
-          if (res.status === 400 && /API[_ ]?KEY|key/i.test(msg)) {
-            throw Object.assign(new Error('Gemini API Key không hợp lệ.'), { badKey: true, failover: true });
+          if (res.status === 400 && /API[_ ]?KEY|api key|invalid key/i.test(msg)) {
+            throw Object.assign(new Error(`${providerLabel} API Key không hợp lệ.`), { badKey: true, failover: true });
           }
-          if (res.status === 403) throw Object.assign(new Error('Gemini Key không có quyền (403).'), { badKey: true, failover: true });
+          if (res.status === 403) throw Object.assign(new Error(`${providerLabel} Key không có quyền (403).`), { badKey: true, failover: true });
           if (res.status === 404) throw Object.assign(new Error(`Không thấy model "${model}" (404).`), { modelNotFound: true, failover: true });
-          if (res.status === 429) throw Object.assign(new Error(`Gemini hết lượt miễn phí (429).`), { quotaHit: true, failover: true });
-          if (res.status >= 500) throw Object.assign(new Error(`Gemini đang bận (${res.status}).`), { transient: true, failover: true });
-          throw Object.assign(new Error(`Gemini lỗi (${res.status}): ${msg}`), { failover: true });
+          if (res.status === 429) {
+            const isDailyQuota = /per\s*day|daily|rpd|requestsperday|quota.*day/i.test(msg);
+            const retryAfterMs = parseRetryAfterMs(res.headers);
+            const resetAt = retryAfterMs || (isDailyQuota ? getNextPacificMidnightMs() : Date.now() + SLOT_COOLDOWN_MS);
+            throw Object.assign(new Error(`${providerLabel} hết lượt miễn phí (429).`), {
+              quotaHit: true,
+              dailyQuota: isDailyQuota,
+              resetAt,
+              failover: true,
+            });
+          }
+          if (res.status >= 500) throw Object.assign(new Error(`${providerLabel} đang bận (${res.status}).`), { transient: true, failover: true });
+          throw Object.assign(new Error(`${providerLabel} lỗi (${res.status}): ${msg}`), { failover: true });
         }
 
         const candidate = data?.candidates?.[0];
         const raw = (candidate?.content?.parts || []).map((p) => p.text || '').join('').trim();
         if (!raw) {
-          if (candidate?.finishReason === 'SAFETY') throw Object.assign(new Error('Gemini chặn bộ lọc an toàn.'), { failover: true });
-          throw Object.assign(new Error('Gemini trả về trống.'), { failover: true });
+          if (candidate?.finishReason === 'SAFETY') throw Object.assign(new Error(`${providerLabel} chặn bộ lọc an toàn.`), { failover: true });
+          throw Object.assign(new Error(`${providerLabel} trả về trống.`), { failover: true });
         }
 
         const parsed = parseJsonArraySafe(raw);
         return {
           items: parsed.items,
           truncated: candidate?.finishReason === 'MAX_TOKENS' || parsed.truncated,
-          providerLabel: 'Gemini',
+          providerLabel,
           usedModel: model,
         };
       }
 
-      /** 7B. Gọi các API chuẩn OpenAI Vision (Groq & OpenRouter) */
+      /** 7B. Gọi OpenRouter Free Vision (chuẩn OpenAI Vision — dự phòng ưu tiên thấp cuối cùng) */
       async function callOpenAIVisionOnce(providerName, endpoint, apiKey, model, payload, parentSignal, extraHeaders = {}, customPrompt = OCR_SYSTEM_PROMPT) {
         const body = {
           model,
@@ -5815,7 +6230,15 @@ QUY TẮC BẮT BUỘC:
             throw Object.assign(new Error(`${providerName} API Key không hợp lệ (${res.status}).`), { badKey: true, failover: true });
           }
           if (res.status === 402 || res.status === 429) {
-            throw Object.assign(new Error(`${providerName} hết lượt miễn phí (${res.status}).`), { quotaHit: true, failover: true });
+            const isDailyQuota = res.status === 402 || /per\s*day|daily|free-models-per-day|limit.*day/i.test(msg);
+            const retryAfterMs = parseRetryAfterMs(res.headers);
+            const resetAt = retryAfterMs || (isDailyQuota ? getNextUtcMidnightMs() : Date.now() + SLOT_COOLDOWN_MS);
+            throw Object.assign(new Error(`${providerName} hết lượt miễn phí (${res.status}).`), {
+              quotaHit: true,
+              dailyQuota: isDailyQuota,
+              resetAt,
+              failover: true,
+            });
           }
           if (res.status === 404) {
             throw Object.assign(new Error(`${providerName} không có model "${model}" (404).`), { modelNotFound: true, failover: true });
@@ -5839,21 +6262,70 @@ QUY TẮC BẮT BUỘC:
         };
       }
 
-      /** Xây dựng danh sách ứng viên (hãng + key + model) theo thứ tự ưu tiên */
-      function buildExecutionChain(keys, primaryGeminiModel) {
+      /**
+       * Xây dựng chuỗi ưu tiên AI nội bộ V5.0:
+       * - Quét thường: (1A) Google Gemini Flash -> (1B) Google Gemma 4 Vision MINIMAL (~14.400 RPD/Key) -> (2 - Ưu tiên thấp) OpenRouter Free Vision
+       * - Quét lại ảnh lỗi (retryFromError: true): Nhảy thẳng (1A) Google Gemma 4 MINIMAL -> (1B) Google Gemini Flash -> (2 - Ưu tiên thấp) OpenRouter
+       */
+      function buildExecutionChain(keys, primaryGeminiModel, options = {}) {
         const chain = [];
+        const retryFromError = Boolean(options.retryFromError);
+        const gKeys = getProviderKeyList('gemini', keys);
+        const orKeys = getProviderKeyList('openrouter', keys);
 
-        // 1. Google Gemini (xoay từng Key, mỗi Key xoay các model)
-        if (keys.gemini.length > 0) {
-          const geminiModels = [primaryGeminiModel, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== primaryGeminiModel)];
-          keys.gemini.forEach((key, kIdx) => {
-            const keyTag = keys.gemini.length > 1 ? `Gemini #${kIdx + 1}` : 'Gemini';
-            geminiModels.forEach((model) => {
+        if (gKeys.length > 0) {
+          const primaryIsGemma4 = /^gemma-4/i.test(String(primaryGeminiModel || ''));
+          const gemmaModels = primaryIsGemma4
+            ? [primaryGeminiModel, ...GEMMA4_VISION_MODELS.filter((m) => m !== primaryGeminiModel)]
+            : [...GEMMA4_VISION_MODELS];
+          const geminiModels = primaryIsGemma4
+            ? [...GEMINI_FALLBACK_MODELS]
+            : [primaryGeminiModel, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== primaryGeminiModel)];
+
+          const pushGoogleWave = (modelsList, tierTag) => {
+            gKeys.forEach((key, kIdx) => {
+              const keySuffix = gKeys.length > 1 ? ` #${kIdx + 1}` : '';
+              modelsList.forEach((model) => {
+                const isG4 = /^gemma-4/i.test(model);
+                chain.push({
+                  slotId: `gemini_${kIdx}_${model}`,
+                  keySlotId: `gemini_key_${kIdx}`,
+                  keyIndex: kIdx,
+                  provider: 'gemini',
+                  priority: 'high',
+                  tier: tierTag,
+                  label: `${isG4 ? 'Gemma 4' : 'Gemini'}${keySuffix}`,
+                  apiKey: key,
+                  model,
+                });
+              });
+            });
+          };
+
+          if (retryFromError || primaryIsGemma4) {
+            // Quét lại ảnh lỗi hoặc người dùng chọn Gemma 4 làm chính -> nhảy thẳng Gemma 4 MINIMAL trước rồi mới tới Gemini Flash
+            pushGoogleWave(gemmaModels, 'gemma4');
+            pushGoogleWave(geminiModels, 'gemini');
+          } else {
+            // Quét thường: ưu tiên Gemini Flash nét nhất -> tự nối sang Gemma 4 (~14.400 lượt/ngày)
+            pushGoogleWave(geminiModels, 'gemini');
+            pushGoogleWave(gemmaModels, 'gemma4');
+          }
+        }
+
+        // Ưu tiên thấp (dự phòng cuối cùng): OpenRouter chỉ có ít lượt miễn phí/ngày nên CHỈ dùng khi toàn bộ Google (Gemini + Gemma 4) đều hết lượt/lỗi
+        if (orKeys.length > 0) {
+          orKeys.forEach((key, kIdx) => {
+            const keySuffix = orKeys.length > 1 ? ` #${kIdx + 1}` : '';
+            OPENROUTER_FREE_VISION_MODELS.forEach((model) => {
               chain.push({
-                slotId: `gemini_${kIdx}_${model}`,
-                keySlotId: `gemini_key_${kIdx}`,
-                provider: 'gemini',
-                label: keyTag,
+                slotId: `openrouter_${kIdx}_${model}`,
+                keySlotId: `openrouter_key_${kIdx}`,
+                keyIndex: kIdx,
+                provider: 'openrouter',
+                priority: 'low',
+                tier: 'openrouter_fallback',
+                label: `OpenRouter${keySuffix}`,
                 apiKey: key,
                 model,
               });
@@ -5861,50 +6333,39 @@ QUY TẮC BẮT BUỘC:
           });
         }
 
-        // 2. Groq (Llama 4 Vision — miễn phí, siêu nhanh)
-        if (keys.groq) {
-          GROQ_VISION_MODELS.forEach((model) => {
-            chain.push({
-              slotId: `groq_${model}`,
-              keySlotId: 'groq_key',
-              provider: 'groq',
-              label: 'Groq',
-              apiKey: keys.groq,
-              model,
-            });
-          });
-        }
-
-        // 3. OpenRouter (:free Vision models)
-        if (keys.openrouter) {
-          OPENROUTER_FREE_VISION_MODELS.forEach((model) => {
-            chain.push({
-              slotId: `openrouter_${model}`,
-              keySlotId: 'openrouter_key',
-              provider: 'openrouter',
-              label: 'OpenRouter',
-              apiKey: keys.openrouter,
-              model,
-            });
-          });
-        }
-
         return chain;
       }
 
-      /** Chạy chuỗi dự phòng đa AI: tự bỏ qua slot/key đã hết lượt hoặc sai key trong cùng phiên */
+      /** Chạy chuỗi dự phòng đa AI: truyền chặt AbortSignal (bấm Dừng hủy tức thì), tôn trọng cooldown 120s/reset xuyên đợt, ưu tiên Google trước OpenRouter cuối */
       async function callMultiAIWithFailover(chain, payload, signal, skippedSlots, onStatus, options = {}) {
         const errorsByProvider = new Map();
-        const badKeyProviders = new Set();
+        const badKeySlotsByProvider = { gemini: new Set(), openrouter: new Set() };
+        const quotaResetByProvider = { gemini: 0, openrouter: 0 };
         const customPrompt = options.prompt || OCR_SYSTEM_PROMPT;
         const customSchema = options.geminiSchema || DEFAULT_GEMINI_OCR_SCHEMA;
+        const keysSnapshot = options.keys || getConfiguredKeys();
+        let skippedByCooldownCount = 0;
+        let earliestCooldownMs = Infinity;
 
         for (let i = 0; i < chain.length; i++) {
           const step = chain[i];
           if (signal?.aborted) throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
           if (skippedSlots.has(step.slotId) || skippedSlots.has(step.keySlotId)) continue;
 
-          if (onStatus) onStatus(`Đang đọc bằng ${step.label} (${step.model.split('/').pop()})...`);
+          // Kiểm tra cooldown xuyên đợt (120s cho RPM hoặc mốc reset cho RPD)
+          const coolRem = getSlotCooldownRemainingMs(step.slotId);
+          if (coolRem > 0) {
+            skippedByCooldownCount++;
+            const until = state.slotCooldownMap.get(step.slotId) || (Date.now() + coolRem);
+            if (until < earliestCooldownMs) earliestCooldownMs = until;
+            continue;
+          }
+
+          if (onStatus) {
+            const shortModel = step.model.split('/').pop();
+            const lowTag = step.priority === 'low' ? ' [Dự phòng cuối]' : '';
+            onStatus(`Đang đọc bằng ${step.label} (${shortModel})${lowTag}...`);
+          }
 
           const maxAttempts = step.provider === 'gemini' && i === 0 ? 2 : 1;
           for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -5912,17 +6373,6 @@ QUY TẮC BẮT BUỘC:
               let result = null;
               if (step.provider === 'gemini') {
                 result = await callGeminiOnce(step.apiKey, step.model, payload, signal, customPrompt, customSchema);
-              } else if (step.provider === 'groq') {
-                result = await callOpenAIVisionOnce(
-                  'Groq',
-                  'https://api.groq.com/openai/v1/chat/completions',
-                  step.apiKey,
-                  step.model,
-                  payload,
-                  signal,
-                  {},
-                  customPrompt
-                );
               } else if (step.provider === 'openrouter') {
                 result = await callOpenAIVisionOnce(
                   'OpenRouter',
@@ -5939,8 +6389,13 @@ QUY TẮC BẮT BUỘC:
                 );
               }
               if (result) {
-                if (!badKeyProviders.has(step.provider)) {
-                  setProviderStatus(step.provider, 'ok', 'Hoạt động tốt khi quét gần nhất.');
+                if (!badKeySlotsByProvider[step.provider]?.size) {
+                  const prevStatuses = (state.providerStatus[step.provider]?.keyStatuses || []).slice();
+                  if (Number.isInteger(step.keyIndex)) prevStatuses[step.keyIndex] = 'ok';
+                  const okNote = step.provider === 'gemini'
+                    ? `Hoạt động tốt (${result.providerLabel}: ${step.model}).`
+                    : `Dự phòng cuối hoạt động tốt (${step.model.split('/').pop()}).`;
+                  setProviderStatus(step.provider, 'ok', okNote, keysSnapshot, { resetAt: 0, keyStatuses: prevStatuses });
                   updateSettingsUI();
                 }
                 return result;
@@ -5952,28 +6407,47 @@ QUY TẮC BẮT BUỘC:
                 errorsByProvider.set(step.label, err.message);
               }
 
-              // Sai key -> bỏ qua toàn bộ model của key này cho cả đợt quét và đánh dấu cần cập nhật
+              // Sai key -> bỏ qua toàn bộ model của key này cho cả đợt quét và đánh dấu từng ô Key lỗi
               if (err.badKey) {
                 skippedSlots.add(step.keySlotId);
-                badKeyProviders.add(step.provider);
-                setProviderStatus(step.provider, 'invalid', `${step.label} sai hoặc đã hết hạn — cần cập nhật Key mới.`);
+                badKeySlotsByProvider[step.provider]?.add(step.keyIndex);
+                const prevStatuses = (state.providerStatus[step.provider]?.keyStatuses || []).slice();
+                if (Number.isInteger(step.keyIndex)) prevStatuses[step.keyIndex] = 'invalid';
+                setProviderStatus(step.provider, 'invalid', `${step.label} sai hoặc đã hết hạn — cần cập nhật Key mới.`, keysSnapshot, { keyStatuses: prevStatuses });
                 updateSettingsUI();
                 break;
               }
-              // Hết lượt / 404 -> đánh dấu bỏ qua model này (với OpenRouter 429 thì bỏ qua model đó để thử model :free khác)
+              // Hết lượt / 404 -> đặt cooldown cho slot này để ảnh sau nhảy thẳng sang slot khỏe
               if (err.quotaHit || err.modelNotFound) {
                 skippedSlots.add(step.slotId);
-                if (err.quotaHit && !badKeyProviders.has(step.provider)) {
-                  setProviderStatus(step.provider, 'quota', `${step.label} tạm hết lượt miễn phí (429).`);
-                  updateSettingsUI();
+                if (err.quotaHit) {
+                  const untilMs = err.resetAt || (Date.now() + SLOT_COOLDOWN_MS);
+                  setSlotCooldown(step.slotId, untilMs);
+                  quotaResetByProvider[step.provider] = quotaResetByProvider[step.provider]
+                    ? Math.min(quotaResetByProvider[step.provider], untilMs)
+                    : untilMs;
+                  const prevStatuses = (state.providerStatus[step.provider]?.keyStatuses || []).slice();
+                  if (Number.isInteger(step.keyIndex) && prevStatuses[step.keyIndex] !== 'invalid') {
+                    prevStatuses[step.keyIndex] = 'quota';
+                  }
+                  if (!badKeySlotsByProvider[step.provider]?.size) {
+                    setProviderStatus(step.provider, 'quota', `${step.label} tạm hết lượt (429).`, keysSnapshot, {
+                      resetAt: quotaResetByProvider[step.provider],
+                      keyStatuses: prevStatuses,
+                    });
+                    updateSettingsUI();
+                  }
                 }
                 if (onStatus) onStatus(`${step.label} hết lượt/bận → tự chuyển AI dự phòng...`);
                 break;
               }
-              // Lỗi tạm thời 5xx -> retry 1 lần ngắn rồi nhảy sang dự phòng
+              // Lỗi tạm thời 5xx -> retry 1 lần ngắn rồi đặt cooldown ngắn & nhảy sang dự phòng
               if (err.transient && attempt + 1 < maxAttempts) {
                 await sleepWithAbort(1600, signal);
                 continue;
+              }
+              if (err.transient) {
+                setSlotCooldown(step.slotId, Date.now() + 45000);
               }
               break;
             }
@@ -5983,6 +6457,9 @@ QUY TẮC BẮT BUỘC:
         const summary = Array.from(errorsByProvider.entries())
           .map(([name, msg]) => `${name}: ${msg}`)
           .join('\n');
+        if (!summary && skippedByCooldownCount > 0 && Number.isFinite(earliestCooldownMs)) {
+          throw new Error(`Tất cả các nguồn AI đang tạm nghỉ sau giới hạn (429) — hồi lại ${formatCountdownVn(earliestCooldownMs)}.`);
+        }
         throw new Error(summary || 'Tất cả các nguồn AI đã cài đặt đều đang bận hoặc hết lượt.');
       }
 
@@ -6134,6 +6611,14 @@ QUY TẮC BẮT BUỘC:
         };
 
         const wb = XLSX.utils.book_new();
+        wb.Props = {
+          Title: 'Danh sách nông dân — AgriSheet AI V5.0',
+          Subject: 'Số hóa danh sách nông dân bằng AI',
+          Author: 'Trịnh Phước Lợi',
+          Company: 'AgriSheet AI',
+          Comments: '© 2027 Trịnh Phước Lợi — AgriSheet AI. All Rights Reserved.',
+          CreatedDate: new Date(),
+        };
         XLSX.utils.book_append_sheet(wb, ws, 'Danh sach nong dan');
         wb._lastDataRow = rows.length + 1;
         return wb;
@@ -6495,23 +6980,100 @@ QUY TẮC BẮT BUỘC:
         return resolveDittoAcrossRows(rawMerged);
       }
 
+      /** Xuất ngay các ảnh đã đọc xong (bỏ qua ảnh lỗi hoặc khi đã xóa ảnh lỗi — KHÔNG gọi lại AI tốn token) */
+      async function finalizeDoneImagesNow(options = {}) {
+        clearError();
+        const doneEntries = state.images.filter((im) => im.status === 'done' && Array.isArray(im.extractedRows));
+        if (!doneEntries.length) {
+          showToast('Chưa có ảnh nào đọc xong để xuất.', 'warn');
+          return { exported: false, count: 0 };
+        }
+        const skippedCount = state.images.length - doneEntries.length;
+        const perImageResults = doneEntries.map((im) => im.extractedRows);
+        const usedProviders = doneEntries.map((im) => im.usedProvider).filter(Boolean);
+        const batchRows = applyDefaultLocation(mergePerImageResults(perImageResults));
+
+        if (!batchRows.length) {
+          showToast('Các ảnh đã quét không có dữ liệu nông dân nào.', 'warn');
+          return { exported: false, count: 0 };
+        }
+
+        const isMergeTask = Boolean(state.mergeMode);
+        if (isMergeTask) {
+          const nextBatchNum = state.mergeQueue.reduce((maxN, b) => Math.max(maxN, b.batchNum || 0), 0) + 1;
+          const batchExportableCount = prepareExportRows(batchRows).rows.length;
+          state.mergeQueue.push({
+            id: generateId(),
+            batchNum: nextBatchNum,
+            imageCount: doneEntries.length,
+            rows: batchRows,
+            createdAt: Date.now(),
+          });
+          saveMergeQueue();
+
+          state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
+          state.images = [];
+          state.batchExported = true;
+
+          const totalMergedCount = prepareExportRows(getMergedQueueRows()).rows.length;
+          renderThumbnails();
+          updateActionButtons();
+          updateMergeQueueUI();
+          const skipMsg = skippedCount > 0 ? ` (đã bỏ qua ${skippedCount} ảnh lỗi/chưa xong)` : '';
+          showToast(`Đã thêm Đợt #${nextBatchNum} (${batchExportableCount} dòng từ ${doneEntries.length} ảnh${skipMsg}) vào danh sách gộp · Tổng ${totalMergedCount} dòng!`, 'success');
+          return { exported: true, count: batchExportableCount, mode: 'merge' };
+        }
+
+        const { rows: exportableRows, skippedNoPhone } = prepareExportRows(batchRows);
+        if (!exportableRows.length) {
+          showToast(`Cả ${batchRows.length} dòng đều không có SĐT (đang bật bỏ dòng trống SĐT).`, 'warn');
+          return { exported: false, count: 0 };
+        }
+        const fileName = buildExportFileName(el.filePrefixInput.value);
+        state.lastRows = batchRows;
+        state.lastFileName = fileName;
+        saveLastRows();
+
+        exportRowsToStyledExcel(batchRows, fileName);
+        await addExportToHistory({ fileName, rows: batchRows, usedProviders });
+        state.batchExported = true;
+        el.resultBanner.classList.add('hidden');
+        updateActionButtons();
+        const skipPhoneText = skippedNoPhone > 0 ? ` (bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
+        const skipImgText = skippedCount > 0 ? ` · bỏ qua ${skippedCount} ảnh lỗi` : '';
+        showToast(`Đã xuất ${exportableRows.length} dòng từ ${doneEntries.length} ảnh đã xong${skipPhoneText}${skipImgText} và lưu vào "Kho file & Danh sách tổng"!`, 'success');
+        return { exported: true, count: exportableRows.length, fileName, mode: 'single' };
+      }
+
       async function runExtractAndExport() {
         clearError();
         if (!state.mergeMode) el.resultBanner.classList.add('hidden');
         state.pendingAutoDownload = false;
+        if (!state.images.length) return;
+
+        // Nếu toàn bộ ảnh hiện tại đều đã đọc xong và chưa xuất (vd vừa xóa ảnh lỗi) -> xuất NGAY không quét lại AI!
+        const allAlreadyDone = state.images.every((im) => im.status === 'done' && Array.isArray(im.extractedRows));
+        if (allAlreadyDone && !state.batchExported) {
+          await finalizeDoneImagesNow({ fromPrimaryBtn: true });
+          return;
+        }
 
         const keys = getConfiguredKeys();
-        const chain = buildExecutionChain(keys, getActiveGeminiModel());
+        const hasErrorsToRetry = !allAlreadyDone && state.images.some((im) => im.status === 'error');
+        const chain = buildExecutionChain(keys, getActiveGeminiModel(), { retryFromError: hasErrorsToRetry });
 
         if (chain.length === 0) {
           setActiveTab('settings');
+          setSettingsFolderOpen('ai', true);
           setKeysUnlocked(true);
-          showError('Chưa nhập API Key nào', 'Chuyển sang tab Cài đặt & AI để dán ít nhất 1 API Key miễn phí (có hướng dẫn lấy ngay trong app).');
-          el.geminiKeysInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(() => el.geminiKeysInput.focus(), 250);
+          showError('Chưa nhập API Key nào', 'Chuyển sang tab Cài đặt & AI để dán ít nhất 1 Google AI Studio Key miễn phí (có hướng dẫn lấy ngay trong app).');
+          const firstInput = el.geminiKeySlots?.querySelector?.('[data-key-input]');
+          if (firstInput) {
+            if (typeof firstInput.scrollIntoView === 'function') firstInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => { if (typeof firstInput.focus === 'function') firstInput.focus(); }, 250);
+          }
           return;
         }
-        if (!state.images.length) return;
         if (navigator.onLine === false) {
           showError('Không có mạng', 'Vui lòng bật Wi-Fi hoặc 4G rồi thử lại.');
           return;
@@ -6522,8 +7084,9 @@ QUY TẮC BẮT BUỘC:
         const singlePrompt = buildActiveOcrPrompt();
 
         const total = state.images.length;
-        const allAlreadyDone = state.images.every((im) => im.status === 'done' && Array.isArray(im.extractedRows));
         if (allAlreadyDone) {
+          // Người dùng chủ động bấm "Quét lại" sau khi đã xuất
+          state.batchExported = false;
           state.images.forEach((im) => {
             im.status = 'pending';
             im.extractedRows = null;
@@ -6572,16 +7135,20 @@ QUY TẮC BẮT BUỘC:
         const initPct = Math.round((completed / total) * 100);
         el.progressPercent.textContent = `${initPct}%`;
         el.progressBarFill.style.width = `${initPct}%`;
-        el.progressText.textContent = isResuming
-          ? `Đang quét tiếp (${completed}/${total} ảnh đã xong)...`
-          : usingStitchedGroups
-            ? `Đang ghép ${pendingIndices.length} ảnh thành ${pendingGroups.length} lượt quét...`
-            : (isMergeTask ? `Đang quét đợt mới (${total} ảnh)...` : `Đang đọc ${total} ảnh...`);
-        el.progressSubtext.textContent = isResuming
-          ? `Đã giữ nguyên kết quả ${completed} ảnh trước đó — đang chạy tiếp các ảnh còn lại...`
-          : usingStitchedGroups
-            ? `Chế độ ghép lưới tiết kiệm AI (${pendingGroups.map((g) => g.length).join(' + ')} ảnh/lượt)...`
-            : 'Đang khởi chạy chuỗi AI...';
+        el.progressText.textContent = hasErrorsToRetry
+          ? `Đang quét lại ${pendingIndices.length} ảnh lỗi (ưu tiên Gemma 4)...`
+          : isResuming
+            ? `Đang quét tiếp (${completed}/${total} ảnh đã xong)...`
+            : usingStitchedGroups
+              ? `Đang ghép ${pendingIndices.length} ảnh thành ${pendingGroups.length} lượt quét...`
+              : (isMergeTask ? `Đang quét đợt mới (${total} ảnh)...` : `Đang đọc ${total} ảnh...`);
+        el.progressSubtext.textContent = hasErrorsToRetry
+          ? 'Đang nhảy thẳng sang Gemma 4 siêu hạn mức để xử lý ảnh lỗi...'
+          : isResuming
+            ? `Đã giữ nguyên kết quả ${completed} ảnh trước đó — đang chạy tiếp các ảnh còn lại...`
+            : usingStitchedGroups
+              ? `Chế độ ghép lưới tiết kiệm AI (${pendingGroups.map((g) => g.length).join(' + ')} ảnh/lượt)...`
+              : 'Đang khởi chạy chuỗi AI (Google Gemini → Gemma 4 → OpenRouter)...';
 
         await acquireWakeLock();
 
@@ -6611,10 +7178,10 @@ QUY TẮC BẮT BUỘC:
             try {
               let payload;
               if (isStitched) {
-                payload = await prepareStitchedCollagePayload(group.map((idx) => state.images[idx].file));
+                payload = await prepareStitchedCollagePayload(group.map((idx) => state.images[idx]));
               } else {
                 const imgObj = state.images[firstIdx];
-                payload = imgObj.cachedPayload || (await prepareImagePayload(imgObj.file));
+                payload = imgObj.cachedPayload || (await prepareImagePayload(imgObj));
                 imgObj.cachedPayload = payload;
                 imagePayloads[firstIdx] = payload;
               }
@@ -6633,7 +7200,7 @@ QUY TẮC BẮT BUỘC:
                 state.abortController.signal,
                 skippedSlots,
                 (msg) => { el.progressSubtext.textContent = `${groupLabel}: ${msg}`; },
-                { prompt: promptForCall }
+                { prompt: promptForCall, keys }
               );
 
               usedProviders.push(result.providerLabel);
@@ -6704,17 +7271,19 @@ QUY TẮC BẮT BUỘC:
               // Dọn ảnh đợt vừa xong để sẵn sàng chọn ảnh đợt tiếp theo ngay
               state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
               state.images = [];
+              state.batchExported = true;
 
               const totalMergedCount = prepareExportRows(getMergedQueueRows()).rows.length;
               updateMergeQueueUI();
               showToast(`Đã thêm Đợt #${nextBatchNum} (${batchExportableCount} dòng) vào danh sách gộp · Tổng hiện có ${totalMergedCount} dòng!`, 'success');
             } else if (!allDoneNow && completed > 0) {
-              showToast(`Đã giữ ${completed}/${total} ảnh xong của đợt này — bấm "Tiếp tục quét đợt này" để hoàn tất rồi tự cộng dồn!`, 'info');
+              state.batchExported = false;
+              showToast(`Đã giữ ${completed}/${total} ảnh xong — bấm "Quét lại ảnh lỗi" hoặc "Thêm ngay ${completed} ảnh đã xong vào gộp"!`, 'info');
             } else if (!state.cancelRequested && !errors.length && batchRows.length === 0) {
               showToast('Không tìm thấy danh sách nào trên ảnh.', 'warn');
             }
           } else {
-            // CHẾ ĐỘ QUÉT NHANH 1 LẦN: xuất thẳng file Excel rồi tự cất gọn vào thư mục "File đã xuất"
+            // CHẾ ĐỘ QUÉT NHANH 1 LẦN: xuất thẳng file Excel rồi tự cất gọn vào thư mục "Kho file & Danh sách tổng"
             if (batchRows.length > 0) {
               const { rows: exportableRows, skippedNoPhone } = prepareExportRows(batchRows);
               const fileName = buildExportFileName(el.filePrefixInput.value);
@@ -6725,18 +7294,22 @@ QUY TẮC BẮT BUỘC:
               if (allDoneNow && exportableRows.length > 0) {
                 if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
                   state.pendingAutoDownload = true;
+                  state.batchExported = false;
                   updateResultBanner(false, usedProviders);
                 } else {
                   exportRowsToStyledExcel(batchRows, fileName);
                   await addExportToHistory({ fileName, rows: batchRows, usedProviders });
+                  state.batchExported = true;
                   el.resultBanner.classList.add('hidden');
                   const skipText = skippedNoPhone > 0 ? ` (đã bỏ ${skippedNoPhone} dòng trống SĐT)` : '';
                   showToast(`Đã tải ${exportableRows.length} dòng ra Excel${skipText} và lưu gọn vào "Kho file & Danh sách tổng"!`, 'success');
                 }
               } else if (!allDoneNow) {
+                state.batchExported = false;
                 updateResultBanner(false, usedProviders);
-                showToast(`Đã lưu ${exportableRows.length} dòng từ ${completed}/${total} ảnh — bấm "Tiếp tục quét" để chạy nốt!`, 'info');
+                showToast(`Đã giữ ${exportableRows.length} dòng từ ${completed}/${total} ảnh — có thể quét lại ảnh lỗi hoặc xuất ngay phần đã xong!`, 'info');
               } else {
+                state.batchExported = false;
                 updateResultBanner(false, usedProviders);
                 showToast(`Cả ${batchRows.length} dòng đều không có SĐT (đang bật bỏ dòng trống SĐT).`, 'warn');
               }
@@ -6786,6 +7359,7 @@ QUY TẮC BẮT BUỘC:
       el.btnClearImages.addEventListener('click', () => {
         state.images.forEach((im) => URL.revokeObjectURL(im.previewUrl));
         state.images = [];
+        state.batchExported = false;
         renderThumbnails();
         updateActionButtons();
       });
@@ -6797,6 +7371,7 @@ QUY TẮC BẮT BUỘC:
           if (idx !== -1) {
             URL.revokeObjectURL(state.images[idx].previewUrl);
             state.images.splice(idx, 1);
+            if (state.images.length === 0) state.batchExported = false;
             renderThumbnails();
             updateActionButtons();
           }
@@ -7065,6 +7640,9 @@ QUY TẮC BẮT BUỘC:
       }
 
       el.btnExtractAndExport.addEventListener('click', runExtractAndExport);
+      if (el.btnExportPartialDone) {
+        el.btnExportPartialDone.addEventListener('click', () => finalizeDoneImagesNow({ fromPartialBtn: true }));
+      }
       el.btnCancelExtract.addEventListener('click', () => {
         state.cancelRequested = true;
         if (state.abortController) state.abortController.abort();
@@ -7082,7 +7660,9 @@ QUY TẮC BẮT BUỘC:
         state.lastFileName = fileName;
         exportRowsToStyledExcel(state.lastRows, fileName);
         await addExportToHistory({ fileName, rows: state.lastRows });
+        state.batchExported = true;
         el.resultBanner.classList.add('hidden');
+        updateActionButtons();
         showToast(`Đã tải ${rows.length} dòng và lưu vào "Kho file & Danh sách tổng".`, 'success');
       });
 
@@ -7157,25 +7737,83 @@ QUY TẮC BẮT BUỘC:
         });
       }
 
+      if (el.btnAddGeminiKey) {
+        el.btnAddGeminiKey.addEventListener('click', () => appendKeySlot('gemini', '', true));
+      }
+      if (el.btnAddOpenRouterKey) {
+        el.btnAddOpenRouterKey.addEventListener('click', () => appendKeySlot('openrouter', '', true));
+      }
+
+      // Tự động tách chuỗi nhiều Key (xuống dòng, dấu phẩy, chấm phẩy) thành từng ô Key riêng khi dán
+      el.accSettingsPanel.addEventListener('paste', (e) => {
+        const inp = e.target?.closest?.('[data-key-input]');
+        if (!inp) return;
+        const pasted = e.clipboardData?.getData?.('text') || '';
+        const parts = parseKeyList(pasted);
+        if (parts.length <= 1) return;
+        e.preventDefault();
+        const provider = inp.dataset.keyInput;
+        const container = getKeySlotsContainer(provider);
+        if (!container || typeof container.querySelectorAll !== 'function') return;
+        const allInputs = Array.from(container.querySelectorAll('[data-key-input]'));
+        const idx = allInputs.indexOf(inp);
+        const existingVals = allInputs.map((i) => i.value.trim());
+        const merged = [];
+        existingVals.forEach((v, i) => {
+          if (i === idx) {
+            parts.forEach((p) => { if (!merged.includes(p)) merged.push(p); });
+          } else if (v && !merged.includes(v)) {
+            merged.push(v);
+          }
+        });
+        renderKeySlots(provider, merged.length ? merged : parts, []);
+        showToast(`Đã tự tách ${parts.length} Key thành từng ô riêng!`, 'info');
+      });
+
       el.accSettingsPanel.addEventListener('click', async (e) => {
         const copyBtn = e.target.closest('[data-copy-provider]');
         if (copyBtn) {
           const p = copyBtn.dataset.copyProvider;
-          let raw = '';
-          let label = '';
-          if (p === 'gemini') { raw = parseKeyList(el.geminiKeysInput.value).join('\n'); label = 'Google Gemini'; }
-          else if (p === 'groq') { raw = el.groqKeyInput.value.trim(); label = 'Groq'; }
-          else if (p === 'openrouter') { raw = el.openrouterKeyInput.value.trim(); label = 'OpenRouter'; }
+          const keysFromDom = readKeySlotsFromDom(p);
+          const keysList = keysFromDom.length ? keysFromDom : getProviderKeyList(p, getConfiguredKeys());
+          const raw = keysList.join('\n');
+          const label = p === 'openrouter' ? 'OpenRouter' : 'Google AI Studio';
           if (!raw) {
             showToast(`Chưa có Key ${label} để sao chép.`, 'warn');
             return;
           }
           try {
             await copyTextToClipboard(raw);
-            showToast(`Đã sao chép Key ${label}!`, 'success');
+            showToast(`Đã sao chép ${keysList.length} Key ${label}!`, 'success');
           } catch {
             showToast('Không thể sao chép tự động.', 'warn');
           }
+          return;
+        }
+        const delSlotBtn = e.target.closest('[data-del-slot]');
+        if (delSlotBtn) {
+          const provider = delSlotBtn.dataset.delSlot;
+          const container = getKeySlotsContainer(provider);
+          const row = delSlotBtn.closest('[data-slot-row]');
+          if (container && row && typeof container.querySelectorAll === 'function') {
+            const rows = Array.from(container.querySelectorAll('[data-slot-row]'));
+            if (rows.length <= 1) {
+              const inp = row.querySelector('[data-key-input]');
+              if (inp) inp.value = '';
+            } else {
+              const remaining = rows
+                .filter((r) => r !== row)
+                .map((r) => r.querySelector('[data-key-input]')?.value || '');
+              renderKeySlots(provider, remaining, []);
+            }
+          }
+          return;
+        }
+        const slotEyeBtn = e.target.closest('[data-toggle-slot-eye]');
+        if (slotEyeBtn) {
+          const row = slotEyeBtn.closest('[data-slot-row]');
+          const inp = row?.querySelector?.('[data-key-input]');
+          if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
           return;
         }
         const guideBtn = e.target.closest('[data-toggle-guide]');
@@ -7184,44 +7822,39 @@ QUY TẮC BẮT BUỘC:
           if (box) box.classList.toggle('hidden');
           return;
         }
-        const eyeBtn = e.target.closest('[data-toggle-eye]');
-        if (eyeBtn) {
-          const inp = document.getElementById(eyeBtn.dataset.toggleEye);
-          if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
-        }
       });
 
       function saveKeysFromInputs() {
-        const gKeys = parseKeyList(el.geminiKeysInput.value);
-        const groqKey = el.groqKeyInput.value.trim();
-        const orKey = el.openrouterKeyInput.value.trim();
+        const gKeys = readKeySlotsFromDom('gemini');
+        const orKeys = readKeySlotsFromDom('openrouter');
 
-        const keys = { gemini: gKeys, groq: groqKey, openrouter: orKey };
-        const hasAny = gKeys.length > 0 || !!groqKey || !!orKey;
+        const keys = { gemini: gKeys, openrouter: orKeys };
+        const hasAny = gKeys.length > 0 || orKeys.length > 0;
         if (!hasAny) return { saved: false, keys };
 
         try {
           if (gKeys.length) localStorage.setItem(STORAGE_KEYS.GEMINI_KEYS, gKeys.join('\n'));
           else localStorage.removeItem(STORAGE_KEYS.GEMINI_KEYS);
 
-          if (groqKey) localStorage.setItem(STORAGE_KEYS.GROQ_KEY, groqKey);
-          else localStorage.removeItem(STORAGE_KEYS.GROQ_KEY);
-
-          if (orKey) localStorage.setItem(STORAGE_KEYS.OPENROUTER_KEY, orKey);
+          if (orKeys.length) localStorage.setItem(STORAGE_KEYS.OPENROUTER_KEY, orKeys.join('\n'));
           else localStorage.removeItem(STORAGE_KEYS.OPENROUTER_KEY);
         } catch {}
 
-        // Xóa trạng thái cũ của hãng nào đã bị xóa hoặc đổi sang Key mới
-        ['gemini', 'groq', 'openrouter'].forEach((p) => {
+        // Xóa trạng thái & cooldown cũ của hãng nào đã bị xóa hoặc đổi sang Key mới
+        ACTIVE_PROVIDERS.forEach((p) => {
           const raw = getProviderKeyRaw(p, keys);
           const fp = getKeyFingerprint(raw);
           if (!raw || (state.providerStatus[p] && state.providerStatus[p].fp !== fp)) {
             delete state.providerStatus[p];
+            for (const slotKey of Array.from(state.slotCooldownMap.keys())) {
+              if (slotKey.startsWith(`${p}_`)) state.slotCooldownMap.delete(slotKey);
+            }
           }
         });
         saveProviderStatus();
 
-        el.geminiKeysInput.value = gKeys.join('\n');
+        renderKeySlots('gemini', gKeys, state.providerStatus.gemini?.keyStatuses || []);
+        renderKeySlots('openrouter', orKeys, state.providerStatus.openrouter?.keyStatuses || []);
         updateSettingsUI();
         return { saved: true, keys };
       }
@@ -7248,7 +7881,7 @@ QUY TẮC BẮT BUỘC:
             return;
           }
           keysToCheck = res.keys;
-        } else if (!keysToCheck.gemini.length && !keysToCheck.groq && !keysToCheck.openrouter) {
+        } else if (!keysToCheck.gemini.length && !keysToCheck.openrouter.length) {
           showToast('Chưa có API Key nào để kiểm tra.', 'warn');
           return;
         }
@@ -7259,9 +7892,9 @@ QUY TẮC BẮT BUỘC:
         const allOk = vals.length > 0 && vals.every((v) => v.state === 'ok');
 
         if (hasInvalid) {
-          showToast('Có AI bị lỗi/hết hạn Key — hãy mở khóa cập nhật mục màu đỏ!', 'warn');
+          showToast('Có AI bị lỗi/hết hạn Key — hãy mở khóa cập nhật ô màu đỏ!', 'warn');
         } else if (allOk) {
-          showToast(`Cả ${vals.length} hãng AI đều hợp lệ và sẵn sàng!`, 'success');
+          showToast(`Cả ${vals.length} nguồn AI đều hợp lệ và sẵn sàng!`, 'success');
         } else if (hasQuota) {
           showToast('Kiểm tra xong: có AI đang tạm hết lượt (429).', 'warn');
         } else {
@@ -7283,14 +7916,13 @@ QUY TẮC BẮT BUỘC:
         resetDeleteKeysArm();
         try {
           localStorage.removeItem(STORAGE_KEYS.GEMINI_KEYS);
-          localStorage.removeItem(STORAGE_KEYS.GROQ_KEY);
           localStorage.removeItem(STORAGE_KEYS.OPENROUTER_KEY);
           localStorage.removeItem(STORAGE_KEYS.KEY_STATUS);
         } catch {}
         state.providerStatus = {};
-        el.geminiKeysInput.value = '';
-        el.groqKeyInput.value = '';
-        el.openrouterKeyInput.value = '';
+        state.slotCooldownMap.clear();
+        renderKeySlots('gemini', [], []);
+        renderKeySlots('openrouter', [], []);
         setKeysUnlocked(true);
         updateSettingsUI();
         showToast('Đã xóa toàn bộ API Key.', 'info');
@@ -7379,7 +8011,9 @@ QUY TẮC BẮT BUỘC:
           try {
             exportRowsToStyledExcel(state.lastRows, fileName);
             await addExportToHistory({ fileName, rows: state.lastRows });
+            state.batchExported = true;
             el.resultBanner.classList.add('hidden');
+            updateActionButtons();
             showToast('Đã quét xong khi chạy nền — đang tải file Excel và lưu vào "Kho file & Danh sách tổng"!', 'success');
           } catch {
             updateResultBanner(false);
@@ -7393,9 +8027,8 @@ QUY TẮC BẮT BUỘC:
       function initApp() {
         const keys = getConfiguredKeys();
         state.providerStatus = loadProviderStatus();
-        if (keys.gemini.length) el.geminiKeysInput.value = keys.gemini.join('\n');
-        if (keys.groq) el.groqKeyInput.value = keys.groq;
-        if (keys.openrouter) el.openrouterKeyInput.value = keys.openrouter;
+        renderKeySlots('gemini', keys.gemini, state.providerStatus.gemini?.keyStatuses || []);
+        renderKeySlots('openrouter', keys.openrouter, state.providerStatus.openrouter?.keyStatuses || []);
 
         try {
           const validOpts = Array.from(el.modelSelect.options).map((o) => o.value);
@@ -7469,7 +8102,7 @@ QUY TẮC BẮT BUỘC:
           setShowCopySheets(false, false);
         }
 
-        const hasAnyKey = keys.gemini.length > 0 || Boolean(keys.groq) || Boolean(keys.openrouter);
+        const hasAnyKey = keys.gemini.length > 0 || keys.openrouter.length > 0;
         // Nếu đã cài Key -> mặc định KHÓA bảo vệ & THU GỌN cả 3 thư mục Cài đặt; chưa có Key -> tự mở thư mục Key AI để dán lần đầu
         setKeysUnlocked(!hasAnyKey);
         setSettingsFolderOpen('loc', false);
@@ -7483,6 +8116,18 @@ QUY TẮC BẮT BUỘC:
         updateMergeQueueUI();
         updateMasterFolderUI();
         updateActionButtons();
+
+        // Tự động làm mới đồng hồ đếm ngược hồi hạn mức mỗi 30 giây
+        if (!state.quotaTimerId && typeof setInterval === 'function') {
+          state.quotaTimerId = setInterval(() => {
+            const hasQuotaOrCool = state.slotCooldownMap.size > 0
+              || ACTIVE_PROVIDERS.some((p) => state.providerStatus[p]?.state === 'quota');
+            if (hasQuotaOrCool) updateSettingsUI();
+          }, 30000);
+          if (state.quotaTimerId && typeof state.quotaTimerId.unref === 'function') {
+            state.quotaTimerId.unref();
+          }
+        }
 
         // Tải Kho tổng từ IndexedDB rồi tự động hợp nhất an toàn dữ liệu cũ từ localStorage (v4.1–v4.3) nếu có
         loadMasterBatchesFromDB()
@@ -7498,6 +8143,11 @@ QUY TẮC BẮT BUỘC:
 
       window.__AgriSheetAI = {
         state,
+        ACTIVE_PROVIDERS,
+        GEMMA4_VISION_MODELS,
+        OPENROUTER_FREE_VISION_MODELS,
+        SLOT_COOLDOWN_MS,
+        CONCURRENCY_LIMIT,
         MAX_IMAGES_PER_BATCH,
         MAX_STITCH_PER_CALL,
         MAX_EXPORT_HISTORY,
@@ -7505,7 +8155,19 @@ QUY TẮC BẮT BUỘC:
         NQ1663_UNITS,
         NQ1663_SPLIT_COMMUNES,
         parseKeyList,
+        getConfiguredKeys,
+        renderKeySlots,
+        readKeySlotsFromDom,
+        appendKeySlot,
+        getNextPacificMidnightMs,
+        getNextUtcMidnightMs,
+        parseRetryAfterMs,
+        formatCountdownVn,
+        setSlotCooldown,
+        getSlotCooldownRemainingMs,
+        clearExpiredSlotCooldowns,
         buildExecutionChain,
+        callGeminiOnce,
         callMultiAIWithFailover,
         checkAllProviderKeys,
         getEffectiveProviderStatus,
@@ -7555,6 +8217,7 @@ QUY TẮC BẮT BUỘC:
         waitUntilVisible,
         fetchWithTimeout,
         handleSelectedFiles,
+        finalizeDoneImagesNow,
         runExtractAndExport,
         normalizeVietnamPhone,
         canonicalPhoneKey,
